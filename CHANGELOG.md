@@ -9,6 +9,28 @@
 > in one bolded line of its own (e.g. **Database v46 · Backup v24 · Breaking**). The detail — what,
 > why, files and verification — belongs in the commit message, never here.
 
+## core-1.0.73 — unreleased
+
+### ✨ New features
+
+- **⏭️ Skip intro, recap, end credits and preview, from TheIntroDB**
+- **🎬 End credits start the next-episode countdown and count as watched**
+- **🔑 TheIntroDB settings: per-part choice, skip button timing, optional API key with daily quota, key from the phone**
+- **🔍 "Check TheIntroDB" in the film, series and episode long-press menus**
+- **❤️ Remote shortcuts "Add or remove favorite" and "Record or download"** (rebuilt from community PR #95 by @Pax24fr)
+- **🔐 DRM: the newer Kodi `drm` and `drm_legacy` playlist lines (ahXN00/OwnTV#393)**
+
+### 🐛 Fixes
+
+- **🎬 Stalker films: the film's file is linked first, as a MAG box does (ahXN00/OwnTV#390)**
+- **🎞️ Stalker films and episodes: a file listed with its storage URL is linked by its file id (ahXN00/OwnTV#397)** (rebuilt from community PR #98 by @imom39a)
+- **🎯 Stalker films no longer play another title on portals that answer the file lookup with their newest films, and open without that lookup's wait**
+- **🔄 Local sync: an episode watched on the other device reaches Continue Watching without opening the show (ahXN00/OwnTV#394)**
+- **🛟 "Restore did not finish" no longer flashes during a local sync (ahXN00/OwnTV#394)**
+- **🌐 Update check asks again when GitHub briefly fails**
+- **⏳ Stalker: Play asks the portal again when a running sync gets it refused (HTTP 429) (ahXN00/OwnTV#398)** (from community PR #99 by @imom39a)
+- **🐢 Stalker sync waits before asking again when a portal says "retry after 0 seconds"**
+
 ## core-1.0.72 — 2026-11-22
 
 **Database v57 · Backup v28**

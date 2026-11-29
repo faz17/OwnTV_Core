@@ -32,7 +32,21 @@ env:
   WEBLATE_PROJECT: owntv
 
 jobs:
+  # Two-way Weblate sync belongs to the OFFICIAL repository. Our fork receives
+  # released translations through upstream-sync-dispatcharr.yml instead; do not
+  # push into the upstream Weblate project or require its private tokens here.
+  fork-translation-source:
+    if: github.repository != 'ahXN00/OwnTV_Core'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Document translation source
+        run: |
+          echo '### Translations on the customized fork' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Official translations are imported by the upstream sync workflow.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'No Weblate credentials are needed or used in this fork.' >> "$GITHUB_STEP_SUMMARY"
+
   sync:
+    if: github.repository == 'ahXN00/OwnTV_Core'
     runs-on: ubuntu-latest
     env:
       WEBLATE_TOKEN: ${{ secrets.WEBLATE_TOKEN }}

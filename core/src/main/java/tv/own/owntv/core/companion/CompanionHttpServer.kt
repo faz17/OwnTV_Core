@@ -83,6 +83,8 @@ class CompanionHttpServer(
     /** Session callbacks — set on [start], only the one matching [mode] ever fires. */
     @Volatile private var onPayload: (CompanionPayload) -> Unit = {}
     @Volatile private var onBackup: (String) -> Unit = {}
+    /** Binary .own upload reserved for authenticated, already-paired local-sync devices. */
+    @Volatile private var onSyncBackup: (bytes: ByteArray) -> Boolean = { false }
     @Volatile private var onImage: (bytes: ByteArray, extension: String) -> Unit = { _, _ -> }
     @Volatile private var onServiceConfig: (CompanionServiceConfig) -> Unit = {}
 
@@ -119,6 +121,7 @@ class CompanionHttpServer(
         editPrefill: CompanionPayload? = null,
         onPayload: (CompanionPayload) -> Unit = {},
         onBackup: (String) -> Unit = {},
+        onSyncBackup: (bytes: ByteArray) -> Boolean = { false },
         onImage: (bytes: ByteArray, extension: String) -> Unit = { _, _ -> },
         onServiceConfig: (CompanionServiceConfig) -> Unit = {},
         downloadFile: File? = null,
@@ -137,6 +140,7 @@ class CompanionHttpServer(
         this.editPrefill = editPrefill
         this.onPayload = onPayload
         this.onBackup = onBackup
+        this.onSyncBackup = onSyncBackup
         this.onImage = onImage
         this.onServiceConfig = onServiceConfig
         this.downloadFile = downloadFile
@@ -159,6 +163,7 @@ class CompanionHttpServer(
         editPrefill = null
         onPayload = {}
         onBackup = {}
+        onSyncBackup = { false }
         onImage = { _, _ -> }
         onLocked = {}
         downloadFile = null
@@ -212,7 +217,11 @@ class CompanionHttpServer(
     private suspend fun handleClient(client: Socket) {
         client.use { socket ->
             // Backup/image uploads can be several MB over Wi-Fi; give them more headroom than a tiny form post.
-            socket.soTimeout = if (mode == CompanionMode.BACKUP_RESTORE || mode == CompanionMode.IMAGE_UPLOAD || mode == CompanionMode.LOCAL_SYNC) 30_000 else 10_000
+            socket.soTimeout = when (mode) {
+                CompanionMode.LOCAL_SYNC -> 120_000
+                CompanionMode.BACKUP_RESTORE, CompanionMode.IMAGE_UPLOAD -> 30_000
+                else -> 10_000
+            }
             val input = BufferedInputStream(socket.getInputStream())
             // Resolve one locale context for the whole request. This keeps every error and page in a
             // single effective locale even if the user changes the app language while a request is
@@ -325,6 +334,34 @@ class CompanionHttpServer(
                     ?: return sendText(socket, 413, localized(R.string.companion_error_body_too_large))
                 val request = runCatching { org.json.JSONObject(body) }.getOrElse { org.json.JSONObject() }
                 return sendJson(socket, 200, onAutoSyncAsk(caller, request).toString())
+            }
+
+            // Paired local-sync devices upload the sealed container as raw bytes. This avoids
+            // Base64 expansion and gives the transfer its own larger, bounded request-body limit.
+            if (method == "POST" && path == CompanionHttpProtocol.LOCAL_SYNC_BACKUP_PATH) {
+                if (mode != CompanionMode.LOCAL_SYNC) {
+                    return sendText(socket, 404, localized(R.string.companion_error_not_found))
+                }
+                val caller = syncCaller(queryPin.ifBlank { headers["x-companion-pin"].orEmpty() })
+                    ?: return sendText(socket, 401, localized(R.string.companion_error_unauthorized))
+                // The six-digit PIN authenticates a person but does not identify a paired device.
+                // A data push requires the persistent pairing secret, so it can be attributed/revoked.
+                if (caller.isBlank()) {
+                    return sendText(socket, 401, localized(R.string.companion_error_unauthorized))
+                }
+                val bytes = CompanionHttpProtocol.readBodyBytes(
+                    input, headers, CompanionHttpProtocol.maxBodyBytes(path),
+                ) ?: return sendText(socket, 413, localized(R.string.companion_error_backup_too_large))
+                if (bytes.isEmpty()) {
+                    return sendText(socket, 400, localized(R.string.companion_error_empty_backup))
+                }
+                if (!onSyncBackup(bytes)) {
+                    return sendJson(
+                        socket, 500,
+                        org.json.JSONObject().put("ok", false).put("error", "persist_failed").toString(),
+                    )
+                }
+                return sendJson(socket, 200, org.json.JSONObject().put("ok", true).toString())
             }
 
             // Backup download (BACKUP_DOWNLOAD mode) — PIN required, streams the exported container.

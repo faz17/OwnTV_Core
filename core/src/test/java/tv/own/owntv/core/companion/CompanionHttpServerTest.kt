@@ -197,6 +197,30 @@ class CompanionHttpServerTest {
     }
 
     @Test
+    fun `local sync has a larger bounded raw upload than browser backup`() {
+        assertEquals(
+            CompanionHttpProtocol.LOCAL_SYNC_UPLOAD_BODY_LIMIT,
+            protocol.maxBodyBytes(CompanionHttpProtocol.LOCAL_SYNC_BACKUP_PATH),
+        )
+        assertEquals(CompanionHttpProtocol.UPLOAD_BODY_LIMIT, protocol.maxBodyBytes("/backup"))
+        assertTrue(
+            CompanionHttpProtocol.LOCAL_SYNC_UPLOAD_BODY_LIMIT >
+                CompanionHttpProtocol.UPLOAD_BODY_LIMIT,
+        )
+    }
+
+    @Test
+    fun `binary upload body preserves the sealed container bytes`() {
+        val expected = byteArrayOf(0, 1, -1, 0x7f, 0x55, 0)
+        val actual = protocol.readBodyBytes(
+            java.io.BufferedInputStream(java.io.ByteArrayInputStream(expected)),
+            mapOf("content-length" to expected.size.toString()),
+            CompanionHttpProtocol.LOCAL_SYNC_UPLOAD_BODY_LIMIT,
+        )
+        assertTrue(expected.contentEquals(actual))
+    }
+
+    @Test
     fun `a body within the cap is read whole`() {
         assertEquals("pin=123456", read("pin=123456", "10", CompanionHttpProtocol.FORM_BODY_LIMIT))
         assertEquals("", read("", "0", CompanionHttpProtocol.FORM_BODY_LIMIT))

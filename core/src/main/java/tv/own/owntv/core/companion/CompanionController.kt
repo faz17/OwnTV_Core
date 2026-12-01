@@ -193,6 +193,7 @@ class CompanionController(context: Context, localeStore: LocaleStore) {
         onPair = onPair,
         pairedSecrets = secrets,
         onAutoSyncAsk = onAutoSyncAsk,
+        onSyncBackup = ::onSyncBackupUploaded,
     )
 
     /** Starts the companion server in image-upload mode: the remote device sends a background image, emitted on [images]. */
@@ -209,6 +210,7 @@ class CompanionController(context: Context, localeStore: LocaleStore) {
         onPair: (name: String, address: String, deviceId: String) -> String? = { _, _, _ -> null },
         pairedSecrets: () -> Map<String, String> = { emptyMap() },
         onAutoSyncAsk: suspend (deviceId: String, request: org.json.JSONObject) -> org.json.JSONObject = { _, _ -> org.json.JSONObject() },
+        onSyncBackup: (ByteArray) -> Boolean = { false },
         editSource: SourceEntity? = null,
     ) {
         editing = editSource
@@ -236,6 +238,7 @@ class CompanionController(context: Context, localeStore: LocaleStore) {
                     _payloads.tryEmit(payload)
                 },
                 onBackup = ::onBackupUploaded,
+                onSyncBackup = onSyncBackup,
                 onImage = ::onImageUploaded,
                 onServiceConfig = { config ->
                     when (mode) {
@@ -295,6 +298,21 @@ class CompanionController(context: Context, localeStore: LocaleStore) {
         }.onSuccess { _backups.tryEmit(it) }
             .onFailure { Log.w(TAG, "Failed to persist uploaded backup", it) }
     }
+
+    /** Persist the sealed container from a paired device without a Base64 round-trip. */
+    private fun onSyncBackupUploaded(bytes: ByteArray): Boolean =
+        runCatching {
+            require(bytes.isNotEmpty())
+            val file = File.createTempFile("owntv-local-sync-", ".own", appContext.cacheDir)
+            file.writeBytes(bytes)
+            if (!_backups.tryEmit(file)) {
+                file.delete()
+                error("No local-sync receiver is ready")
+            }
+            Log.d(TAG, "Received local-sync backup (${file.length()} bytes) → ${file.name}")
+            true
+        }.onFailure { Log.w(TAG, "Failed to persist local-sync backup", it) }
+            .getOrDefault(false)
 
     /**
      * Writes a playlist uploaded through the companion page into the app's own storage and returns

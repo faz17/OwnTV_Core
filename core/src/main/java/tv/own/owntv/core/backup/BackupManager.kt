@@ -1285,8 +1285,10 @@ class BackupManager(
             if (s.has("opensub_api_key_enc")) {
                 unseal(s.opt("opensub_api_key_enc"))?.let { settings.setOpenSubtitlesApiKey(it) }
             }
-            // Do not import a device-specific administrator credential during profile sync.
-            if (intoProfile == null && s.has("supplementary_secret_enc")) {
+            // Application-owned credentials (such as Dispatcharr) are carried only inside the
+            // encrypted SETTINGS section. Local sync uses a sealed container too, so a paired device
+            // can restore them when SETTINGS was explicitly selected.
+            if (s.has("supplementary_secret_enc")) {
                 unseal(s.opt("supplementary_secret_enc"))?.let { supplementarySecret?.restore(it) }
             }
                     count += s.length()

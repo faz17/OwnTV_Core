@@ -507,6 +507,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val SORT_SERIES = stringPreferencesKey("sort_series")
         val RESUME_MODE = stringPreferencesKey("resume_mode")
         val UPDATE_CHECK_ON_START = booleanPreferencesKey("update_check_on_start")
+        val UPDATE_INCLUDE_PRERELEASES = booleanPreferencesKey("update_include_prereleases")
         val CATCHUP_TZ = stringPreferencesKey("catchup_timezone")
         val CATCHUP_PLAYER = stringPreferencesKey("catchup_player")
         val CATCHUP_OFFSET_MIN = intPreferencesKey("catchup_offset_minutes")
@@ -1210,6 +1211,13 @@ class SettingsRepository(private val context: Context, private val localeStore: 
 
     suspend fun setUpdateCheckOnStart(enabled: Boolean) {
         context.dataStore.edit { it[Keys.UPDATE_CHECK_ON_START] = enabled }
+    }
+
+    /** Opt in per installation; a backup must not enroll another device in preview builds. */
+    val updateIncludePrereleases: Flow<Boolean> = prefsFlow { it[Keys.UPDATE_INCLUDE_PRERELEASES] ?: false }
+
+    suspend fun setUpdateIncludePrereleases(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.UPDATE_INCLUDE_PRERELEASES] = enabled }
     }
 
     // --- Resume behavior for movies/episodes with a saved position ---

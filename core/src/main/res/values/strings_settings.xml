@@ -3363,4 +3363,6 @@
         <item quantity="one">catch-up on <xliff:g id="count">%1$s</xliff:g></item>
         <item quantity="other">catch-up on <xliff:g id="count">%1$s</xliff:g></item>
     </plurals>
+    <string name="settings_update_prereleases">Include prerelease versions</string>
+    <string name="settings_update_prereleases_description">Also check for preview builds. They may contain bugs.</string>
 </resources>

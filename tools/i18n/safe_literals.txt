@@ -7404,3 +7404,8 @@
 1	log	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	Received local-sync backup (${file.length()} bytes) → ${file.name}
 1	log	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	Failed to persist local-sync backup
 1	mime	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	application/octet-stream
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	update_include_prereleases
+1	url	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	https://api.github.com/repos/${CoreBuildInfo.releaseRepo}/releases?per_page=100
+1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	draft
+1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	prerelease
+1	protocol	core/src/main/java/tv/own/owntv/core/update/ReleaseVersion.kt	preview

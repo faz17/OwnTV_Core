@@ -1819,4 +1819,6 @@
         <item quantity="many">catch-up su <xliff:g id="count">%1$s</xliff:g></item>
         <item quantity="other">catch-up su <xliff:g id="count">%1$s</xliff:g></item>
     </plurals>
+    <string name="settings_update_prereleases">Includi versioni prerelease</string>
+    <string name="settings_update_prereleases_description">Cerca anche le versioni di anteprima, che potrebbero contenere errori.</string>
 </resources>

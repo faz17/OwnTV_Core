@@ -601,6 +601,10 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val NAV_HIDE_AFTER_MS = intPreferencesKey("nav_hide_after_ms")
         // Docked + Compact: the size the rail opens to while it holds focus (NavSize.name), or "OFF".
         val NAV_WIDEN = stringPreferencesKey("nav_widen")
+        val TV_MORE_HIDE_SECONDS = intPreferencesKey("tv_more_hide_seconds")
+        val TV_LIVE_FULLSCREEN_SECONDS = intPreferencesKey("tv_live_fullscreen_seconds")
+        val TV_NAV_LABEL_OVERFLOW = stringPreferencesKey("tv_nav_label_overflow")
+        val TV_PLAYER_CONTROL_ORDER = stringPreferencesKey("tv_player_control_order")
         // In-app logos: the play triangle in the user's accent instead of the icon's own colour.
         val BRAND_ACCENT_TRIANGLE = booleanPreferencesKey("brand_accent_triangle")
         // Phone bottom bar (not the TV rail keys — a different control): names under the icons, and
@@ -1333,6 +1337,34 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     suspend fun setNavWiden(size: NavSize?) {
         context.dataStore.edit { it[Keys.NAV_WIDEN] = size?.name ?: NAV_WIDEN_OFF }
     }
+
+    enum class TvNavLabelOverflow { ELLIPSIS, SHRINK, EXPAND, MARQUEE }
+
+    val tvMoreHideSeconds: Flow<Int> = prefsFlow { it[Keys.TV_MORE_HIDE_SECONDS]?.takeIf { n -> n in TV_DELAY_CHOICES } ?: 0 }
+    val tvLiveFullscreenSeconds: Flow<Int> = prefsFlow { it[Keys.TV_LIVE_FULLSCREEN_SECONDS]?.takeIf { n -> n in TV_DELAY_CHOICES } ?: 0 }
+    val tvNavLabelOverflow: Flow<TvNavLabelOverflow> = prefsFlow {
+        it[Keys.TV_NAV_LABEL_OVERFLOW]?.let { name -> TvNavLabelOverflow.entries.firstOrNull { mode -> mode.name == name } }
+            ?: TvNavLabelOverflow.ELLIPSIS
+    }
+    suspend fun setTvMoreHideSeconds(seconds: Int) {
+        if (seconds in TV_DELAY_CHOICES) context.dataStore.edit { it[Keys.TV_MORE_HIDE_SECONDS] = seconds }
+    }
+    suspend fun setTvLiveFullscreenSeconds(seconds: Int) {
+        if (seconds in TV_DELAY_CHOICES) context.dataStore.edit { it[Keys.TV_LIVE_FULLSCREEN_SECONDS] = seconds }
+    }
+    suspend fun setTvNavLabelOverflow(mode: TvNavLabelOverflow) {
+        context.dataStore.edit { it[Keys.TV_NAV_LABEL_OVERFLOW] = mode.name }
+    }
+
+    val tvPlayerControlOrder: Flow<List<tv.own.owntv.core.player.PlayerControl>> = prefsFlow {
+        tv.own.owntv.core.player.PlayerControl.tvOrder(it[Keys.TV_PLAYER_CONTROL_ORDER].orEmpty().split(','))
+    }
+    suspend fun setTvPlayerControlOrder(order: List<tv.own.owntv.core.player.PlayerControl>) {
+        val normalized = tv.own.owntv.core.player.PlayerControl.tvOrder(order.map { it.name })
+        context.dataStore.edit { it[Keys.TV_PLAYER_CONTROL_ORDER] = normalized.joinToString(",") { c -> c.name } }
+    }
+
+    private val TV_DELAY_CHOICES = listOf(0, 3, 5, 10, 15, 30)
 
     /** Phone bottom bar: names under the icons (default) or icons only. */
     val phoneNavLabels: Flow<Boolean> = prefsFlow { it[Keys.PHONE_NAV_LABELS] ?: true }
@@ -3277,6 +3309,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             Keys.NAV_MENU_MODE, Keys.NAV_MENU_ORDER, Keys.RECORDING_BACKEND,
             // Stage navigation style, size and length (the hide delay is an int key).
             Keys.NAV_STYLE, Keys.NAV_SIZE, Keys.NAV_LENGTH, Keys.NAV_WIDEN,
+            Keys.TV_NAV_LABEL_OVERFLOW, Keys.TV_PLAYER_CONTROL_ORDER,
             // The chosen icon colour. After a restore the app compares it with the applied icon and offers a restart.
             Keys.APP_ICON,
             // Docked mini-player position rides with settings backup (size is an int key, see backupIntKeys).
@@ -3322,6 +3355,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             Keys.POPUP_FONT_SIZE_PCT, Keys.POPUP_SIZE_PCT, Keys.VOD_GRID_COLUMNS, Keys.GUIDE_DENSITY_PCT,
             Keys.GESTURE_SENSITIVITY_PCT,
             Keys.NAV_HIDE_AFTER_MS, Keys.REMINDER_LEAD_MIN,
+            Keys.TV_MORE_HIDE_SECONDS, Keys.TV_LIVE_FULLSCREEN_SECONDS,
             // Multiview's tile count and recording's start-early / finish-late minutes (readers clamp them).
             Keys.MULTIVIEW_TILES, Keys.RECORDING_PRE_ROLL_MINUTES, Keys.RECORDING_POST_ROLL_MINUTES,
             // Auto frame rate's pause and films' buffer / timeout / reconnects; the readers

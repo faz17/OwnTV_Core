@@ -155,6 +155,12 @@ enum class PlayerControl(
         fun orderFor(tv: Boolean): List<PlayerControl> =
             entries.filter { if (tv) it.onTv else it.onMobile }
 
+        /** Keep saved TV ordering, discard duplicates/unknown names, and append new upstream controls. */
+        fun tvOrder(names: List<String>): List<PlayerControl> {
+            val available = orderFor(tv = true)
+            return (names.mapNotNull { name -> available.firstOrNull { it.name == name } } + available).distinct()
+        }
+
         /** One cluster of one app's bar, in order — the two halves the spacer sits between. */
         fun clusterFor(tv: Boolean, cluster: ControlCluster): List<PlayerControl> =
             orderFor(tv).filter { it.cluster == cluster }

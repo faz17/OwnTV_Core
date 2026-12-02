@@ -144,4 +144,11 @@ class PlayerControlsTest {
             PlayerControl.orderFor(tv = true),
         )
     }
+    @org.junit.Test
+    fun savedTvOrderKeepsNewControlsAndIgnoresInvalidNames() {
+        val result = PlayerControl.tvOrder(listOf(PlayerControl.SOURCES.name, PlayerControl.SOURCES.name, PlayerControl.BRIGHTNESS.name))
+        org.junit.Assert.assertEquals(PlayerControl.SOURCES, result.first())
+        org.junit.Assert.assertEquals(PlayerControl.orderFor(tv = true).toSet(), result.toSet())
+        org.junit.Assert.assertEquals(result.size, result.distinct().size)
+    }
 }

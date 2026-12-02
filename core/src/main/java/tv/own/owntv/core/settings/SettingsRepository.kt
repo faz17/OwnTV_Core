@@ -1340,6 +1340,8 @@ class SettingsRepository(private val context: Context, private val localeStore: 
 
     enum class TvNavLabelOverflow { ELLIPSIS, SHRINK, EXPAND, MARQUEE }
 
+    private val TV_DELAY_CHOICES = listOf(0, 3, 5, 10, 15, 30)
+
     val tvMoreHideSeconds: Flow<Int> = prefsFlow { it[Keys.TV_MORE_HIDE_SECONDS]?.takeIf { n -> n in TV_DELAY_CHOICES } ?: 0 }
     val tvLiveFullscreenSeconds: Flow<Int> = prefsFlow { it[Keys.TV_LIVE_FULLSCREEN_SECONDS]?.takeIf { n -> n in TV_DELAY_CHOICES } ?: 0 }
     val tvNavLabelOverflow: Flow<TvNavLabelOverflow> = prefsFlow {
@@ -1364,7 +1366,6 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         context.dataStore.edit { it[Keys.TV_PLAYER_CONTROL_ORDER] = normalized.joinToString(",") { c -> c.name } }
     }
 
-    private val TV_DELAY_CHOICES = listOf(0, 3, 5, 10, 15, 30)
 
     /** Phone bottom bar: names under the icons (default) or icons only. */
     val phoneNavLabels: Flow<Boolean> = prefsFlow { it[Keys.PHONE_NAV_LABELS] ?: true }

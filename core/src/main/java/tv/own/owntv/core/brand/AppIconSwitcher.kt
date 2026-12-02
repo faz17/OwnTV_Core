@@ -44,7 +44,7 @@ object AppIconSwitcher {
         return AppIcon.entries.firstOrNull { icon ->
             when (pm.getComponentEnabledSetting(component(context, icon))) {
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
-                // Not touched yet: the manifest decides, and only the default (Eggshell) is enabled there.
+                // Not touched yet: the manifest decides, and only the host's configured default is enabled there.
                 PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> icon == AppIcon.DEFAULT
                 else -> false
             }

@@ -305,7 +305,7 @@ class CompanionController(context: Context, localeStore: LocaleStore) {
             require(bytes.isNotEmpty())
             val file = File.createTempFile("owntv-local-sync-", ".own", appContext.cacheDir)
             file.writeBytes(bytes)
-            if (!_backups.tryEmit(file)) {
+            if (_backups.subscriptionCount.value == 0 || !_backups.tryEmit(file)) {
                 file.delete()
                 error("No local-sync receiver is ready")
             }

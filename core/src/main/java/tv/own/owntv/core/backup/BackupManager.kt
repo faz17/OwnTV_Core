@@ -200,7 +200,9 @@ class BackupManager(
                     if (seal != null && tmdbKey.isNotEmpty()) s.put("tmdb_key_enc", seal(tmdbKey))
                     val openSubtitlesKey = settings.currentOpenSubtitlesApiKey()
                     if (seal != null && openSubtitlesKey.isNotEmpty()) s.put("opensub_api_key_enc", seal(openSubtitlesKey))
-                    if (seal != null) supplementarySecret?.export()?.let { s.put("supplementary_secret_enc", seal(it)) }
+                    // Only a user-created password-protected backup may export an administrator key.
+                    // A Wi-Fi sync uses an automatically generated session password, not user consent.
+                    if (seal != null && recordAsBackup) supplementarySecret?.export()?.let { s.put("supplementary_secret_enc", seal(it)) }
                     put("settings", s)
                     // Which device wrote this, so a restore can hold back the hardware settings when
                     // it lands somewhere else (see DeviceIdentity).
@@ -1285,10 +1287,9 @@ class BackupManager(
             if (s.has("opensub_api_key_enc")) {
                 unseal(s.opt("opensub_api_key_enc"))?.let { settings.setOpenSubtitlesApiKey(it) }
             }
-            // Application-owned credentials (such as Dispatcharr) are carried only inside the
-            // encrypted SETTINGS section. Local sync uses a sealed container too, so a paired device
-            // can restore them when SETTINGS was explicitly selected.
-            if (s.has("supplementary_secret_enc")) {
+            // Administrator credentials belong to an explicit password-protected restore,
+            // never an automatic or profile-only sync.
+            if (intoProfile == null && s.has("supplementary_secret_enc")) {
                 unseal(s.opt("supplementary_secret_enc"))?.let { supplementarySecret?.restore(it) }
             }
                     count += s.length()

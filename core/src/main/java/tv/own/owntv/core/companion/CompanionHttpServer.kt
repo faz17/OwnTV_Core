@@ -113,6 +113,7 @@ class CompanionHttpServer(
      * backup. Returns the LAN URLs to show on the TV. Throws on bind failure (the caller maps that to
      * [CompanionServerState.Failed]).
      */
+    @Synchronized
     fun start(
         port: Int,
         pin: String,
@@ -157,6 +158,7 @@ class CompanionHttpServer(
         return CompanionLink.lanUrls(port)
     }
 
+    @Synchronized
     fun stop() {
         running.set(false)
         pin = ""
@@ -210,7 +212,11 @@ class CompanionHttpServer(
                 }
             }
         } finally {
-            stop()
+            // A previous listener can finish after a replacement has already bound the port.
+            // Never let its cleanup stop the new session.
+            synchronized(this) {
+                if (serverSocket === socket) stop()
+            }
         }
     }
 

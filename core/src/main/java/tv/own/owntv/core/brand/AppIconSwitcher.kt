@@ -41,13 +41,12 @@ object AppIconSwitcher {
     fun applied(context: Context): AppIcon {
         if (mainActivityClass.isEmpty()) return AppIcon.DEFAULT
         val pm = context.packageManager
+        // Explicit component choices from an older installation take precedence over a new
+        // manifest default. Normalize any duplicate enabled components on the next background.
         return AppIcon.entries.firstOrNull { icon ->
-            when (pm.getComponentEnabledSetting(component(context, icon))) {
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
-                // Not touched yet: the manifest decides, and only the host's configured default is enabled there.
-                PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> icon == AppIcon.DEFAULT
-                else -> false
-            }
+            pm.getComponentEnabledSetting(component(context, icon)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+        } ?: AppIcon.DEFAULT.takeIf {
+            pm.getComponentEnabledSetting(component(context, it)) == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
         } ?: AppIcon.DEFAULT
     }
 
@@ -128,7 +127,15 @@ object AppIconSwitcher {
                 if (started > 0 || activity.isChangingConfigurations) return
                 scope.launch {
                     val chosen = settings.appIcon.first()
-                    if (chosen != applied(app)) apply(app, chosen)
+                    val pm = app.packageManager
+                    val enabled = AppIcon.entries.count { icon ->
+                        when (pm.getComponentEnabledSetting(component(app, icon))) {
+                            PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+                            PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> icon == AppIcon.DEFAULT
+                            else -> false
+                        }
+                    }
+                    if (chosen != applied(app) || enabled != 1) apply(app, chosen)
                 }
             }
 

@@ -20,17 +20,26 @@
 - **⏱️ Skip button: "First 30 seconds" choice**
 - **❤️ Remote shortcuts "Add or remove favorite" and "Record or download"** (rebuilt from community PR #95 by @Pax24fr)
 - **🔐 DRM: the newer Kodi `drm` and `drm_legacy` playlist lines (ahXN00/OwnTV#393)**
+- **🕐 "Save watch history" for Live TV, Movies and Series, and "Allow downloads", in Settings › Watching & recording (ahXN00/OwnTV#401)** (community PR #100 by @Zokii0)
+- **👆 Phone player swipes: left/right to change channel in Live TV, swipe down for the channel list, brightness and volume swipes can be turned off** (community PR #101 by @Zokii0)
 
 ### 🐛 Fixes
 
 - **🎬 Stalker films: the film's file is linked first, as a MAG box does (ahXN00/OwnTV#390)**
 - **🎞️ Stalker films and episodes: a file listed with its storage URL is linked by its file id (ahXN00/OwnTV#397)** (rebuilt from community PR #98 by @imom39a)
+- **📺 Stalker episodes of a film-catalogue show: the episode number is sent with its file, so they no longer play HTTP 404 (ahXN00/OwnTV#403)** (rebuilt from community PR #102 by @imom39a)
+- **📺 Live TV rows and the now/next card move on when a programme ends (ahXN00/OwnTV#400)**
 - **🎯 Stalker films no longer play another title on portals that answer the file lookup with their newest films, and open without that lookup's wait**
 - **🔄 Local sync: an episode watched on the other device reaches Continue Watching without opening the show (ahXN00/OwnTV#394)**
 - **🛟 "Restore did not finish" no longer flashes during a local sync (ahXN00/OwnTV#394)**
 - **🌐 Update check asks again when GitHub briefly fails**
 - **⏳ Stalker: Play asks the portal again when a running sync gets it refused (HTTP 429) (ahXN00/OwnTV#398)** (from community PR #99 by @imom39a)
 - **🐢 Stalker sync waits before asking again when a portal says "retry after 0 seconds"**
+- **⏪ Catch-up of interlaced channels plays smoothly on mpv, on the hardware decoder**
+- **📏 Catch-up scrub bar shows the programme's real length**
+- **🔊 Surround failsafe no longer cuts the sound on interlaced channels**
+- **🔐 Pause and rewind works on AES-128 encrypted HLS channels**
+- **📺 Continue chip and "Last channel" no longer show a channel from a deleted playlist**
 
 ## core-1.0.72 — 2026-11-22
 

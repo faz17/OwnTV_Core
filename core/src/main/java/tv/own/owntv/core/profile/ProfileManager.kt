@@ -4,7 +4,6 @@ import kotlinx.coroutines.flow.first
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.ProfileEntity
-import tv.own.owntv.core.database.entity.ProfileSourceCrossRef
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.subtitles.OpenSubtitlesAccountManager
@@ -34,13 +33,26 @@ class ProfileManager(
 
     fun verifyPin(profile: ProfileEntity, pin: String): Boolean = Pin.verify(pin, profile.pinHash)
 
-    /**
-     * Add a profile. It inherits the sources that already exist — one account, several viewers — so it
-     * has something to watch immediately; favorites and history stay its own. A protected profile's
-     * playlists are not inherited ([ProfileProtection.inheritableSourceIds]); with none left the
-     * profile starts empty and adds its own.
-     */
-    suspend fun create(name: String, avatarId: Int, isKids: Boolean, pin: String?, fallbackName: String): Long {
+    /** Playlists already linked here, plus playlists that may be shared without a protected profile's PIN. */
+    suspend fun playlistChoices(profileId: Long?): List<Pair<tv.own.owntv.core.database.entity.SourceEntity, Boolean>> {
+        val current = profileId?.let { sourceDao.sourceIdsForProfile(it).toSet() }.orEmpty()
+        val allowed = current + protection.inheritableSourceIds()
+        return sourceDao.getAllOnce().filter { it.id in allowed }.map { it to (it.id in current) }
+    }
+
+    /** Change links only: never delete a playlist, its catalog, or another profile's data. */
+    suspend fun setPlaylists(profileId: Long, selected: Set<Long>) {
+        require(profileDao.getById(profileId) != null)
+        val allowed = playlistChoices(profileId).map { it.first.id }.toSet()
+        require(selected.all { it in allowed })
+        sourceDao.replaceProfileSources(profileId, selected)
+        launcherIntegration.refreshProfile(profileId, allowBrowsableRequest = false)
+    }
+
+    /** New profiles start with only explicitly selected playlists. */
+    suspend fun create(name: String, avatarId: Int, isKids: Boolean, pin: String?, fallbackName: String, sourceIds: Set<Long> = emptySet()): Long {
+        val allowed = playlistChoices(null).map { it.first.id }.toSet()
+        require(sourceIds.all { it in allowed })
         val id = profileDao.insert(
             ProfileEntity(
                 name = name.ifBlank { fallbackName },
@@ -50,8 +62,7 @@ class ProfileManager(
                 pinHash = pin?.takeIf { it.isNotBlank() }?.let { Pin.hash(it) },
             ),
         )
-        // Read before the insert would matter: the new profile itself is open and links nothing yet.
-        protection.inheritableSourceIds().forEach { sourceDao.link(ProfileSourceCrossRef(profileId = id, sourceId = it)) }
+        sourceDao.replaceProfileSources(id, sourceIds)
         return id
     }
 

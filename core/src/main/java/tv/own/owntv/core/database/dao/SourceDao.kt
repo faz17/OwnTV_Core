@@ -123,6 +123,16 @@ interface SourceDao {
     )
     fun observeForProfile(profileId: Long): Flow<List<SourceEntity>>
 
+    @Query("DELETE FROM profile_source WHERE profileId = :profileId AND sourceId = :sourceId")
+    suspend fun unlink(profileId: Long, sourceId: Long)
+
+    @androidx.room.Transaction
+    suspend fun replaceProfileSources(profileId: Long, selected: Set<Long>) {
+        val existing = sourceIdsForProfile(profileId).toSet()
+        (existing - selected).forEach { unlink(profileId, it) }
+        (selected - existing).forEach { link(ProfileSourceCrossRef(profileId = profileId, sourceId = it)) }
+    }
+
     @Query("SELECT sourceId FROM profile_source WHERE profileId = :profileId")
     suspend fun sourceIdsForProfile(profileId: Long): List<Long>
 

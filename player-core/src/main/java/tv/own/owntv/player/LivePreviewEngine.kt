@@ -681,10 +681,8 @@ class LivePreviewEngine(
         currentUrl?.let { out += StreamInfoRow(StreamInfoLabel.SOURCE, StreamInfoValue.Source(HttpClient.redactUrl(it))) }
         return out
     }
-    /** Recompute the preview's mini chips (aspect · resolution · fps · audio · bitrate) from the active
-     *  formats. Bitrate is the declared [Format.bitrate] only — measuring live throughput on every
-     *  preview stream drags 4K playback, so the chip stays blank for raw MPEG-TS (the debug overlay
-     *  still shows a measured value when opened). */
+    /** Recompute the preview's mini chips (aspect · resolution · fps · audio) from the active formats.
+     *  Bitrate belongs in the technical stream-info overlay, not in the top-bar chips. */
     private fun updateStreamChips() {
         val p = player ?: run { _streamChips.value = emptyList(); _videoFps.value = null; return }
         val chips = ArrayList<String>(5)
@@ -692,7 +690,6 @@ class LivePreviewEngine(
             if (f.width > 0 && f.height > 0) aspectLabel(f.width, f.height)?.let { chips += it }
             qualityLabel(f.width, f.height)?.let { chips += it }
             displayFps(f)?.let { chips += "${Math.round(it)} FPS" }
-            f.bitrate.takeIf { it > 0 }?.let { chips += "%.1f Mbps".format(Locale.ROOT, it / 1_000_000.0) }
         }
         p.audioFormat?.let { f ->
             (when (f.channelCount) { 1 -> "MONO"; 2 -> "STEREO"; 6 -> "5.1"; 8 -> "7.1"; else -> null })?.let { chips += it }

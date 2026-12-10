@@ -533,7 +533,7 @@
     <string name="settings_timeshift_resume_description">Cosa succede quando torni su un canale salvato mentre eri via.</string>
     <string name="settings_diagnostics">Diagnostica</string>
     <string name="settings_measured_stats">Statistiche misurate del flusso</string>
-    <string name="settings_measured_stats_description">Mostra fps in tempo reale, bitrate e fotogrammi persi nella sovrimpressione delle informazioni sul flusso (misurati mentre la sovrimpressione è aperta per i flussi che non dichiarano questi valori). Disattiva questa opzione solo se un televisore poco potente presenta interruzioni: non influisce mai sul video effettivo, ma solo sui valori diagnostici.</string>
+    <string name="settings_measured_stats_description">Misura bitrate e fps del flusso e li mostra nella barra superiore del player insieme a motore e risoluzione; il pannello Informazioni sul flusso mostra anche i dati tecnici e i fotogrammi persi. La misurazione continua mentre i controlli del player sono visibili. Disattiva questa opzione solo se un televisore poco potente presenta interruzioni: non modifica il video, solo i valori diagnostici.</string>
     <string name="settings_none_auto">Nessuno / Auto</string>
     <string name="settings_view_grid">Griglia</string>
     <string name="settings_view_list">Elenco</string>

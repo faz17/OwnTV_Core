@@ -1102,7 +1102,7 @@
     <!-- Translators: Toggle label for showing measured stream statistics. -->
     <string name="settings_measured_stats">Measured stream stats</string>
     <!-- Translators: Description of the measured stats setting. -->
-    <string name="settings_measured_stats_description">Show live fps, bitrate and dropped frames in the stream-info overlay (measured while the overlay is open, for streams that don\'t declare these values). Turn off only if a low-end TV stutters — it never affects the actual video, only the diagnostic numbers.</string>
+    <string name="settings_measured_stats_description">Measure live bitrate and fps and show them in the player top bar alongside the engine and resolution; the Stream Info panel also shows technical details and dropped frames. Measurement runs while the player controls are visible. Turn off only if a low-end TV stutters — it never changes the video, only diagnostic values.</string>
     <!-- Translators: Option label for 'None / Auto' in various pickers. -->
     <string name="settings_none_auto">None / Auto</string>
     <!-- Translators: View mode option: grid layout. -->

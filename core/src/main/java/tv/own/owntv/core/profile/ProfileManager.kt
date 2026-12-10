@@ -29,14 +29,21 @@ class ProfileManager(
 ) {
 
     /** Make [id] the profile the app is showing. */
-    suspend fun switchTo(id: Long) = settings.setActiveProfile(id)
+    suspend fun repairInheritedPlaylistLinks() = sourceDao.repairInheritedPlaylistLinks()
+
+    suspend fun switchTo(id: Long) {
+        repairInheritedPlaylistLinks()
+        settings.setActiveProfile(id)
+    }
 
     fun verifyPin(profile: ProfileEntity, pin: String): Boolean = Pin.verify(pin, profile.pinHash)
 
     /** Playlists already linked here, plus playlists that may be shared without a protected profile's PIN. */
     suspend fun playlistChoices(profileId: Long?): List<Pair<tv.own.owntv.core.database.entity.SourceEntity, Boolean>> {
+        repairInheritedPlaylistLinks()
         val current = profileId?.let { sourceDao.sourceIdsForProfile(it).toSet() }.orEmpty()
-        val allowed = current + protection.inheritableSourceIds()
+        val assigned = sourceDao.allLinks().map { it.sourceId }.toSet()
+        val allowed = current + (sourceDao.allSourceIds().toSet() - assigned)
         return sourceDao.getAllOnce().filter { it.id in allowed }.map { it to (it.id in current) }
     }
 

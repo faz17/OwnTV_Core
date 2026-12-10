@@ -198,4 +198,5 @@
     <string name="database_migration_body">Questa versione salva canali, film e serie in un nuovo formato di database. Succede una sola volta e può richiedere fino a 2 minuti con playlist grandi.</string>
     <string name="database_migration_keep">Playlist, preferiti e cronologia vengono conservati. Non viene riscaricato nulla. Non spegnere la TV e non chiudere l\'app.</string>
     <string name="database_migration_keep_mobile">Playlist, preferiti e cronologia vengono conservati. Non viene riscaricato nulla. Tieni aperta l\'app.</string>
+    <string name="content_play_from_source">Riproduci da sorgente</string>
 </resources>

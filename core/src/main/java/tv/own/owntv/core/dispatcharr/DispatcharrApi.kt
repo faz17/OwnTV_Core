@@ -146,9 +146,16 @@ class DispatcharrApi(
     }
 
     /** Switch the upstream inside Dispatcharr without retuning the OwnTV player. */
-    suspend fun switch(playingUrl: String, selectedStreamId: Int): Unit = withContext(Dispatchers.IO) {
+    suspend fun switch(playingUrl: String, selectedStreamId: Int, waitForActive: Boolean = false): Unit = withContext(Dispatchers.IO) {
         require(selectedStreamId > 0) { "Invalid stream id" }
-        val sources = sourcesFor(playingUrl)
+        var sources = sourcesFor(playingUrl)
+        if (waitForActive) {
+            for (attempt in 0 until 15) {
+                if (sources.activeStreamId != null) break
+                kotlinx.coroutines.delay(750)
+                sources = sourcesFor(playingUrl)
+            }
+        }
         require(sources.streams.any { it.id == selectedStreamId }) {
             "Selected stream is not assigned to this channel"
         }

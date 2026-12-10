@@ -133,6 +133,16 @@ interface SourceDao {
         (selected - existing).forEach { link(ProfileSourceCrossRef(profileId = profileId, sourceId = it)) }
     }
 
+    /** Earlier builds copied existing playlist links into new profiles. Preserve the original
+     * owner (the oldest linked profile id), not a second copy of its catalog. */
+    @androidx.room.Transaction
+    suspend fun repairInheritedPlaylistLinks() {
+        allLinks().groupBy { it.sourceId }.values.forEach { links ->
+            val owner = links.minOf { it.profileId }
+            links.filter { it.profileId != owner }.forEach { unlink(it) }
+        }
+    }
+
     @Query("SELECT sourceId FROM profile_source WHERE profileId = :profileId")
     suspend fun sourceIdsForProfile(profileId: Long): List<Long>
 

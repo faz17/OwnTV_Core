@@ -7428,3 +7428,4 @@
 1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	api_request success stage=$stage statusCode=${response.code} elapsedMs=${android.os.SystemClock.elapsedRealtime() - startedAt}
 1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	api_request io_error stage=$stage elapsedMs=${android.os.SystemClock.elapsedRealtime() - startedAt} errorType=${e.javaClass.simpleName}
 1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	OwnTV.Dispatcharr
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch active_poll attempt=$pollCount activeStreamId=$activeId

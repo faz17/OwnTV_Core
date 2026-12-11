@@ -7416,7 +7416,6 @@
 1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	channelId=${sources.channelId} activeStreamId=${sources.activeStreamId}
 1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	availableStreams=${sources.streams.size}
 1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch waiting_for_active attempt=$pollCount
-1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch active_poll attempt=$pollCount activeStreamId=${sources.activeStreamId}
 1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch already_active totalMs=${android.os.SystemClock.elapsedRealtime() - startedAt}
 1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch request_accepted totalMs=${android.os.SystemClock.elapsedRealtime() - startedAt}
 1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	pollCount=$pollCount previousStreamId=${sources.activeStreamId} selectedStreamId=$selectedStreamId

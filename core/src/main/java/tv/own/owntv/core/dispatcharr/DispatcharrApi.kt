@@ -179,7 +179,7 @@ class DispatcharrApi(
         Log.i(LOG_TAG, "source_switch start selectedStreamId=$selectedStreamId waitForActive=$waitForActive")
         try {
             require(selectedStreamId > 0) { "Invalid stream id" }
-            var sources = sourcesFor(playingUrl)
+            var sources = sourceCache[playingUrl] ?: sourcesFor(playingUrl)
             Log.i(
                 LOG_TAG,
                 "source_switch sources_loaded elapsedMs=${android.os.SystemClock.elapsedRealtime() - startedAt} " +

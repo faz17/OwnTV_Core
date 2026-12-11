@@ -7411,3 +7411,20 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	tv_live_fullscreen_seconds
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	tv_nav_label_overflow
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	tv_player_control_order
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch start selectedStreamId=$selectedStreamId waitForActive=$waitForActive
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch sources_loaded elapsedMs=${android.os.SystemClock.elapsedRealtime() - startedAt}
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	channelId=${sources.channelId} activeStreamId=${sources.activeStreamId}
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	availableStreams=${sources.streams.size}
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch waiting_for_active attempt=$pollCount
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch active_poll attempt=$pollCount activeStreamId=${sources.activeStreamId}
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch already_active totalMs=${android.os.SystemClock.elapsedRealtime() - startedAt}
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch request_accepted totalMs=${android.os.SystemClock.elapsedRealtime() - startedAt}
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	pollCount=$pollCount previousStreamId=${sources.activeStreamId} selectedStreamId=$selectedStreamId
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch cancelled totalMs=${android.os.SystemClock.elapsedRealtime() - startedAt} pollCount=$pollCount
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch failed totalMs=${android.os.SystemClock.elapsedRealtime() - startedAt}
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	pollCount=$pollCount errorType=${error.javaClass.simpleName}
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	apiStage=${(error as? ApiFailure)?.stage} statusCode=${(error as? ApiFailure)?.statusCode}
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	api_request failed stage=$stage statusCode=${response.code} elapsedMs=$elapsedMs
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	api_request success stage=$stage statusCode=${response.code} elapsedMs=${android.os.SystemClock.elapsedRealtime() - startedAt}
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	api_request io_error stage=$stage elapsedMs=${android.os.SystemClock.elapsedRealtime() - startedAt} errorType=${e.javaClass.simpleName}
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	OwnTV.Dispatcharr

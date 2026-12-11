@@ -137,9 +137,7 @@ class DispatcharrApi(
         val activeId = observedId ?: sources.activeStreamId
         if (observedId != null) sourceCache[playingUrl] = sources.copy(activeStreamId = observedId)
         sources.streams.firstOrNull { it.id == activeId }?.let { active ->
-            listOfNotNull(active.providerAccountName, active.name)
-                .distinct()
-                .joinToString(" · ")
+            active.providerAccountName?.takeIf { it.isNotBlank() } ?: active.name
         }
     }
 

@@ -11,6 +11,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Explicit, opt-in client for Dispatcharr's documented channel/stream endpoints.
@@ -24,6 +25,11 @@ class DispatcharrApi(
     private val configuredOrigin: String,
     private val apiKey: String,
 ) {
+    // Reuse the channel/source catalogue between the source sheet, the player HUD and switch polling.
+    // The URL is held in memory only; it is never logged or persisted.
+    private val sourceCache = ConcurrentHashMap<String, ChannelSources>()
+    @Volatile private var accountNamesCache: Map<Int, String>? = null
+
     enum class ApiStage { CHANNEL, STREAMS, STATUS, SWITCH, RECORDING, AUTH }
 
     /** Never put the response body or streaming credentials in diagnostics. */
@@ -102,7 +108,9 @@ class DispatcharrApi(
         // Account IDs from the stream serializer refer to M3U accounts. Resolve their display
         // names once per sheet load. A failed metadata lookup must never hide playable sources.
         val names = if (streams.any { it.providerAccountId != null }) {
-            runCatching { loadAccountNames() }.getOrDefault(emptyMap())
+            accountNamesCache ?: runCatching {
+                loadAccountNames().also { accountNamesCache = it }
+            }.getOrDefault(emptyMap())
         } else emptyMap()
         val namedStreams = streams.map { stream ->
             stream.copy(providerAccountName = stream.providerAccountId?.let(names::get))
@@ -114,8 +122,30 @@ class DispatcharrApi(
                 ?.optInt("stream_id")?.takeIf { it > 0 }
         }.getOrNull()
 
-        ChannelSources(channelUuid, channelId, activeId, namedStreams)
+        ChannelSources(channelUuid, channelId, activeId, namedStreams).also { sourceCache[playingUrl] = it }
     }
+
+    /**
+     * Read only the active upstream for the player HUD. The first call fills the catalogue cache;
+     * subsequent calls hit only Dispatcharr's lightweight status endpoint, not channel lookup,
+     * stream enumeration and paginated M3U-account enumeration on every HUD refresh.
+     */
+    suspend fun activeSourceNameFor(playingUrl: String): String? = withContext(Dispatchers.IO) {
+        requireConfiguredChannel(playingUrl)
+        val sources = sourceCache[playingUrl] ?: sourcesFor(playingUrl)
+        val observedId = runCatching { activeStreamIdFor(sources.channelUuid) }.getOrNull()
+        val activeId = observedId ?: sources.activeStreamId
+        if (observedId != null) sourceCache[playingUrl] = sources.copy(activeStreamId = observedId)
+        sources.streams.firstOrNull { it.id == activeId }?.let { active ->
+            listOfNotNull(active.providerAccountName, active.name)
+                .distinct()
+                .joinToString(" · ")
+        }
+    }
+
+    private fun activeStreamIdFor(channelUuid: String): Int? =
+        (requestJson("/proxy/ts/status/$channelUuid", stage = ApiStage.STATUS) as? JSONObject)
+            ?.optInt("stream_id")?.takeIf { it > 0 }
 
     /**
      * Read the Dispatcharr playlist names, not their server URLs or XC credentials.
@@ -162,17 +192,17 @@ class DispatcharrApi(
                     "availableStreams=${sources.streams.size}",
             )
             if (waitForActive) {
+                var activeId = sources.activeStreamId
                 for (attempt in 0 until 15) {
-                    if (sources.activeStreamId != null) break
+                    if (activeId != null) break
                     pollCount++
                     Log.i(LOG_TAG, "source_switch waiting_for_active attempt=$pollCount")
                     kotlinx.coroutines.delay(750)
-                    sources = sourcesFor(playingUrl)
-                    Log.i(
-                        LOG_TAG,
-                        "source_switch active_poll attempt=$pollCount activeStreamId=${sources.activeStreamId}",
-                    )
+                    activeId = runCatching { activeStreamIdFor(sources.channelUuid) }.getOrNull()
+                    Log.i(LOG_TAG, "source_switch active_poll attempt=$pollCount activeStreamId=$activeId")
                 }
+                sources = sources.copy(activeStreamId = activeId)
+                sourceCache[playingUrl] = sources
             }
             require(sources.streams.any { it.id == selectedStreamId }) {
                 "Selected stream is not assigned to this channel"
@@ -189,6 +219,8 @@ class DispatcharrApi(
                 JSONObject().put("stream_id", selectedStreamId),
                 stage = ApiStage.SWITCH,
             )
+            // Publish the user's selection immediately; the next cheap status poll confirms it.
+            sourceCache[playingUrl] = sources.copy(activeStreamId = selectedStreamId)
             Log.i(
                 LOG_TAG,
                 "source_switch request_accepted totalMs=${android.os.SystemClock.elapsedRealtime() - startedAt} " +

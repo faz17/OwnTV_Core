@@ -25,11 +25,9 @@ class DispatcharrApi(
     private val configuredOrigin: String,
     private val apiKey: String,
 ) {
-    // Reuse the catalogue across short-lived DispatcharrApi instances too: LiveTuner creates an
-    // API client for a source-sheet action, while the player HUD owns a separate client instance.
-    // The key is namespaced by server + API-key hash; neither credentials nor URLs are logged/persisted.
-    private val cacheScope = configuredOrigin.trimEnd('/') + apiKey.hashCode().toString()
-    private fun cacheKey(playingUrl: String) = cacheScope + playingUrl
+    // Reuse the catalogue between the source sheet, player HUD and switch polling.
+    // LiveTuner owns one API client for the lifetime of the screen; the cache stays instance-scoped.
+    private val sourceCache = ConcurrentHashMap<String, ChannelSources>()
     @Volatile private var accountNamesCache: Map<Int, String>? = null
 
     enum class ApiStage { CHANNEL, STREAMS, STATUS, SWITCH, RECORDING, AUTH }
@@ -140,14 +138,13 @@ class DispatcharrApi(
         }
     }
 
-    private fun cachedSources(playingUrl: String): ChannelSources? = SHARED_SOURCE_CACHE[cacheKey(playingUrl)]
+    private fun cachedSources(playingUrl: String): ChannelSources? = sourceCache[playingUrl]
 
     private fun cacheSources(playingUrl: String, sources: ChannelSources) {
-        val key = cacheKey(playingUrl)
-        if (SHARED_SOURCE_CACHE.size >= 256 && !SHARED_SOURCE_CACHE.containsKey(key)) {
-            SHARED_SOURCE_CACHE.keys.firstOrNull()?.let(SHARED_SOURCE_CACHE::remove)
+        if (sourceCache.size >= 256 && !sourceCache.containsKey(playingUrl)) {
+            sourceCache.keys.firstOrNull()?.let(sourceCache::remove)
         }
-        SHARED_SOURCE_CACHE[key] = sources
+        sourceCache[playingUrl] = sources
     }
 
     private fun activeStreamIdFor(channelUuid: String): Int? =
@@ -484,6 +481,5 @@ class DispatcharrApi(
     }
     private companion object {
         const val LOG_TAG = "OwnTV.Dispatcharr"
-        val SHARED_SOURCE_CACHE = ConcurrentHashMap<String, ChannelSources>()
     }
 }

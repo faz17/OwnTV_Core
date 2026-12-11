@@ -117,10 +117,7 @@ class DispatcharrApi(
         }
 
         // Dispatcharr reports the active upstream only when the channel is playing.
-        val activeId = runCatching {
-            (requestJson("/proxy/ts/status/${channelUuid}", stage = ApiStage.STATUS) as? JSONObject)
-                ?.optInt("stream_id")?.takeIf { it > 0 }
-        }.getOrNull()
+        val activeId = runCatching { activeStreamIdFor(channelUuid) }.getOrNull()
 
         ChannelSources(channelUuid, channelId, activeId, namedStreams).also { sourceCache[playingUrl] = it }
     }
@@ -142,7 +139,7 @@ class DispatcharrApi(
     }
 
     private fun activeStreamIdFor(channelUuid: String): Int? =
-        (requestJson("/proxy/ts/status/$channelUuid", stage = ApiStage.STATUS) as? JSONObject)
+        (requestJson("/proxy/ts/status/${channelUuid}", stage = ApiStage.STATUS) as? JSONObject)
             ?.optInt("stream_id")?.takeIf { it > 0 }
 
     /**

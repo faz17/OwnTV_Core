@@ -1,5 +1,7 @@
 package tv.own.owntv.core.dispatcharr
 
+import android.util.Log
+
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -147,28 +149,64 @@ class DispatcharrApi(
 
     /** Switch the upstream inside Dispatcharr without retuning the OwnTV player. */
     suspend fun switch(playingUrl: String, selectedStreamId: Int, waitForActive: Boolean = false): Unit = withContext(Dispatchers.IO) {
-        require(selectedStreamId > 0) { "Invalid stream id" }
-        var sources = sourcesFor(playingUrl)
-        if (waitForActive) {
-            for (attempt in 0 until 15) {
-                if (sources.activeStreamId != null) break
-                kotlinx.coroutines.delay(750)
-                sources = sourcesFor(playingUrl)
+        val startedAt = android.os.SystemClock.elapsedRealtime()
+        var pollCount = 0
+        Log.i(LOG_TAG, "source_switch start selectedStreamId=$selectedStreamId waitForActive=$waitForActive")
+        try {
+            require(selectedStreamId > 0) { "Invalid stream id" }
+            var sources = sourcesFor(playingUrl)
+            Log.i(
+                LOG_TAG,
+                "source_switch sources_loaded elapsedMs=${android.os.SystemClock.elapsedRealtime() - startedAt} " +
+                    "channelId=${sources.channelId} activeStreamId=${sources.activeStreamId} " +
+                    "availableStreams=${sources.streams.size}",
+            )
+            if (waitForActive) {
+                for (attempt in 0 until 15) {
+                    if (sources.activeStreamId != null) break
+                    pollCount++
+                    Log.i(LOG_TAG, "source_switch waiting_for_active attempt=$pollCount")
+                    kotlinx.coroutines.delay(750)
+                    sources = sourcesFor(playingUrl)
+                    Log.i(
+                        LOG_TAG,
+                        "source_switch active_poll attempt=$pollCount activeStreamId=${sources.activeStreamId}",
+                    )
+                }
             }
+            require(sources.streams.any { it.id == selectedStreamId }) {
+                "Selected stream is not assigned to this channel"
+            }
+            if (sources.activeStreamId == selectedStreamId) {
+                Log.i(LOG_TAG, "source_switch already_active totalMs=${android.os.SystemClock.elapsedRealtime() - startedAt}")
+                return@withContext
+            }
+            if (sources.activeStreamId == null) {
+                throw IOException("Channel is not running in Dispatcharr")
+            }
+            requestJson(
+                "/proxy/ts/change_stream/${sources.channelUuid}",
+                JSONObject().put("stream_id", selectedStreamId),
+                stage = ApiStage.SWITCH,
+            )
+            Log.i(
+                LOG_TAG,
+                "source_switch request_accepted totalMs=${android.os.SystemClock.elapsedRealtime() - startedAt} " +
+                    "pollCount=$pollCount previousStreamId=${sources.activeStreamId} selectedStreamId=$selectedStreamId",
+            )
+            Unit
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            Log.w(LOG_TAG, "source_switch cancelled totalMs=${android.os.SystemClock.elapsedRealtime() - startedAt} pollCount=$pollCount")
+            throw cancelled
+        } catch (error: Exception) {
+            Log.e(
+                LOG_TAG,
+                "source_switch failed totalMs=${android.os.SystemClock.elapsedRealtime() - startedAt} " +
+                    "pollCount=$pollCount errorType=${error.javaClass.simpleName} " +
+                    "apiStage=${(error as? ApiFailure)?.stage} statusCode=${(error as? ApiFailure)?.statusCode}",
+            )
+            throw error
         }
-        require(sources.streams.any { it.id == selectedStreamId }) {
-            "Selected stream is not assigned to this channel"
-        }
-        if (sources.activeStreamId == selectedStreamId) return@withContext
-        if (sources.activeStreamId == null) {
-            throw IOException("Channel is not running in Dispatcharr")
-        }
-        requestJson(
-            "/proxy/ts/change_stream/${sources.channelUuid}",
-            JSONObject().put("stream_id", selectedStreamId),
-            stage = ApiStage.SWITCH,
-        )
-        Unit
     }
 
     /**
@@ -377,25 +415,33 @@ class DispatcharrApi(
         }
         // OkHttp ordinarily follows cross-origin redirects. A privileged X-API-Key
         // must never be forwarded to another host.
+        val startedAt = android.os.SystemClock.elapsedRealtime()
         try {
             http.newBuilder().followRedirects(false).followSslRedirects(false).build()
                 .newCall(request).execute().use { response ->
-            if (!response.isSuccessful) {
-                // Do not expose the raw body: it may contain upstream URLs/credentials.
-                throw ApiFailure(stage, response.code)
-            }
-            val body = response.body?.string().orEmpty()
-            if (method == "DELETE" && body.isBlank()) return JSONObject()
-            return when (body.trimStart().firstOrNull()) {
-                '{' -> JSONObject(body)
-                '[' -> JSONArray(body)
-                else -> throw ApiFailure(stage, null)
-            }
-        }
+                    val elapsedMs = android.os.SystemClock.elapsedRealtime() - startedAt
+                    if (!response.isSuccessful) {
+                        Log.w(LOG_TAG, "api_request failed stage=$stage statusCode=${response.code} elapsedMs=$elapsedMs")
+                        // Do not expose the raw body: it may contain upstream URLs/credentials.
+                        throw ApiFailure(stage, response.code)
+                    }
+                    val body = response.body?.string().orEmpty()
+                    Log.i(LOG_TAG, "api_request success stage=$stage statusCode=${response.code} elapsedMs=${android.os.SystemClock.elapsedRealtime() - startedAt}")
+                    if (method == "DELETE" && body.isBlank()) return JSONObject()
+                    return when (body.trimStart().firstOrNull()) {
+                        '{' -> JSONObject(body)
+                        '[' -> JSONArray(body)
+                        else -> throw ApiFailure(stage, null)
+                    }
+                }
         } catch (e: ApiFailure) {
             throw e
         } catch (e: IOException) {
+            Log.e(LOG_TAG, "api_request io_error stage=$stage elapsedMs=${android.os.SystemClock.elapsedRealtime() - startedAt} errorType=${e.javaClass.simpleName}")
             throw ApiFailure(stage, null, e)
         }
+    }
+    private companion object {
+        const val LOG_TAG = "OwnTV.Dispatcharr"
     }
 }

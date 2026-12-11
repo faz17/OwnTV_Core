@@ -198,8 +198,10 @@ class DispatcharrApi(
                     "channelId=${sources.channelId} activeStreamId=${sources.activeStreamId} " +
                     "availableStreams=${sources.streams.size}",
             )
+            // The sheet's catalogue is reusable, but its active id may be stale if the proxy
+            // restarted while the sheet was open. Refresh only the cheap status endpoint.
+            var activeId = runCatching { activeStreamIdFor(sources.channelUuid) }.getOrNull()
             if (waitForActive) {
-                var activeId = sources.activeStreamId
                 for (attempt in 0 until 15) {
                     if (activeId != null) break
                     pollCount++
@@ -208,9 +210,9 @@ class DispatcharrApi(
                     activeId = runCatching { activeStreamIdFor(sources.channelUuid) }.getOrNull()
                     Log.i(LOG_TAG, "source_switch active_poll attempt=$pollCount activeStreamId=$activeId")
                 }
-                sources = sources.copy(activeStreamId = activeId)
-                cacheSources(playingUrl, sources)
             }
+            sources = sources.copy(activeStreamId = activeId)
+            cacheSources(playingUrl, sources)
             require(sources.streams.any { it.id == selectedStreamId }) {
                 "Selected stream is not assigned to this channel"
             }

@@ -25,9 +25,11 @@ class DispatcharrApi(
     private val configuredOrigin: String,
     private val apiKey: String,
 ) {
-    // Reuse the channel/source catalogue between the source sheet, the player HUD and switch polling.
-    // The URL is held in memory only; it is never logged or persisted.
-    private val sourceCache = ConcurrentHashMap<String, ChannelSources>()
+    // Reuse the catalogue across short-lived DispatcharrApi instances too: LiveTuner creates an
+    // API client for a source-sheet action, while the player HUD owns a separate client instance.
+    // The key is namespaced by server + API-key hash; neither credentials nor URLs are logged/persisted.
+    private val cacheScope = configuredOrigin.trimEnd('/') + apiKey.hashCode().toString()
+    private fun cacheKey(playingUrl: String) = cacheScope + playingUrl
     @Volatile private var accountNamesCache: Map<Int, String>? = null
 
     enum class ApiStage { CHANNEL, STREAMS, STATUS, SWITCH, RECORDING, AUTH }
@@ -119,7 +121,7 @@ class DispatcharrApi(
         // Dispatcharr reports the active upstream only when the channel is playing.
         val activeId = runCatching { activeStreamIdFor(channelUuid) }.getOrNull()
 
-        ChannelSources(channelUuid, channelId, activeId, namedStreams).also { sourceCache[playingUrl] = it }
+        ChannelSources(channelUuid, channelId, activeId, namedStreams).also { cacheSources(playingUrl, it) }
     }
 
     /**
@@ -129,13 +131,23 @@ class DispatcharrApi(
      */
     suspend fun activeSourceNameFor(playingUrl: String): String? = withContext(Dispatchers.IO) {
         requireConfiguredChannel(playingUrl)
-        val sources = sourceCache[playingUrl] ?: sourcesFor(playingUrl)
+        val sources = cachedSources(playingUrl) ?: sourcesFor(playingUrl)
         val observedId = runCatching { activeStreamIdFor(sources.channelUuid) }.getOrNull()
         val activeId = observedId ?: sources.activeStreamId
-        if (observedId != null) sourceCache[playingUrl] = sources.copy(activeStreamId = observedId)
+        if (observedId != null) cacheSources(playingUrl, sources.copy(activeStreamId = observedId))
         sources.streams.firstOrNull { it.id == activeId }?.let { active ->
             active.providerAccountName?.takeIf { it.isNotBlank() } ?: active.name
         }
+    }
+
+    private fun cachedSources(playingUrl: String): ChannelSources? = SHARED_SOURCE_CACHE[cacheKey(playingUrl)]
+
+    private fun cacheSources(playingUrl: String, sources: ChannelSources) {
+        val key = cacheKey(playingUrl)
+        if (SHARED_SOURCE_CACHE.size >= 256 && !SHARED_SOURCE_CACHE.containsKey(key)) {
+            SHARED_SOURCE_CACHE.keys.firstOrNull()?.let(SHARED_SOURCE_CACHE::remove)
+        }
+        SHARED_SOURCE_CACHE[key] = sources
     }
 
     private fun activeStreamIdFor(channelUuid: String): Int? =
@@ -179,7 +191,7 @@ class DispatcharrApi(
         Log.i(LOG_TAG, "source_switch start selectedStreamId=$selectedStreamId waitForActive=$waitForActive")
         try {
             require(selectedStreamId > 0) { "Invalid stream id" }
-            var sources = sourceCache[playingUrl] ?: sourcesFor(playingUrl)
+            var sources = cachedSources(playingUrl) ?: sourcesFor(playingUrl)
             Log.i(
                 LOG_TAG,
                 "source_switch sources_loaded elapsedMs=${android.os.SystemClock.elapsedRealtime() - startedAt} " +
@@ -197,7 +209,7 @@ class DispatcharrApi(
                     Log.i(LOG_TAG, "source_switch active_poll attempt=$pollCount activeStreamId=$activeId")
                 }
                 sources = sources.copy(activeStreamId = activeId)
-                sourceCache[playingUrl] = sources
+                cacheSources(playingUrl, sources)
             }
             require(sources.streams.any { it.id == selectedStreamId }) {
                 "Selected stream is not assigned to this channel"
@@ -215,7 +227,7 @@ class DispatcharrApi(
                 stage = ApiStage.SWITCH,
             )
             // Publish the user's selection immediately; the next cheap status poll confirms it.
-            sourceCache[playingUrl] = sources.copy(activeStreamId = selectedStreamId)
+            cacheSources(playingUrl, sources.copy(activeStreamId = selectedStreamId))
             Log.i(
                 LOG_TAG,
                 "source_switch request_accepted totalMs=${android.os.SystemClock.elapsedRealtime() - startedAt} " +
@@ -470,5 +482,6 @@ class DispatcharrApi(
     }
     private companion object {
         const val LOG_TAG = "OwnTV.Dispatcharr"
+        val SHARED_SOURCE_CACHE = ConcurrentHashMap<String, ChannelSources>()
     }
 }

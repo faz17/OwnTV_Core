@@ -7,8 +7,8 @@ on:
   schedule:
     - cron: '13 2 * * *'
   workflow_dispatch:
-  # Also validate changes to this workflow immediately; normal upstream merges
-  # made with GITHUB_TOKEN do not recursively trigger Actions.
+  # Validate edits to this workflow; other upstream workflow changes do not
+  # match this path filter. PAT pushes may trigger other repository workflows.
   push:
     branches: [main]
     paths:
@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  reconcile:
+  sync-main:
     runs-on: ubuntu-latest
     timeout-minutes: 100
     steps:
@@ -31,6 +31,7 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Fetch official upstream and customized branch
         run: |
@@ -43,6 +44,8 @@ jobs:
 
       - name: Update plain fork main independently
         id: plain
+        env:
+          UPSTREAM_SYNC_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
         run: |
           set -euo pipefail
           echo '### Official updates to plain fork main' >> "$GITHUB_STEP_SUMMARY"
@@ -51,7 +54,13 @@ jobs:
             echo 'Already up to date.' >> "$GITHUB_STEP_SUMMARY"
           elif git merge --no-ff --no-edit upstream/main; then
             # Never force-push; a concurrent commit must not be overwritten.
-            git push origin HEAD:refs/heads/main
+            if [ -z "$UPSTREAM_SYNC_TOKEN" ]; then
+              echo '::error::UPSTREAM_SYNC_TOKEN is missing.'
+              exit 1
+            fi
+            auth="$(printf 'x-access-token:%s' "$UPSTREAM_SYNC_TOKEN" | base64 -w0)"
+            echo "::add-mask::$auth"
+            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/main
             echo 'status=updated' >> "$GITHUB_OUTPUT"
             echo 'Merged and published upstream to main.' >> "$GITHUB_STEP_SUMMARY"
           else
@@ -67,6 +76,26 @@ jobs:
             while IFS= read -r file; do echo "- \`$file\`" >> "$GITHUB_STEP_SUMMARY"; done < "$RUNNER_TEMP/upstream-main-conflicts"
             git merge --abort
           fi
+
+  sync-customized:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - name: Checkout fork with full history
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fetch official upstream and customized branch
+        run: |
+          set -euo pipefail
+          git config user.name "faz17 upstream sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/ahXN00/OwnTV_Core.git
+          git fetch --no-tags upstream main
+          git fetch --no-tags origin main feature/dispatcharr-source-switch
 
       - name: Prepare official updates for the personalized branch
         id: customized
@@ -123,7 +152,15 @@ jobs:
 
       - name: Publish customized branch only after passing checks
         if: ${{ steps.customized.outputs.status == 'ready' }}
+        env:
+          UPSTREAM_SYNC_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
         run: |
           set -euo pipefail
-          git push origin HEAD:refs/heads/feature/dispatcharr-source-switch
+          if [ -z "$UPSTREAM_SYNC_TOKEN" ]; then
+            echo '::error::UPSTREAM_SYNC_TOKEN is missing.'
+            exit 1
+          fi
+          auth="$(printf 'x-access-token:%s' "$UPSTREAM_SYNC_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/feature/dispatcharr-source-switch
           echo 'Tests passed and customized branch safely updated.' >> "$GITHUB_STEP_SUMMARY"

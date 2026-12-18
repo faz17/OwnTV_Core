@@ -177,7 +177,7 @@
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	selections
 1	technical	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	servers
 3	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	session
-13	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	settings
+14	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	settings
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	settingsLockMenus
 3	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	settingsPins
 3	technical	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	sl
@@ -194,6 +194,7 @@
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	startupChannels
 3	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	startupModes
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	subtitles
+4	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	supplementary_secret_enc
 4	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	syncLive
 4	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	syncMovies
 4	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	syncSeries
@@ -336,19 +337,23 @@
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	(unnamed)
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	.$extension
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	.json
-1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	.own
+2	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	.own
 1	log	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	Companion link locked out after repeated wrong PINs
 1	log	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	CompanionController
 1	log	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	Could not load Lora for companion web form; falling back to serif
+1	log	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	Failed to persist local-sync backup
 1	log	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	Failed to persist uploaded backup
 1	log	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	Failed to persist uploaded image
 1	log	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	Failed to start companion listener
+1	assertion	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	No local-sync receiver is ready
 1	log	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	Received ${payload.storage ?: payload.type} payload '${payload.name.ifBlank { "(unnamed)" }}' — forwarding to UI
+1	log	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	Received local-sync backup (${file.length()} bytes) → ${file.name}
 1	log	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	Received remote background image (${bytes.size} bytes) → ${file.name}
 1	log	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	Received remote backup (${file.length()} bytes) → ${file.name}
 1	compiler	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	ResourceType
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	base64,
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	data:
+1	file-path	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	owntv-local-sync-
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	owntv-remote-bg
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	owntv-remote-restore
 1	file-path	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	remote-backup-export
@@ -442,6 +447,7 @@
 1	protocol	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpProtocol.kt	/background
 1	protocol	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpProtocol.kt	/backup
 1	protocol	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpProtocol.kt	/sync/auto/import
+1	protocol	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpProtocol.kt	/sync/backup
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpProtocol.kt	1
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpProtocol.kt	Body ended at $total of $declared bytes
 1	protocol	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpProtocol.kt	OFF
@@ -533,7 +539,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	Internal Server Error
 1	protocol	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	Not Found
 2	protocol	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	OK
-7	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	POST
+8	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	POST
 1	protocol	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	Payload Too Large
 1	protocol	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	Unauthorized
 1	regex	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	^[A-Za-z0-9._:-]{8,256}$
@@ -542,18 +548,21 @@
 1	uri	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	application/json; charset=utf-8
 2	protocol	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	bmp
 1	protocol	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	content-type
+1	json	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	error
 1	mime	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	font/ttf
 1	json	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	id
 1	protocol	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	jpeg
 2	protocol	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	jpg
 1	uri	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	name
+2	json	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	ok
+1	json	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	persist_failed
 2	protocol	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	pin
 2	protocol	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	png
 1	uri	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	secret
 1	protocol	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	text/html; charset=utf-8
 1	protocol	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	text/plain; charset=utf-8
 2	protocol	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	webp
-8	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	x-companion-pin
+9	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	x-companion-pin
 3	uri	core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt	{}
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionLink.kt	10.
 2	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionLink.kt	127.0.0.1
@@ -1931,6 +1940,101 @@
 1	log	core/src/main/java/tv/own/owntv/core/di/DatabaseModule.kt	forced-wal
 1	log	core/src/main/java/tv/own/owntv/core/di/DatabaseModule.kt	repaired
 1	technical	core/src/main/java/tv/own/owntv/core/di/DatabaseModule.kt	wal
+2	url	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	$configuredOrigin/proxy/ts/stream/123e4567-e89b-42d3-a456-426614174000
+1	url	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	$origin/api/channels/recordings/$recordingId/file/
+1	url	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	/
+1	url	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	/api/accounts/users/me/
+1	url	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	/api/channels/channels/
+1	url	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	/api/channels/channels/$channelId/streams/
+1	url	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	/api/channels/channels/${xc.channelId}/
+1	url	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	/api/channels/channels/?page=$page
+1	url	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	/api/channels/channels/by-uuids/
+3	url	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	/api/channels/recordings/
+1	url	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	/api/channels/recordings/$recordingId/
+1	url	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	/api/channels/recordings/$recordingId/stop/
+1	url	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	/api/channels/recordings/?page=$page
+1	url	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	/api/m3u/accounts/
+1	url	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	/api/m3u/accounts/?page=$page
+1	url	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	/proxy/ts/change_stream/${sources.channelUuid}
+1	url	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	/proxy/ts/status/${channelUuid}
+1	technical	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	Channel is not running in Dispatcharr
+1	technical	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	Channel not found in Dispatcharr
+3	protocol	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	DELETE
+1	technical	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	Dispatcharr API key not configured
+1	technical	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	Dispatcharr channel ID did not match the playing channel
+1	technical	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	Invalid Dispatcharr channel id
+2	technical	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	Invalid Dispatcharr server origin
+1	technical	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	Invalid channel UUID in Dispatcharr response
+2	technical	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	Invalid channel lookup response
+1	technical	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	Invalid recording window
+1	technical	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	Invalid stream id
+1	technical	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	Invalid stream list response
+1	technical	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	Not a Dispatcharr channel
+1	technical	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	Not a Dispatcharr channel on the configured server
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	OwnTV.Dispatcharr
+1	technical	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	Selected stream is not assigned to this channel
+1	protocol	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	X-API-Key
+1	protocol	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	X-API-Key: $apiKey
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	apiStage=${(error as? ApiFailure)?.stage} statusCode=${(error as? ApiFailure)?.statusCode}
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	api_request failed stage=$stage statusCode=${response.code} elapsedMs=$elapsedMs
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	api_request io_error stage=$stage elapsedMs=${android.os.SystemClock.elapsedRealtime() - startedAt} errorType=${e.javaClass.simpleName}
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	api_request success stage=$stage statusCode=${response.code} elapsedMs=${android.os.SystemClock.elapsedRealtime() - startedAt}
+1	protocol	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	application/json
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	availableStreams=${sources.streams.size}
+3	protocol	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	cancelled
+3	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	channel
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	channelId=${sources.channelId} activeStreamId=${sources.activeStreamId}
+4	protocol	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	completed
+2	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	custom_properties
+3	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	end_time
+3	protocol	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	failed
+1	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	file_name
+1	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	file_path
+1	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	file_url
+1	protocol	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	https
+1	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	icon
+8	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	id
+1	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	image
+3	protocol	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	interrupted
+1	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	logo_url
+1	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	m3u_account
+3	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	name
+6	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	next
+1	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	output_file_url
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	pollCount=$pollCount errorType=${error.javaClass.simpleName}
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	pollCount=$pollCount previousStreamId=${sources.activeStreamId} selectedStreamId=$selectedStreamId
+2	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	poster
+3	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	poster_url
+2	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	program
+4	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	results
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch active_poll attempt=$pollCount activeStreamId=$activeId
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch already_active totalMs=${android.os.SystemClock.elapsedRealtime() - startedAt}
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch cancelled totalMs=${android.os.SystemClock.elapsedRealtime() - startedAt} pollCount=$pollCount
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch failed totalMs=${android.os.SystemClock.elapsedRealtime() - startedAt}
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch request_accepted totalMs=${android.os.SystemClock.elapsedRealtime() - startedAt}
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch sources_loaded elapsedMs=${android.os.SystemClock.elapsedRealtime() - startedAt}
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch start selectedStreamId=$selectedStreamId waitForActive=$waitForActive
+1	log	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	source_switch waiting_for_active attempt=$pollCount
+3	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	start_time
+3	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	status
+3	protocol	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	stopped
+2	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	stream_id
+1	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	stream_stats
+1	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	thumbnail
+1	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	title
+3	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	uuid
+1	json	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrApi.kt	uuids
+3	empty	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrChannelRef.kt	\0
+3	uri	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrChannelRef.kt	$scheme://$hostName
+2	uri	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrChannelRef.kt	/
+2	uri	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrChannelRef.kt	:$port
+1	uri	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrChannelRef.kt	:${actual.port}
+3	uri	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrChannelRef.kt	[$host]
+1	regex	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrChannelRef.kt	[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}
+1	regex	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrChannelRef.kt	^/live/[^/]+/[^/]+/([0-9]+)\\.(ts|m3u8)$
+1	regex	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrChannelRef.kt	^/proxy/ts/stream/([0-9a-fA-F-]{36})/?$
+3	protocol	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrChannelRef.kt	http
+3	protocol	core/src/main/java/tv/own/owntv/core/dispatcharr/DispatcharrChannelRef.kt	https
 1	empty	core/src/main/java/tv/own/owntv/core/download/DownloadDestination.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/download/DownloadDestination.kt	/
 1	url	core/src/main/java/tv/own/owntv/core/download/DownloadDestination.kt	http://
@@ -3851,7 +3955,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	${SettingsRepository.Keys.RECENT_SEARCHES.name}_$profileId
 2	log	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	${mode.name}$SEPARATOR$manualDays
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	${shared.name}_$profileId
-4	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	,
+6	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	,
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	ALL
 1	protocol	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	CATCHUP
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	CUSTOM:
@@ -4013,6 +4117,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	nav_length
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	nav_menu_hidden
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	nav_menu_mode
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	nav_menu_order
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	nav_size
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	nav_style
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	nav_widen
@@ -4070,6 +4175,7 @@
 3	json	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	r
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	recent_searches
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	record_what_im_watching
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	recording_backend
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	recording_over_mobile_data
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	recording_post_roll_minutes
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	recording_pre_roll_minutes
@@ -4137,9 +4243,14 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	tmdb_api_key
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	tunneled_playback
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	tunneling_failed
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	tv_live_fullscreen_seconds
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	tv_more_hide_seconds
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	tv_nav_label_overflow
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	tv_player_control_order
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	ui_language
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	ui_zoom_percent
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	update_check_on_start
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	update_include_prereleases
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	verify_mpv_certificates
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	vod_buffer_secs
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	vod_engine
@@ -6166,17 +6277,18 @@
 1	technical	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	/sync/auto-sync
 1	protocol	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	/sync/hello
 1	protocol	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	/sync/pair
-1	protocol	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	Content-Type
+2	protocol	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	Content-Type
 1	log	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	Empty payload
 1	protocol	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	GET
 1	protocol	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	HTTP $code
 1	log	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	Local sync request to ${connection.url.path} failed with HTTP $code
 1	log	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	LocalSyncClient
 1	log	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	No secret in pairing response
-1	protocol	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	POST
+2	protocol	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	POST
 1	protocol	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	X-Companion-Pin
 1	protocol	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	app
 1	mime	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	application/json
+1	mime	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	application/octet-stream
 1	protocol	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	application/x-www-form-urlencoded
 1	protocol	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	data:application/octet-stream;base64,$encoded
 1	json	core/src/main/java/tv/own/owntv/core/sync/local/LocalSyncClient.kt	device
@@ -6656,6 +6768,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/ui/stage/StageGlyph.kt	M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM4 21a8 8 0 0 1 16 0
 1	technical	core/src/main/java/tv/own/owntv/core/ui/stage/StageGlyph.kt	M9 18l6-6-6-6
 1	technical	core/src/main/java/tv/own/owntv/core/ui/stage/StageGlyph.kt	M9.5 2.5H14.5A2.5 2.5 0 0 1 17 5V19A2.5 2.5 0 0 1 14.5 21.5H9.5A2.5 2.5 0 0 1 7 19V5A2.5 2.5 0 0 1 9.5 2.5zM11 18.5h2
+1	protocol	core/src/main/java/tv/own/owntv/core/update/ReleaseVersion.kt	preview
 1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	.apk
 1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	Accept
 2	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	OwnTV
@@ -6666,12 +6779,15 @@
 1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	assets
 1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	body
 1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	browser_download_url
+1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	draft
 1	url	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	https://api.github.com/repos/${CoreBuildInfo.releaseRepo}/releases/latest
+1	url	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	https://api.github.com/repos/${CoreBuildInfo.releaseRepo}/releases?per_page=100
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	install cancelled by user
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	install refused status=$status message=$message
 1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	name
 1	file-path	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	owntv-update
 1	file-path	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	owntv-update.apk
+1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	prerelease
 1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	tag_name
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	truncated: got $copied of $total bytes
 1	uri	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	tv.own.owntv.UPDATE_INSTALL_STATUS
@@ -7057,7 +7173,6 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${f.width}x${f.height}
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${tune.flapCount} re-buffers in ${now - tune.flapWindowStartMs}ms, position advanced ${advancedMs}ms
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${videoSize.height}p
-1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	%.1f Mbps
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	%.2f:1
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	, $it
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	, init ${initializationDurationMs}ms)
@@ -7425,7 +7540,6 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	${prefix.trim().trimEnd(':')}: $t
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	${width}x$height
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	%.1f
-2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	%.1f Mbps
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	%.2f:1
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	(file loaded ${since(l.fileLoadedAt)}, video ${since(l.firstVideoAt)})${ZapTiming.pressSuffix(sincePress)}
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	+discardcorrupt+genpts
@@ -7811,7 +7925,7 @@
 4	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	vid
 3	protocol	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	video
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	video-aspect-override
-5	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	video-bitrate
+4	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	video-bitrate
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	video-bitrate=${getPropertyString("video-bitrate")}
 5	protocol	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	video-codec
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	video-frame-info/interlaced

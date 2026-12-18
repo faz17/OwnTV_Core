@@ -307,4 +307,5 @@
     <string name="database_migration_keep">Your playlists, favourites and history are kept. Nothing is downloaded again. Please don\'t turn off the TV or close the app.</string>
     <!-- Translators: Last line of the database migration notice on a phone or tablet. -->
     <string name="database_migration_keep_mobile">Your playlists, favourites and history are kept. Nothing is downloaded again. Please keep the app open.</string>
+    <string name="content_play_from_source">Play from source</string>
 </resources>

@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import tv.own.owntv.core.nav.MainSection
 import kotlinx.coroutines.sync.withLock
 import tv.own.owntv.core.brand.AppIcon
 import tv.own.owntv.core.CoreBuildInfo
@@ -487,6 +488,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         // Recording. Recordings and multiview spend the same connections.
         val RECORDING_RESERVE_CONNECTION = booleanPreferencesKey("recording_reserve_connection")
         val RECORDING_PRE_ROLL_MINUTES = intPreferencesKey("recording_pre_roll_minutes")
+        val RECORDING_BACKEND = stringPreferencesKey("recording_backend")
         val RECORDING_POST_ROLL_MINUTES = intPreferencesKey("recording_post_roll_minutes")
         val RECORDING_OVER_MOBILE_DATA = booleanPreferencesKey("recording_over_mobile_data")
         val RECORD_WHAT_IM_WATCHING = booleanPreferencesKey("record_what_im_watching")
@@ -547,6 +549,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val SORT_SERIES = stringPreferencesKey("sort_series")
         val RESUME_MODE = stringPreferencesKey("resume_mode")
         val UPDATE_CHECK_ON_START = booleanPreferencesKey("update_check_on_start")
+        val UPDATE_INCLUDE_PRERELEASES = booleanPreferencesKey("update_include_prereleases")
         val CATCHUP_TZ = stringPreferencesKey("catchup_timezone")
         val CATCHUP_PLAYER = stringPreferencesKey("catchup_player")
         val CATCHUP_OFFSET_MIN = intPreferencesKey("catchup_offset_minutes")
@@ -647,6 +650,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         // Chosen flip-card icon colour (AppIcon.name). What the launcher shows is AppIconSwitcher.applied.
         val APP_ICON = stringPreferencesKey("app_icon")
         val NAV_MENU_HIDDEN = stringSetPreferencesKey("nav_menu_hidden")
+        val NAV_MENU_ORDER = stringPreferencesKey("nav_menu_order")
         // Stage navigation (TV): where the rail sits (NavStyle.name), what it shows (NavSize.name), its
         // length (NavLength.name), and how long the floating rail waits before hiding.
         val NAV_STYLE = stringPreferencesKey("nav_style")
@@ -655,6 +659,10 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val NAV_HIDE_AFTER_MS = intPreferencesKey("nav_hide_after_ms")
         // Docked + Compact: the size the rail opens to while it holds focus (NavSize.name), or "OFF".
         val NAV_WIDEN = stringPreferencesKey("nav_widen")
+        val TV_MORE_HIDE_SECONDS = intPreferencesKey("tv_more_hide_seconds")
+        val TV_LIVE_FULLSCREEN_SECONDS = intPreferencesKey("tv_live_fullscreen_seconds")
+        val TV_NAV_LABEL_OVERFLOW = stringPreferencesKey("tv_nav_label_overflow")
+        val TV_PLAYER_CONTROL_ORDER = stringPreferencesKey("tv_player_control_order")
         // In-app logos: the play triangle in the user's accent instead of the icon's own colour.
         val BRAND_ACCENT_TRIANGLE = booleanPreferencesKey("brand_accent_triangle")
         // Phone bottom bar (not the TV rail keys — a different control): names under the icons, and
@@ -1348,6 +1356,13 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         context.dataStore.edit { it[Keys.UPDATE_CHECK_ON_START] = enabled }
     }
 
+    /** Opt in per installation; a backup must not enroll another device in preview builds. */
+    val updateIncludePrereleases: Flow<Boolean> = prefsFlow { it[Keys.UPDATE_INCLUDE_PRERELEASES] ?: false }
+
+    suspend fun setUpdateIncludePrereleases(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.UPDATE_INCLUDE_PRERELEASES] = enabled }
+    }
+
     // --- Resume behavior for movies/episodes with a saved position ---
 
     enum class ResumeMode { AUTO, ASK, NEVER }
@@ -1403,6 +1418,18 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         }
     }
 
+    /** Persistent order of browse items on both TV and Mobile, even in Dynamic mode. */
+    val navMenuOrder: Flow<List<MainSection>> = prefsFlow { prefs ->
+        MainSection.orderedBrowse(
+            prefs[Keys.NAV_MENU_ORDER]?.split(',')?.filter { it.isNotBlank() }.orEmpty(),
+        )
+    }
+
+    suspend fun setNavMenuOrder(order: List<MainSection>) {
+        val names = MainSection.orderedBrowse(order.map { it.name }).joinToString(",") { it.name }
+        context.dataStore.edit { it[Keys.NAV_MENU_ORDER] = names }
+    }
+
     /**
      * Where the navigation rail sits. FLOATING floats over the content and always hides itself; DOCKED
      * (the default: Docked · Compact · Fit) stays on screen and the content makes room for it.
@@ -1449,6 +1476,35 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     suspend fun setNavWiden(size: NavSize?) {
         context.dataStore.edit { it[Keys.NAV_WIDEN] = size?.name ?: NAV_WIDEN_OFF }
     }
+
+    enum class TvNavLabelOverflow { ELLIPSIS, SHRINK, EXPAND, MARQUEE }
+
+    private val TV_DELAY_CHOICES = listOf(0, 3, 5, 10, 15, 30)
+
+    val tvMoreHideSeconds: Flow<Int> = prefsFlow { it[Keys.TV_MORE_HIDE_SECONDS]?.takeIf { n -> n in TV_DELAY_CHOICES } ?: 0 }
+    val tvLiveFullscreenSeconds: Flow<Int> = prefsFlow { it[Keys.TV_LIVE_FULLSCREEN_SECONDS]?.takeIf { n -> n in TV_DELAY_CHOICES } ?: 0 }
+    val tvNavLabelOverflow: Flow<TvNavLabelOverflow> = prefsFlow {
+        it[Keys.TV_NAV_LABEL_OVERFLOW]?.let { name -> TvNavLabelOverflow.entries.firstOrNull { mode -> mode.name == name } }
+            ?: TvNavLabelOverflow.ELLIPSIS
+    }
+    suspend fun setTvMoreHideSeconds(seconds: Int) {
+        if (seconds in TV_DELAY_CHOICES) context.dataStore.edit { it[Keys.TV_MORE_HIDE_SECONDS] = seconds }
+    }
+    suspend fun setTvLiveFullscreenSeconds(seconds: Int) {
+        if (seconds in TV_DELAY_CHOICES) context.dataStore.edit { it[Keys.TV_LIVE_FULLSCREEN_SECONDS] = seconds }
+    }
+    suspend fun setTvNavLabelOverflow(mode: TvNavLabelOverflow) {
+        context.dataStore.edit { it[Keys.TV_NAV_LABEL_OVERFLOW] = mode.name }
+    }
+
+    val tvPlayerControlOrder: Flow<List<tv.own.owntv.core.player.PlayerControl>> = prefsFlow {
+        tv.own.owntv.core.player.PlayerControl.tvOrder(it[Keys.TV_PLAYER_CONTROL_ORDER].orEmpty().split(','))
+    }
+    suspend fun setTvPlayerControlOrder(order: List<tv.own.owntv.core.player.PlayerControl>) {
+        val normalized = tv.own.owntv.core.player.PlayerControl.tvOrder(order.map { it.name })
+        context.dataStore.edit { it[Keys.TV_PLAYER_CONTROL_ORDER] = normalized.joinToString(",") { c -> c.name } }
+    }
+
 
     /** Phone bottom bar: names under the icons (default) or icons only. */
     val phoneNavLabels: Flow<Boolean> = prefsFlow { it[Keys.PHONE_NAV_LABELS] ?: true }
@@ -2806,6 +2862,19 @@ class SettingsRepository(private val context: Context, private val localeStore: 
      * guide that is ninety seconds out is entirely ordinary. The padding is what turns "the guide
      * said 21:00" into "the programme is actually on the recording".
      */
+    /**
+     * AUTO retains the previous behaviour; explicit LOCAL or DISPATCHARR never
+     * silently switch recording destination if the chosen backend fails.
+     */
+    enum class RecordingBackend { AUTO, LOCAL, DISPATCHARR }
+    val recordingBackend: Flow<RecordingBackend> = prefsFlow { prefs ->
+        prefs[Keys.RECORDING_BACKEND]?.let { runCatching { RecordingBackend.valueOf(it) }.getOrNull() }
+            ?: RecordingBackend.AUTO
+    }
+    suspend fun setRecordingBackend(backend: RecordingBackend) {
+        context.dataStore.edit { it[Keys.RECORDING_BACKEND] = backend.name }
+    }
+
     val recordingPreRollMinutes: Flow<Int> = prefsFlow {
         (it[Keys.RECORDING_PRE_ROLL_MINUTES] ?: RecordingSchedule.DEFAULT_PRE_ROLL_MINUTES)
             .coerceIn(0, RecordingSchedule.MAX_ROLL_MINUTES)
@@ -3194,6 +3263,14 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         context.dataStore.edit { phoneStageDefaults(it, alphaPct) }
     }
 
+    /**
+     * Phone-specific visual defaults. Only fill unset keys: a user's chosen value,
+     * including per-profile sizes and custom accents, always wins. TV defaults stay intact.
+     */
+    suspend fun applyPhoneVisualDefaults() {
+        context.dataStore.edit { phoneVisualDefaults(it) }
+    }
+
     /** v4.1.6 only: force live latency to Balanced exactly once, including existing custom choices. */
     suspend fun migrateLiveLatency416() {
         context.dataStore.edit { prefs ->
@@ -3446,9 +3523,10 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             // storage, so a stale restore never breaks downloads.
             Keys.DOWNLOAD_ROOT,
             // Nav menu mode rides with settings backup so a reinstall keeps the user's DYNAMIC/STATIC choice.
-            Keys.NAV_MENU_MODE,
+            Keys.NAV_MENU_MODE, Keys.NAV_MENU_ORDER, Keys.RECORDING_BACKEND,
             // Stage navigation style, size and length (the hide delay is an int key).
             Keys.NAV_STYLE, Keys.NAV_SIZE, Keys.NAV_LENGTH, Keys.NAV_WIDEN,
+            Keys.TV_NAV_LABEL_OVERFLOW, Keys.TV_PLAYER_CONTROL_ORDER,
             // The chosen icon colour. After a restore the app compares it with the applied icon and offers a restart.
             Keys.APP_ICON,
             // Docked mini-player position rides with settings backup (size is an int key, see backupIntKeys).
@@ -3496,6 +3574,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             Keys.POPUP_FONT_SIZE_PCT, Keys.POPUP_SIZE_PCT, Keys.VOD_GRID_COLUMNS, Keys.GUIDE_DENSITY_PCT,
             Keys.GESTURE_SENSITIVITY_PCT,
             Keys.NAV_HIDE_AFTER_MS, Keys.REMINDER_LEAD_MIN,
+            Keys.TV_MORE_HIDE_SECONDS, Keys.TV_LIVE_FULLSCREEN_SECONDS,
             // Multiview's tile count and recording's start-early / finish-late minutes (readers clamp them).
             Keys.MULTIVIEW_TILES, Keys.RECORDING_PRE_ROLL_MINUTES, Keys.RECORDING_POST_ROLL_MINUTES,
             // Auto frame rate's pause and films' buffer / timeout / reconnects; the readers
@@ -3719,6 +3798,17 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             prefs[Keys.GLASS_SCOPE] = tv.own.owntv.core.theme.GlassConfig.ON_BITS
             prefs[Keys.GLASS_ALPHA] = alphaPct
             prefs[Keys.BG_STYLE] = tv.own.owntv.core.theme.BackgroundStyle.STAGE.name
+        }
+
+        /** Default look for the phone, never an overwrite of a saved choice. */
+        internal fun phoneVisualDefaults(prefs: MutablePreferences) {
+            if (prefs[Keys.UI_ZOOM_PCT] == null) prefs[Keys.UI_ZOOM_PCT] = 120
+            if (prefs[Keys.FONT_SIZE_PCT] == null) prefs[Keys.FONT_SIZE_PCT] = 120
+            if (prefs[Keys.POPUP_FONT_SIZE_PCT] == null) prefs[Keys.POPUP_FONT_SIZE_PCT] = 120
+            if (prefs[Keys.POPUP_SIZE_PCT] == null) prefs[Keys.POPUP_SIZE_PCT] = 120
+            if (prefs[Keys.ACCENT] == null && prefs[Keys.ACCENT_CUSTOM].isNullOrBlank()) {
+                prefs[Keys.ACCENT] = AccentColor.BLUE.name
+            }
         }
 
         /** Backup payload field name for the UI locale tag (read from / written to [LocaleStore]). */

@@ -22,6 +22,7 @@ enum class MainSection(@param:StringRes val labelRes: Int) {
     SERIES(R.string.common_nav_series),
     DOWNLOADS(R.string.common_nav_downloads),
     RECORDINGS(R.string.recording_title),
+    FILES(R.string.files_title),
     EPG(R.string.common_nav_guide),
     SETTINGS(R.string.common_nav_settings), // pinned, not part of the browse set
 
@@ -40,9 +41,9 @@ enum class MainSection(@param:StringRes val labelRes: Int) {
 
     companion object {
         /** Fixed order of the browse items (Settings is pinned separately). */
-        val browseOrder: List<MainSection> = listOf(HOME, LIVE_TV, SPORTS, EPG, MOVIES, SERIES, DOWNLOADS, RECORDINGS)
+        val browseOrder: List<MainSection> = listOf(HOME, LIVE_TV, SPORTS, EPG, MOVIES, SERIES, DOWNLOADS, FILES, RECORDINGS)
 
-        /** All seven browse items — the default value, so a cold start shows a full nav rather than
+        /** All browse items — the default value, so a cold start shows a full nav rather than
          *  flickering through an empty one before the first real emission lands. */
         val allBrowse: Set<MainSection> = browseOrder.toSet()
 
@@ -63,12 +64,13 @@ enum class MainSection(@param:StringRes val labelRes: Int) {
 
         /**
          * DYNAMIC-mode rule: which browse items show, given the active playlist's content caps.
-         * Home and Sports always; Live and Guide when there are channels; Movies/Series when their
+         * Home, Sports and Files always; Live and Guide when there are channels; Movies/Series when their
          * tables have rows; Downloads when Movies OR Series exist, because Live has no download.
          */
         fun dynamicVisible(hasLive: Boolean, hasMovies: Boolean, hasSeries: Boolean): Set<MainSection> = buildSet {
             add(HOME)
             add(SPORTS)
+            add(FILES)
             if (hasLive) { add(LIVE_TV); add(EPG); add(RECORDINGS) }
             if (hasMovies) add(MOVIES)
             if (hasSeries) add(SERIES)

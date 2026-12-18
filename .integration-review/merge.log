@@ -1,0 +1,24 @@
+Auto-merging core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt
+CONFLICT (content): Merge conflict in core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt
+Auto-merging core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt
+Auto-merging core/src/main/java/tv/own/owntv/core/companion/CompanionHttpProtocol.kt
+Auto-merging core/src/main/java/tv/own/owntv/core/companion/CompanionHttpServer.kt
+Auto-merging core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt
+Auto-merging core/src/main/java/tv/own/owntv/core/nav/MainSection.kt
+CONFLICT (content): Merge conflict in core/src/main/java/tv/own/owntv/core/nav/MainSection.kt
+Auto-merging core/src/main/java/tv/own/owntv/core/profile/ProfileManager.kt
+Auto-merging core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt
+CONFLICT (content): Merge conflict in core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt
+Auto-merging core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt
+Auto-merging core/src/main/res/values-it/strings_settings.xml
+CONFLICT (content): Merge conflict in core/src/main/res/values-it/strings_settings.xml
+Auto-merging core/src/main/res/values/strings_settings.xml
+CONFLICT (content): Merge conflict in core/src/main/res/values/strings_settings.xml
+Auto-merging core/src/test/java/tv/own/owntv/core/companion/CompanionHttpServerTest.kt
+Auto-merging core/src/test/java/tv/own/owntv/core/nav/MainSectionTest.kt
+Auto-merging core/src/test/java/tv/own/owntv/core/settings/SettingsBackupCoverageTest.kt
+Auto-merging player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt
+Auto-merging player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt
+Auto-merging tools/i18n/safe_literals.txt
+CONFLICT (content): Merge conflict in tools/i18n/safe_literals.txt
+Automatic merge failed; fix conflicts and then commit the result.

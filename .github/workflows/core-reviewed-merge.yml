@@ -1,0 +1,92 @@
+name: Integrate reviewed Core upstream
+on:
+  push:
+    branches: [integration/core-merge-driver-20261218]
+    paths: ['.github/workflows/core-reviewed-merge.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Merge pinned reviewed revisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "OwnTV integration"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main feature/dispatcharr-source-switch integration/upstream-review-20261218
+          git show origin/integration/upstream-review-20261218:.integration-review/manifest.json > /tmp/manifest.json
+          custom=a37bec7324e5d87a0a4734baee3ddfa182d17c25
+          official=2cc11b210332431a504e218f1826ecdc67ff1813
+          test "$(git rev-parse origin/feature/dispatcharr-source-switch)" = "$custom"
+          git checkout --detach "$custom"
+          git config merge.conflictStyle diff3
+          git merge --no-ff --no-commit "$official" || test -f .git/MERGE_HEAD
+          python3 - <<'PY'
+          import json, pathlib, re, subprocess
+          m=json.load(open('/tmp/manifest.json'))
+          assert m['customized']=='a37bec7324e5d87a0a4734baee3ddfa182d17c25'
+          assert m['official']=='2cc11b210332431a504e218f1826ecdc67ff1813'
+          expected={f['path'] for f in m['conflicts']}
+          actual=set(subprocess.check_output(['git','diff','--name-only','--diff-filter=U'],text=True).splitlines())
+          assert expected==actual,(expected,actual)
+          pattern=re.compile(r'^<<<<<<<[^\n]*\n(.*?)^\|\|\|\|\|\|\|[^\n]*\n(.*?)^=======\n(.*?)^>>>>>>>[^\n]*\n',re.M|re.S)
+          for path in sorted(expected):
+              if path.endswith('safe_literals.txt'): continue
+              p=pathlib.Path(path)
+              def resolve(match):
+                  ours,base,theirs=match.groups()
+                  if path.endswith('MainSection.kt'):
+                      if 'val browseOrder' in ours:
+                          return ours.replace('DOWNLOADS, RECORDINGS','DOWNLOADS, FILES, RECORDINGS')
+                      if 'if (hasLive)' in ours:
+                          return '            add(FILES)\n'+ours
+                  assert not base.strip(),(path,base[:300])
+                  return ours+theirs
+              s,n=pattern.subn(resolve,p.read_text())
+              assert n and not re.search(r'^(<<<<<<<|=======|>>>>>>>)',s,re.M),path
+              p.write_text(s)
+              subprocess.run(['git','add',path],check=True)
+          PY
+          # Reconcile only previously reviewed technical classifications against actual merged code.
+          python3 - <<'PY'
+          import sys, subprocess
+          sys.path.insert(0,'tools/i18n')
+          import check_hardcoded_strings as c
+          def blob(stage,path):
+              return subprocess.check_output(['git','show',f'{stage}:{path}'],text=True)
+          path='tools/i18n/safe_literals.txt'
+          ours,oc,oe=c._parse_safe(blob(':2',path))
+          theirs,tc,te=c._parse_safe(blob(':3',path))
+          assert not oe and not te,(oe,te)
+          actual=c._inventory()
+          safe={}
+          for key,count in actual.items():
+              if key not in oc and key not in tc: continue
+              cat=tc.get(key,oc.get(key))
+              # A category from the official revision supersedes a prior category for the same literal.
+              safe[key]=(min(count,max(ours.get(key,0),theirs.get(key,0))),cat)
+          c.SAFE_MANIFEST.write_text(c._serialize_safe(safe),encoding='utf-8')
+          # Do not silently add translation debt; allow only literals already in a parent baseline.
+          b='tools/i18n/hardcoded_baseline.txt'
+          ob=c._parse(blob('HEAD',b))
+          tb=c._parse(blob('MERGE_HEAD',b))
+          debt=c._subtract_counts(actual,{k:v[0] for k,v in safe.items()})
+          allowed={k:max(ob.get(k,0),tb.get(k,0)) for k in set(ob)|set(tb)}
+          excess=c._subset(debt,allowed)
+          if excess:
+              print('New or increased literals requiring review:',*excess,sep='\n')
+              raise SystemExit(1)
+          c.BASELINE.write_text(c._serialize(debt),encoding='utf-8')
+          PY
+          git add tools/i18n/safe_literals.txt tools/i18n/hardcoded_baseline.txt
+          test -z "$(git diff --name-only --diff-filter=U)"
+          git diff --cached --check
+          python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap
+          git commit -m "Merge Core 1.0.73 upstream preserving Dispatcharr customizations"
+          git push origin HEAD:refs/heads/integration/core-1.0.73-dispatcharr

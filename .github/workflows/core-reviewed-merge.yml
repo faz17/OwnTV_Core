@@ -91,6 +91,15 @@ jobs:
           PY
           git add tools/i18n/safe_literals.txt tools/i18n/hardcoded_baseline.txt
           test -z "$(git diff --name-only --diff-filter=U)"
+          # Upstream adds a redundant blank line at EOF; normalize that exact file.
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('core/src/main/java/tv/own/owntv/core/files/FileBrowserLabels.kt')
+          data=p.read_bytes()
+          if data.endswith(b'\n\n'):
+              p.write_bytes(data.rstrip(b'\n')+b'\n')
+          PY
+          git add core/src/main/java/tv/own/owntv/core/files/FileBrowserLabels.kt
           git diff --cached --check
           python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap
           git commit -m "Merge Core 1.0.73 upstream preserving Dispatcharr customizations"

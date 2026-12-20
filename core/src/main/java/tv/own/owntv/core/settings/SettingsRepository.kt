@@ -548,6 +548,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val SORT_MOVIES = stringPreferencesKey("sort_movies")
         val SORT_SERIES = stringPreferencesKey("sort_series")
         val RESUME_MODE = stringPreferencesKey("resume_mode")
+        val TV_REUSE_LAST_PROFILE = booleanPreferencesKey("tv_reuse_last_profile")
         val UPDATE_CHECK_ON_START = booleanPreferencesKey("update_check_on_start")
         val UPDATE_INCLUDE_PRERELEASES = booleanPreferencesKey("update_include_prereleases")
         val CATCHUP_TZ = stringPreferencesKey("catchup_timezone")
@@ -1350,6 +1351,11 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         }
 
     /** Automatically check GitHub Releases for a newer version shortly after launch. */
+    val tvReuseLastProfile: Flow<Boolean> = prefsFlow { it[Keys.TV_REUSE_LAST_PROFILE] ?: false }
+    suspend fun setTvReuseLastProfile(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.TV_REUSE_LAST_PROFILE] = enabled }
+    }
+
     val updateCheckOnStart: Flow<Boolean> = prefsFlow { it[Keys.UPDATE_CHECK_ON_START] ?: true }
 
     suspend fun setUpdateCheckOnStart(enabled: Boolean) {

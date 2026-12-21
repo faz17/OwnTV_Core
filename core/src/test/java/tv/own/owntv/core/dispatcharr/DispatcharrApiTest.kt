@@ -80,6 +80,19 @@ class DispatcharrApiTest {
         )
     }
 
+    @Test fun observedStreamIdUsesOnlyStatusAndDoesNotTrustSelectionCache() = runBlocking {
+        val calls = mutableListOf<Pair<String, String>>()
+        val api = client(calls)
+        api.sourcesFor(playingUrl)
+        api.switch(playingUrl, 32)
+        calls.clear()
+        assertEquals(32, api.sourceCatalogue(playingUrl).activeStreamId)
+        assertTrue(calls.isEmpty())
+        assertEquals(31, api.observedStreamId(playingUrl))
+        assertEquals(listOf("GET" to "/proxy/ts/status/$uuid"), calls)
+        assertEquals(31, api.sourceCatalogue(playingUrl).activeStreamId)
+    }
+
     @Test fun listsAssignedStreamsAndActiveStream() = runBlocking {
         val calls = mutableListOf<Pair<String, String>>()
         val result = client(calls).sourcesFor(playingUrl)

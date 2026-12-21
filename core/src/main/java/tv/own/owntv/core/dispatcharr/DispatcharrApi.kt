@@ -138,6 +138,24 @@ class DispatcharrApi(
         }
     }
 
+    /** Reuse the catalogue already loaded by the source picker. Does not claim a fresh active ID. */
+    suspend fun sourceCatalogue(playingUrl: String): ChannelSources = withContext(Dispatchers.IO) {
+        requireConfiguredChannel(playingUrl)
+        cachedSources(playingUrl) ?: sourcesFor(playingUrl)
+    }
+
+    /** Observe the real proxy state, not the optimistically updated selection cache. */
+    suspend fun observedStreamId(playingUrl: String): Int? = withContext(Dispatchers.IO) {
+        val sources = sourceCatalogue(playingUrl)
+        val active = try {
+            activeStreamIdFor(sources.channelUuid)
+        } catch (failure: ApiFailure) {
+            if (failure.statusCode == 404) null else throw failure
+        }
+        cacheSources(playingUrl, sources.copy(activeStreamId = active))
+        active
+    }
+
     private fun cachedSources(playingUrl: String): ChannelSources? = sourceCache[playingUrl]
 
     private fun cacheSources(playingUrl: String, sources: ChannelSources) {

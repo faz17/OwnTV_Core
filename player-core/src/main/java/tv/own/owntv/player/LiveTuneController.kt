@@ -243,11 +243,15 @@ class LiveTuneController(
      * offering the channel to a cast receiver): minting ends the portal's previous session, so the first
      * rung reuses it and only later rungs mint again.
      */
-    suspend fun start(channel: ChannelEntity, source: SourceEntity?, resolved: String? = null) {
+    suspend fun start(channel: ChannelEntity, source: SourceEntity?, resolved: String? = null, forceRetune: Boolean = false) {
         previewJob?.cancel()
         cancelLadderJobs()
         val token = ++tuneToken
         current = channel
+        if (forceRetune) {
+            exoChannelId = null
+            previewedChannelId = null
+        }
         if (hidden) {
             // A tune asked for behind the launcher (a delayed zap landing): it would play there. The
             // return tunes it.

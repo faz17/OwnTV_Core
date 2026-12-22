@@ -165,9 +165,30 @@ class DispatcharrApi(
         sourceCache[playingUrl] = sources
     }
 
-    private fun activeStreamIdFor(channelUuid: String): Int? =
-        (requestJson("/proxy/ts/status/${channelUuid}", stage = ApiStage.STATUS) as? JSONObject)
-            ?.optInt("stream_id")?.takeIf { it > 0 }
+    data class ProxyStatus(val streamId: Int?, val state: String, val stateChangedAt: Double, val bufferIndex: Long) {
+        fun readyAfter(previous: ProxyStatus?, selected: Int): Boolean =
+            streamId == selected && state == "active" &&
+                bufferIndex > 0 && stateChangedAt.isFinite() &&
+                (previous == null || (previous.streamId == selected && previous.state == "active") ||
+                    (stateChangedAt > previous.stateChangedAt && bufferIndex > previous.bufferIndex))
+    }
+
+    private fun proxyStatusFor(channelUuid: String): ProxyStatus? =
+        (requestJson("/proxy/ts/status/${channelUuid}", stage = ApiStage.STATUS) as? JSONObject)?.let {
+            ProxyStatus(it.optInt("stream_id").takeIf { id -> id > 0 }, it.optString("state"),
+                it.optDouble("state_changed_at", Double.NaN), it.optLong("buffer_index", 0))
+        }
+
+    private fun activeStreamIdFor(channelUuid: String): Int? = proxyStatusFor(channelUuid)?.streamId
+
+    suspend fun observedProxyStatus(playingUrl: String): ProxyStatus? = withContext(Dispatchers.IO) {
+        val sources = sourceCatalogue(playingUrl)
+        try {
+            proxyStatusFor(sources.channelUuid)
+        } catch (failure: ApiFailure) {
+            if (failure.statusCode == 404) null else throw failure
+        }
+    }
 
     /**
      * Read the Dispatcharr playlist names, not their server URLs or XC credentials.

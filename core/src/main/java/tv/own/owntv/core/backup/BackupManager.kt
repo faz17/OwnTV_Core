@@ -53,6 +53,22 @@ class BackupManager(
     private val downloadServerProfile: tv.own.owntv.core.download.DownloadServerProfileStore? = null,
     private val jellyfinProgress: tv.own.owntv.core.jellyfin.JellyfinProgress? = null,
 ) {
+    /**
+     * Optional application-owned secret. Core encrypts it using the ordinary backup
+     * passphrase, without knowing any app-specific credential or Keystore format.
+     * A backup without a passphrase never includes the secret.
+     */
+    interface SupplementarySecret {
+        fun export(): String?
+        fun restore(value: String)
+    }
+
+    @Volatile private var supplementarySecret: SupplementarySecret? = null
+
+    fun registerSupplementarySecret(handler: SupplementarySecret) {
+        supplementarySecret = handler
+    }
+
     /** What a backup can contain; the user multi-selects these for export and restore. Profiles are
      *  NOT a section: every backup is inherently profile-based — the export flow's first step picks
      *  which profiles to include (PIN-verified for locked non-active ones), and the ticked profiles'
@@ -196,6 +212,9 @@ class BackupManager(
                     if (seal != null && tmdbKey.isNotEmpty()) s.put("tmdb_key_enc", seal(tmdbKey))
                     val openSubtitlesKey = settings.currentOpenSubtitlesApiKey()
                     if (seal != null && openSubtitlesKey.isNotEmpty()) s.put("opensub_api_key_enc", seal(openSubtitlesKey))
+                    // Only a user-created password-protected backup may export an administrator key.
+                    // A Wi-Fi sync uses an automatically generated session password, not user consent.
+                    if (seal != null && recordAsBackup) supplementarySecret?.export()?.let { s.put("supplementary_secret_enc", seal(it)) }
                     val theIntroDbKey = settings.currentTheIntroDbApiKey()
                     if (seal != null && theIntroDbKey.isNotEmpty()) s.put("theintrodb_key_enc", seal(theIntroDbKey))
                     storage?.let { s.put("download_server", it) }
@@ -1300,6 +1319,11 @@ class BackupManager(
             if (s.has("opensub_api_key_enc")) {
                 unseal(s.opt("opensub_api_key_enc"))?.let { settings.setOpenSubtitlesApiKey(it) }
             }
+            // Administrator credentials belong to an explicit password-protected restore,
+            // never an automatic or profile-only sync.
+            if (intoProfile == null && s.has("supplementary_secret_enc")) {
+                unseal(s.opt("supplementary_secret_enc"))?.let { supplementarySecret?.restore(it) }
+            }
             if (s.has("theintrodb_key_enc")) {
                 unseal(s.opt("theintrodb_key_enc"))?.let { settings.setTheIntroDbApiKey(it) }
             }
@@ -1664,6 +1688,7 @@ class BackupManager(
             }
         }
         root.optJSONObject("settings")?.opt("opensub_api_key_enc")?.let { if (BackupCrypto.isEncrypted(it)) return it as JSONObject }
+        root.optJSONObject("settings")?.opt("supplementary_secret_enc")?.let { if (BackupCrypto.isEncrypted(it)) return it as JSONObject }
         root.optJSONObject("settings")?.opt("theintrodb_key_enc")?.let { if (BackupCrypto.isEncrypted(it)) return it as JSONObject }
         // A per-profile OpenSubtitles login is encrypted too — probe it so an all-OpenSubtitles backup validates.
         root.optJSONArray("openSubtitles")?.let { arr ->

@@ -11,4 +11,3 @@ val FileSort.labelRes: Int
         FileSort.SIZE -> R.string.settings_size
         FileSort.TYPE -> R.string.settings_source_type
     }
-

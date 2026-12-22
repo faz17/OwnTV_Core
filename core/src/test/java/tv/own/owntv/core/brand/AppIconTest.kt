@@ -18,6 +18,18 @@ class AppIconTest {
     }
 
     @Test
+    fun `host default changes only the fallback and preserves stored choices`() {
+        val original = AppIcon.DEFAULT
+        try {
+            AppIcon.configureDefault(AppIcon.PIXEL)
+            assertEquals(AppIcon.PIXEL, AppIcon.fromStored(null))
+            assertEquals(AppIcon.TOMATO, AppIcon.fromStored(AppIcon.TOMATO.name))
+        } finally {
+            AppIcon.configureDefault(original)
+        }
+    }
+
+    @Test
     fun `eggshell is MainActivity itself and every colour has its own activity`() {
         // Upgrading users' home-screen icons point at MainActivity, so the default must keep that name.
         assertEquals("", AppIcon.EGGSHELL.activitySuffix)

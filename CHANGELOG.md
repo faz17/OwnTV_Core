@@ -10,11 +10,49 @@
 
 ## core-1.0.74 — unreleased
 
+**Database v59 · Backup v31**
+
+### ✨ New features
+
+- **Saved audio and subtitle choices can be counted and reset** `f91ce3d9`
+
 ### 🐛 Fixes
 
+- **A guide download that breaks off says so in the app's own words** `90432bf8`
+- **The question before deleting a playlist says that its favorites and history go too** `eb48e54f`
+- **Settings help says what the app really does, in every language** `4561279f`
+- **A guide that stops before its first programme is loaded again instead of counting as done** `3a5a2102`
+- **A guide address restored without its login says so instead of being asked for** `9c2d648c`
+- **A guide refresh no longer loses programmes when the server answers badly** `89cf6fad`
+- **Showing channel numbers and typing them are two separate choices** `70d98ec3`
+- **Audio sync, pre-buffer and hardware decoding changed while something plays do the right thing** `8ac47be8`
+- **A paused film no longer overwrites the place you reached on another device** `8a5e19f4`
+- **Deleting a playlist also removes its favourites and history, and unused subtitles are cleaned up** `393f036f`
+- **A backup without a password no longer holds your playlist login** `43fb3d41`
+- **Pause while a film starts on ExoPlayer is kept, and Play during a zap leaves the old channel alone** `9f62b8ae`
+- **An interrupted recording keeps the time it ended** `4c103de1`
+- **A recording in a picked folder is named after what is inside it** `cf75b066`
+- **4K channels with Dolby 5.1 no longer play too slowly when the app decodes the sound** `2a367c2e`
+- **A live channel on mpv comes back by itself after a longer connection loss** `22077ac5`
+- **Pause pressed while a catch-up programme's address is fetched is kept** `4c53686e`
+- **A 4K channel that stutters after going back to full screen recovers** `ac6a8b81`
+- **Next on a headset or media card changes the live channel, and Play/Pause buttons show Pause while loading** `9ae3ca07`
+- **Pause pressed while a live channel is still opening is kept** `cb1cdfe8`
+- **A stopped recording frees its channel at once, and an interrupted one on a server is kept** `498ecb1d`
+- **DASH channels are recorded without holes, and a picture and sound pair is never lost** `21700551`
+- **Timers follow a moved programme, downloads send the playlist's headers, and a folder is tested when picked** `a7ad4d56`
+- **Retry tunes a live channel again as a whole, and Pause works while a channel or film still loads** `969411e6`
+- **Recordings and rewind read HLS the same way, and recordings survive drops, FAT32 drives and separate sound** `b8296557`
+- **Pause and rewind live: a channel opened twice at once shares one connection** `0aaa950b`
+- **ExoPlayer live: volume, tracks and quality survive every restart, slow servers get time, one sound repair per channel** `c3a3abd1`
+- **Rewind of a live channel goes on for streams that never flag their keyframes** `adee1713`
 - **A radio channel opened from the muted preview plays at once** `64b7554c`
 - **Sound only stays on when a channel moves to the other engine by itself** `f671e42d`
 - **mpv, films and engine switches: surface, speed, pause and place stay right; playlist links, RTSP and Dolby Vision 7 play** `fba2f47d`
+
+**Closed:** PRs #109
+
+**Thanks:** @Quad-Plex
 
 ## core-1.0.73 — 2026-12-18
 

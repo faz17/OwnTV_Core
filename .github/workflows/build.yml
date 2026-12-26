@@ -11,9 +11,9 @@ name: Core CI
 
 on:
   push:
-    branches: [ci/verify-update-dec26]
+    branches: [ main ]
   pull_request:
-    branches: [ci/verify-update-dec26]
+    branches: [ main ]
   workflow_dispatch:
   # Called by publish.yml before it publishes anything. A tag used to run this workflow in parallel
   # with the publish, which meant lint could fail *after* the packages were already immutable in the
@@ -59,9 +59,9 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew :core:compileDebugUnitTestKotlin :player-core:compileDebugUnitTestKotlin
+
       - name: Unit tests
         run: |
-          chmod +x ./gradlew
           ./gradlew :core:testDebugUnitTest :player-core:testDebugUnitTest --stacktrace
 
       - name: Lint

@@ -11,9 +11,9 @@ name: Core CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ci/verify-update-dec26]
   pull_request:
-    branches: [ main ]
+    branches: [ci/verify-update-dec26]
   workflow_dispatch:
   # Called by publish.yml before it publishes anything. A tag used to run this workflow in parallel
   # with the publish, which meant lint could fail *after* the packages were already immutable in the
@@ -55,11 +55,159 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Compile Core tests
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :core:compileDebugUnitTestKotlin :player-core:compileDebugUnitTestKotlin
       - name: Unit tests
         run: |
           chmod +x ./gradlew
           ./gradlew :core:testDebugUnitTest :player-core:testDebugUnitTest --stacktrace
 
+      - name: Verify AddressSecretsTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.AddressSecretsTest.xml 2>/dev/null
+      - name: Verify BackupRoundTripTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.BackupRoundTripTest.xml 2>/dev/null
+      - name: Verify BackupV17ScopingTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.BackupV17ScopingTest.xml 2>/dev/null
+      - name: Verify RestoredSourceTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.RestoredSourceTest.xml 2>/dev/null
+      - name: Verify Migration58To59Test
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.Migration58To59Test.xml 2>/dev/null
+      - name: Verify DownloadTransferTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.DownloadTransferTest.xml 2>/dev/null
+      - name: Verify CatchupUrlTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.CatchupUrlTest.xml 2>/dev/null
+      - name: Verify JellyfinSyncRulesTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.JellyfinSyncRulesTest.xml 2>/dev/null
+      - name: Verify LiveTimeshiftTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.LiveTimeshiftTest.xml 2>/dev/null
+      - name: Verify ResumePositionSaverTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.ResumePositionSaverTest.xml 2>/dev/null
+      - name: Verify DashManifestTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.DashManifestTest.xml 2>/dev/null
+      - name: Verify DashRecordingPlanTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.DashRecordingPlanTest.xml 2>/dev/null
+      - name: Verify DashSourceTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.DashSourceTest.xml 2>/dev/null
+      - name: Verify HlsMediaPlaylistTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.HlsMediaPlaylistTest.xml 2>/dev/null
+      - name: Verify HlsSourceTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.HlsSourceTest.xml 2>/dev/null
+      - name: Verify RecordingDocumentNameTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.RecordingDocumentNameTest.xml 2>/dev/null
+      - name: Verify RecordingEngineRunTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.RecordingEngineRunTest.xml 2>/dev/null
+      - name: Verify RecordingJoinTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.RecordingJoinTest.xml 2>/dev/null
+      - name: Verify RecordingRuleMatcherTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.RecordingRuleMatcherTest.xml 2>/dev/null
+      - name: Verify RecordingRulesTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.RecordingRulesTest.xml 2>/dev/null
+      - name: Verify TsRecorderTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.TsRecorderTest.xml 2>/dev/null
+      - name: Verify DeletedPlaylistTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.DeletedPlaylistTest.xml 2>/dev/null
+      - name: Verify EpgSyncStoredGuideTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.EpgSyncStoredGuideTest.xml 2>/dev/null
+      - name: Verify PlayerRemoteOptionsPrefsTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.PlayerRemoteOptionsPrefsTest.xml 2>/dev/null
+      - name: Verify SettingsBackupCoverageTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.SettingsBackupCoverageTest.xml 2>/dev/null
+      - name: Verify SettingsImportRulesTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.SettingsImportRulesTest.xml 2>/dev/null
+      - name: Verify SourceOverridesTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.SourceOverridesTest.xml 2>/dev/null
+      - name: Verify StorageFallbackTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.StorageFallbackTest.xml 2>/dev/null
+      - name: Verify UnusedSubtitlesTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.UnusedSubtitlesTest.xml 2>/dev/null
+      - name: Verify EpgSyncRetryTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.EpgSyncRetryTest.xml 2>/dev/null
+      - name: Verify HlsMasterTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.HlsMasterTest.xml 2>/dev/null
+      - name: Verify TimeshiftDownloaderHlsTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.TimeshiftDownloaderHlsTest.xml 2>/dev/null
+      - name: Verify TimeshiftManagerTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.TimeshiftManagerTest.xml 2>/dev/null
+      - name: Verify TsAudioJoinerTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.TsAudioJoinerTest.xml 2>/dev/null
+      - name: Verify TsCutterTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.TsCutterTest.xml 2>/dev/null
+      - name: Verify ErrorMessagesTest
+        if: failure()
+        run: |
+          ! grep -El '<(failure|error)[ >]' */build/test-results/testDebugUnitTest/TEST-*.ErrorMessagesTest.xml 2>/dev/null
       - name: Lint
         if: always()   # report both verdicts in one run instead of one failure at a time
         run: ./gradlew :core:lintDebug :player-core:lintDebug --stacktrace

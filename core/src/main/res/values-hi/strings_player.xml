@@ -66,6 +66,7 @@
     <string name="player_subtitle_folder_auto_description">जिस फ़िल्म या एपिसोड का अपना कोई सबटाइटल नहीं है, उसे यहाँ की वह एकमात्र फ़ाइल मिलती है जो उसके नाम से मेल खाती है। एक से अधिक फ़ाइलें मेल खाएँ तो कोई लोड नहीं होती।</string>
     <string name="player_no_tracks">कोई ट्रैक उपलब्ध नहीं है।</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · चित्र-आधारित</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · टेलीटेक्स्ट</string>
     <string name="player_av_sync">A/V सिंक</string>
     <string name="player_av_sync_remember">यह विलंब याद रखें</string>
     <string name="player_av_sync_tunneled">टनलिंग चालू होने पर <xliff:g id="delay">%1$s</xliff:g> का ऑडियो विलंब लागू नहीं होता।</string>
@@ -115,6 +116,7 @@
     <string name="player_error_file_corrupt">इस वीडियो की फ़ाइल विकृत या खराब है और इसे चलाया नहीं जा सकता।</string>
     <string name="player_error_multiple_videos">एक से अधिक वीडियो नहीं चल सके। स्रोत अनुपलब्ध हो सकता है या फ़ाइलें खराब हो सकती हैं।</string>
     <string name="player_error_decoder_busy">इस टीवी का वीडियो डिकोडर व्यस्त है। कुछ देर बाद फिर से कोशिश करें।</string>
+    <string name="player_error_decoder_busy_mobile">इस डिवाइस का वीडियो डिकोडर व्यस्त है। कुछ देर बाद फिर से कोशिश करें।</string>
     <string name="player_error_no_internet">इंटरनेट कनेक्शन नहीं है। अपना नेटवर्क जाँचें और फिर से कोशिश करें।</string>
     <string name="player_error_stream_unavailable">यह स्ट्रीम नहीं चलाई जा सकी। स्रोत ऑफ़लाइन हो सकता है या असमर्थित फ़ॉर्मैट का उपयोग कर सकता है। <xliff:g id="hint">%1$s</xliff:g></string>
     <string name="player_error_account_in_use">यह खाता पहले से किसी दूसरे डिवाइस या ऐप पर चल रहा है। वहाँ इसे रोकें, फिर दोबारा कोशिश करें दबाएँ।</string>

@@ -104,6 +104,12 @@
     <string name="home_row_on_now">ഇപ്പോൾ സംപ്രേഷണം ചെയ്യുന്നത്</string>
     <string name="home_row_hero_description">മുകളിലുള്ള വലിയ പ്രിവ്യൂ നിര</string>
     <string name="home_row_continue_movies_description">പ്ലേബാക്ക് സ്ഥാനം സംരക്ഷിച്ച സിനിമകൾ</string>
+    <string name="home_row_popular">ജനപ്രിയം</string>
+    <string name="home_row_popular_description">TMDB പ്രകാരം ഏറ്റവും കൂടുതൽ പേർ കാണുന്ന നിങ്ങളുടെ പ്ലേലിസ്റ്റുകളിലെ ചിത്രങ്ങളും സീരീസുകളും</string>
+    <string name="home_row_top_rated">മികച്ച റേറ്റിങ്</string>
+    <string name="home_row_top_rated_description">നിങ്ങളുടെ പ്ലേലിസ്റ്റുകളിൽ TMDB റേറ്റിങ് ഏറ്റവും കൂടുതലുള്ള സിനിമകളും സീരീസുകളും</string>
+    <string name="home_row_new">തിയേറ്ററിലും ടിവിയിലും പുതിയത്</string>
+    <string name="home_row_new_description">നിങ്ങളുടെ പ്ലേലിസ്റ്റുകളിൽ ഇപ്പോൾ തിയേറ്ററുകളിൽ പ്രദർശിപ്പിക്കുന്ന സിനിമകളും പുതിയ എപ്പിസോഡുകൾ വന്ന സീരീസുകളും</string>
     <string name="home_row_continue_series_description">തുടരാനോ അടുത്തതായി പ്ലേ ചെയ്യാനോ ഉള്ള എപ്പിസോഡുകൾ</string>
     <string name="home_row_recent_description">അടുത്തിടെ നിങ്ങൾ ട്യൂൺ ചെയ്ത തത്സമയ ചാനലുകൾ</string>
     <string name="home_row_favorite_description">നിങ്ങൾ പ്രിയപ്പെട്ടവയാക്കിയ തത്സമയ ചാനലുകൾ</string>
@@ -238,6 +244,7 @@
     </plurals>
     <string name="recording_failed_encrypted">ഈ ചാനൽ എൻക്രിപ്റ്റ് ചെയ്തതിനാൽ റെക്കോർഡ് ചെയ്യാനാകില്ല</string>
     <string name="recording_failed_drm">ഈ ചാനൽ DRM പരിരക്ഷിതമാണ്, അതിനാൽ കാണാൻ കഴിയും പക്ഷേ റെക്കോർഡ് ചെയ്യാൻ കഴിയില്ല. ഈ പരിരക്ഷ നൽകുന്നത് നിങ്ങളുടെ സേവനദാതാവാണ്, OwnTV അല്ല.</string>
+    <string name="recording_failed_separate_sound">ഈ ചാനൽ ശബ്ദം വേറിട്ടാണ് അയയ്ക്കുന്നത്, റെക്കോർഡ് ചെയ്യാനാകാത്ത രൂപത്തിൽ</string>
     <string name="recording_failed_metered">മൊബൈൽ ഡാറ്റയിൽ റെക്കോർഡ് ചെയ്തില്ല</string>
     <string name="recording_card_empty_title">ഇതുവരെ ഒന്നും റെക്കോർഡ് ചെയ്തിട്ടില്ല</string>
     <string name="recording_card_body">ടിവി ഗൈഡിൽ ഒരു പരിപാടി തിരഞ്ഞെടുത്ത് റെക്കോർഡ് തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ ഒരു ചാനൽ ദീർഘനേരം അമർത്തി സമയം ഷെഡ്യൂൾ ചെയ്യുക. നിങ്ങൾ മറ്റെന്തെങ്കിലും കാണുമ്പോഴും അത് ഇവിടെ എത്തും.</string>
@@ -537,6 +544,7 @@
     <string name="sports_auto_rebuild_app_start">ആപ്പ് തുറക്കുമ്പോഴെല്ലാം</string>
     <string name="sports_calendar_refresh">കലണ്ടർ പുതുക്കൽ</string>
     <string name="sports_calendar_refresh_description">സംരക്ഷിച്ച മാസങ്ങൾ വീണ്ടും എടുക്കുന്നതിന്റെ ഇടവേള</string>
+    <string name="sports_watch_on"><xliff:g id="channel">%1$s</xliff:g> ചാനലിൽ കാണുക</string>
     <plurals name="sports_calendar_refresh_days">
         <item quantity="one">ഓരോ <xliff:g id="count">%1$d</xliff:g> ദിവസത്തിലും</item>
         <item quantity="other">ഓരോ <xliff:g id="count">%1$d</xliff:g> ദിവസത്തിലും</item>

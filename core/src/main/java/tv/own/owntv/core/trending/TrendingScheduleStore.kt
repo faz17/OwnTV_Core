@@ -10,6 +10,7 @@ import kotlin.random.Random
 import kotlinx.coroutines.flow.first
 import org.json.JSONArray
 import org.json.JSONObject
+import tv.own.owntv.core.database.entity.TRENDING_FEED
 import tv.own.owntv.core.metadata.MetadataType
 import tv.own.owntv.core.metadata.TrendingCandidate
 
@@ -98,19 +99,22 @@ class TrendingScheduleStore(private val context: Context) {
         }
     }
 
-    suspend fun candidates(): Candidates? {
-        val raw = context.trendingScheduleStore.data.first()[CANDIDATES] ?: return null
+    suspend fun candidates(feed: String = TRENDING_FEED): Candidates? {
+        val raw = context.trendingScheduleStore.data.first()[candidatesKey(feed)] ?: return null
         return runCatching { decodeCandidates(JSONObject(raw)) }.getOrNull()
     }
 
-    suspend fun storeCandidates(value: Candidates) {
+    suspend fun storeCandidates(value: Candidates, feed: String = TRENDING_FEED) {
         val encoded = encodeCandidates(value).toString()
-        context.trendingScheduleStore.edit { prefs -> prefs[CANDIDATES] = encoded }
+        context.trendingScheduleStore.edit { prefs -> prefs[candidatesKey(feed)] = encoded }
     }
 
     companion object {
         private val DEADLINES = stringPreferencesKey("fetch_deadlines")
-        private val CANDIDATES = stringPreferencesKey("shared_candidates")
+
+        /** Trending keeps the plain name it has always had; every other list gets its own entry. */
+        private fun candidatesKey(feed: String) =
+            stringPreferencesKey(if (feed == TRENDING_FEED) "shared_candidates" else "shared_candidates_$feed")
 
         const val DAY_MS = 24L * 60 * 60 * 1000
         /** A playlist coming due inside this window of the last fetch reuses the stored candidates. */

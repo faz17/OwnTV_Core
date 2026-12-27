@@ -210,6 +210,20 @@ class BackupMergeRemappingTest {
     }
 
     @Test
+    fun `the folders a custom category follows move with their playlist`() {
+        val raw = JSONObject().put(
+            "customCats",
+            JSONArray()
+                .put(JSONObject().put("id", "custom:abc").put("name", "Mine").put("folders", JSONArray(listOf("10:5", "11:6"))))
+                .put(JSONObject().put("id", "custom:old").put("name", "Before links")),
+        ).toString()
+        val cats = JSONObject(remapCustomizationValue(raw, mapOf(10L to 200L))).getJSONArray("customCats")
+        assertEquals("""["200:5","11:6"]""", cats.getJSONObject(0).getJSONArray("folders").toString())
+        assertEquals("custom:abc", cats.getJSONObject(0).getString("id"))
+        assertNull("still said to be from before links", cats.getJSONObject(1).opt("folders"))
+    }
+
+    @Test
     fun `moved origin remaps both the item key and provider category value`() {
         val raw = JSONObject()
             .put("movedFrom", JSONObject().put("10:movie:99", "10:category:7"))

@@ -104,6 +104,12 @@
     <string name="home_row_on_now">अभी प्रसारित</string>
     <string name="home_row_hero_description">सबसे ऊपर मौजूद बड़ी पूर्वावलोकन पंक्ति</string>
     <string name="home_row_continue_movies_description">सेव की गई स्थिति वाली फ़िल्में</string>
+    <string name="home_row_popular">लोकप्रिय</string>
+    <string name="home_row_popular_description">आपकी प्लेलिस्ट में शामिल वे टाइटल जिन्हें TMDB के अनुसार सबसे ज़्यादा देखा जाता है</string>
+    <string name="home_row_top_rated">सबसे ज़्यादा रेटिंग वाले</string>
+    <string name="home_row_top_rated_description">आपकी प्लेलिस्ट की वे फ़िल्में और सीरीज़ जिन्हें TMDB पर सबसे ज़्यादा रेटिंग मिली है</string>
+    <string name="home_row_new">सिनेमाघरों और टीवी पर नया</string>
+    <string name="home_row_new_description">आपकी प्लेलिस्ट में शामिल वे फ़िल्में जो अभी सिनेमाघरों में हैं और वे सीरीज़ जिनके नए एपिसोड आए हैं</string>
     <string name="home_row_continue_series_description">जारी रखने या अगला चलाने वाले एपिसोड</string>
     <string name="home_row_recent_description">वे लाइव चैनल जिन्हें आपने हाल में देखा</string>
     <string name="home_row_favorite_description">आपके पसंदीदा लाइव चैनल</string>
@@ -238,6 +244,7 @@
     </plurals>
     <string name="recording_failed_encrypted">यह चैनल एन्क्रिप्टेड है और इसे रिकॉर्ड नहीं किया जा सकता</string>
     <string name="recording_failed_drm">यह चैनल DRM-सुरक्षित है, इसलिए इसे देखा जा सकता है लेकिन रिकॉर्ड नहीं किया जा सकता। यह सुरक्षा आपके प्रोवाइडर की ओर से है, OwnTV की ओर से नहीं।</string>
+    <string name="recording_failed_separate_sound">यह चैनल ध्वनि अलग से भेजता है, ऐसे रूप में जिसे रिकॉर्ड नहीं किया जा सकता</string>
     <string name="recording_failed_metered">मोबाइल डेटा पर रिकॉर्ड नहीं हुआ</string>
     <string name="recording_card_empty_title">अभी तक कुछ रिकॉर्ड नहीं हुआ</string>
     <string name="recording_card_body">टीवी गाइड में कोई कार्यक्रम चुनें और रिकॉर्ड करें चुनें, या किसी चैनल को देर तक दबाकर समय शेड्यूल करें। आप कुछ और देख रहे हों तब भी यह यहाँ आ जाता है।</string>
@@ -537,6 +544,7 @@
     <string name="sports_auto_rebuild_app_start">हर बार ऐप खुलने पर</string>
     <string name="sports_calendar_refresh">कैलेंडर रिफ़्रेश</string>
     <string name="sports_calendar_refresh_description">सहेजे गए महीने कितनी बार फिर से लाए जाएँ</string>
+    <string name="sports_watch_on"><xliff:g id="channel">%1$s</xliff:g> पर देखें</string>
     <plurals name="sports_calendar_refresh_days">
         <item quantity="one">हर <xliff:g id="count">%1$d</xliff:g> दिन</item>
         <item quantity="other">हर <xliff:g id="count">%1$d</xliff:g> दिन</item>

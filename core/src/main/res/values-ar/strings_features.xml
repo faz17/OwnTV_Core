@@ -128,6 +128,12 @@
     <string name="home_row_on_now">يُعرض الآن</string>
     <string name="home_row_hero_description">صف المعاينة الكبير في الأعلى</string>
     <string name="home_row_continue_movies_description">أفلام ذات موضع تشغيل محفوظ</string>
+    <string name="home_row_popular">الأكثر رواجًا</string>
+    <string name="home_row_popular_description">العناوين الأكثر مشاهدة حسب TMDB من قوائم التشغيل لديك</string>
+    <string name="home_row_top_rated">الأعلى تقييمًا</string>
+    <string name="home_row_top_rated_description">الأفلام والمسلسلات الحاصلة على أعلى التقييمات على TMDB من قوائم التشغيل لديك</string>
+    <string name="home_row_new">جديد السينما والتلفزيون</string>
+    <string name="home_row_new_description">الأفلام المعروضة حاليًا في دور السينما والمسلسلات ذات الحلقات الجديدة من قوائم التشغيل لديك</string>
     <string name="home_row_continue_series_description">حلقات لاستئنافها أو تشغيل التالية</string>
     <string name="home_row_recent_description">قنوات البث المباشر التي انتقلت إليها مؤخرًا</string>
     <string name="home_row_favorite_description">قنوات البث المباشر المضافة إلى المفضّلة</string>
@@ -282,6 +288,7 @@
     </plurals>
     <string name="recording_failed_encrypted">هذه القناة مشفّرة ولا يمكن تسجيلها</string>
     <string name="recording_failed_drm">هذه القناة محمية بنظام DRM، لذا يمكن مشاهدتها لكن لا يمكن تسجيلها. الحماية من مزوّد الخدمة لديك، وليست من OwnTV.</string>
+    <string name="recording_failed_separate_sound">ترسل هذه القناة الصوت بشكل منفصل، بصيغة لا يمكن تسجيلها</string>
     <string name="recording_failed_metered">لم يُسجَّل عبر بيانات الهاتف</string>
     <string name="recording_card_empty_title">لا توجد تسجيلات بعد</string>
     <string name="recording_card_body">اختر برنامجًا في دليل التلفزيون ثم اختر تسجيل، أو اضغط مطولًا على قناة وجدول وقتًا. يصل التسجيل إلى هنا حتى أثناء مشاهدتك لشيء آخر.</string>
@@ -629,6 +636,7 @@
     <string name="sports_auto_rebuild_app_start">عند كل تشغيل للتطبيق</string>
     <string name="sports_calendar_refresh">تحديث التقويم</string>
     <string name="sports_calendar_refresh_description">عدد مرات جلب الأشهر المحفوظة من جديد</string>
+    <string name="sports_watch_on">شاهد على <xliff:g id="channel">%1$s</xliff:g></string>
     <plurals name="sports_calendar_refresh_days">
         <item quantity="zero">كل <xliff:g id="count">%1$d</xliff:g> يوم</item>
         <item quantity="one">كل <xliff:g id="count">%1$d</xliff:g> يوم</item>

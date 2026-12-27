@@ -104,6 +104,12 @@
     <string name="home_row_on_now">Şimdi yayında</string>
     <string name="home_row_hero_description">Üstteki büyük önizleme satırı</string>
     <string name="home_row_continue_movies_description">Oynatma konumu kaydedilmiş filmler</string>
+    <string name="home_row_popular">Popüler</string>
+    <string name="home_row_popular_description">Oynatma listelerinizdeki içerikler arasında TMDB’ye göre en çok izlenenler</string>
+    <string name="home_row_top_rated">En yüksek puanlılar</string>
+    <string name="home_row_top_rated_description">Oynatma listelerinizdeki filmler ve diziler arasında TMDB’de en yüksek puanı alanlar</string>
+    <string name="home_row_new">Sinema ve TV’de yeniler</string>
+    <string name="home_row_new_description">Oynatma listelerinizdeki vizyonda olan filmler ve yeni bölümleri çıkan diziler</string>
     <string name="home_row_continue_series_description">Devam edilecek veya sıradaki bölümü oynatılacak diziler</string>
     <string name="home_row_recent_description">Yakın zamanda açtığınız canlı kanallar</string>
     <string name="home_row_favorite_description">Favorilere eklediğiniz canlı kanallar</string>
@@ -238,6 +244,7 @@
     </plurals>
     <string name="recording_failed_encrypted">Bu kanal şifreli olduğu için kaydedilemez</string>
     <string name="recording_failed_drm">Bu kanal DRM korumalı olduğundan izlenebilir ancak kaydedilemez. Bu koruma OwnTV\'den değil, sağlayıcınızdan geliyor.</string>
+    <string name="recording_failed_separate_sound">Bu kanal sesi ayrı olarak, kaydedilemeyen bir biçimde gönderiyor</string>
     <string name="recording_failed_metered">Mobil veriyle kaydedilmedi</string>
     <string name="recording_card_empty_title">Henüz kayıt yok</string>
     <string name="recording_card_body">TV rehberinde bir program seçip Kaydet’i seçin ya da bir kanala uzun basıp bir saat zamanlayın. Siz başka bir şey izlerken bile buraya gelir.</string>
@@ -537,6 +544,7 @@
     <string name="sports_auto_rebuild_app_start">Uygulama her açıldığında</string>
     <string name="sports_calendar_refresh">Takvim yenileme</string>
     <string name="sports_calendar_refresh_description">Kaydedilen ayların ne sıklıkla yeniden alınacağı</string>
+    <string name="sports_watch_on"><xliff:g id="channel">%1$s</xliff:g> kanalında izle</string>
     <plurals name="sports_calendar_refresh_days">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> günde bir</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> günde bir</item>

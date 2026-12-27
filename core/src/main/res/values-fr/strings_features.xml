@@ -110,6 +110,12 @@
     <string name="home_row_on_now">En ce moment</string>
     <string name="home_row_hero_description">La grande rangée d’aperçu en haut</string>
     <string name="home_row_continue_movies_description">Films avec une position enregistrée</string>
+    <string name="home_row_popular">Populaires</string>
+    <string name="home_row_popular_description">Les titres de vos listes de lecture les plus regardés selon TMDB</string>
+    <string name="home_row_top_rated">Les mieux notés</string>
+    <string name="home_row_top_rated_description">Les films et séries de vos listes de lecture les mieux notés sur TMDB</string>
+    <string name="home_row_new">Nouveautés au cinéma et à la télé</string>
+    <string name="home_row_new_description">Les films à l’affiche et les séries avec de nouveaux épisodes dans vos listes de lecture</string>
     <string name="home_row_continue_series_description">Épisodes à reprendre ou à regarder ensuite</string>
     <string name="home_row_recent_description">Chaînes en direct regardées récemment</string>
     <string name="home_row_favorite_description">Vos chaînes en direct favorites</string>
@@ -249,6 +255,7 @@
     </plurals>
     <string name="recording_failed_encrypted">Cette chaîne est chiffrée et ne peut pas être enregistrée</string>
     <string name="recording_failed_drm">Cette chaîne est protégée par DRM : elle peut être regardée mais pas enregistrée. La protection vient de votre fournisseur, pas d\'OwnTV.</string>
+    <string name="recording_failed_separate_sound">Cette chaîne transmet le son séparément, sous une forme qui ne peut pas être enregistrée</string>
     <string name="recording_failed_metered">Non enregistré sur les données mobiles</string>
     <string name="recording_card_empty_title">Aucun enregistrement pour l’instant</string>
     <string name="recording_card_body">Choisissez un programme dans le guide TV puis Enregistrer, ou faites un appui long sur une chaîne et programmez une heure. Il arrive ici, même pendant que vous regardez autre chose.</string>
@@ -560,6 +567,7 @@
     <string name="sports_auto_rebuild_app_start">À chaque démarrage de l’app</string>
     <string name="sports_calendar_refresh">Actualisation de l’agenda</string>
     <string name="sports_calendar_refresh_description">Fréquence à laquelle les mois enregistrés sont récupérés à nouveau</string>
+    <string name="sports_watch_on">Regarder sur <xliff:g id="channel">%1$s</xliff:g></string>
     <plurals name="sports_calendar_refresh_days">
         <item quantity="one">Tous les <xliff:g id="count">%1$d</xliff:g> jour</item>
         <item quantity="many">Tous les <xliff:g id="count">%1$d</xliff:g> jours</item>

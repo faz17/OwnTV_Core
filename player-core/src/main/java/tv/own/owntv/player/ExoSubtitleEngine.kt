@@ -131,7 +131,7 @@ class ExoSubtitleEngine(
     // Audio Mode: the video track is deselected, so no frame can ever arrive — see [setVideoTrackDisabled].
     @Volatile private var audioOnly = false
     private val noVideoWatchdog = NoFrameWatchdog {
-        if (!firstFrameSeen && hasVideoTrack && !audioOnly) {
+        if (!firstFrameSeen && hasVideoTrack && !audioOnly && surface != null) {
             android.util.Log.w(
                 TAG,
                 "no video frame after ${noVideoTimeoutMs()}ms — falling back " +
@@ -409,8 +409,9 @@ class ExoSubtitleEngine(
         seekedThisItem = false
         audioWatchdog.reset()
         noVideoWatchdog.disarm()
-        // Nothing to wait for while Audio Mode is on — the video track is deselected on purpose.
-        if (!audioOnly) noVideoWatchdog.arm(noVideoTimeoutMs())
+        // Nothing to wait for while Audio Mode is on — the video track is deselected on purpose — or with no
+        // surface to draw on.
+        armNoVideoWatchdog()
 
         // Applied per item, before prepare: the factory is created once but each load builds a fresh
         // data source from it, so a changed UA/header set takes effect without rebuilding the player.
@@ -597,6 +598,17 @@ class ExoSubtitleEngine(
     /** Mirrors Settings → Picture → Prefer SDR, pushed in by [OwnTVPlayer]. */
     @Volatile var preferSdr = false
     private var builtForSoftware = false
+
+    /**
+     * Whether the running player decodes on the other path than asked for, and may change to it. False
+     * while no player runs: a film being reopened reads the setting itself when it starts. Above 1080p
+     * a playing film is not moved to software unless the user allowed that, as on mpv.
+     */
+    fun decodesOtherwise(software: Boolean): Boolean {
+        val p = player ?: return false
+        if (builtForSoftware == software) return false
+        return !software || softwareAbove1080p || (p.videoFormat?.height ?: 0) <= 1080
+    }
 
     /** The per-source User-Agent and the per-channel headers of the item mpv handed over, pushed in by
      *  [OwnTVPlayer]. Without them a stream that only opens with a custom UA/Referer on mpv would
@@ -816,6 +828,12 @@ class ExoSubtitleEngine(
         // the intent, and nothing decodes in the meantime.
         if (!disabled && surface == null) return
         applyVideoTrackDisabled(disabled)
+        if (player != null) armNoVideoWatchdog()
+    }
+
+    /** Expect a first frame from now on, where one can come at all. */
+    private fun armNoVideoWatchdog() {
+        if (!firstFrameSeen && hasVideoTrack && !audioOnly && surface != null) noVideoWatchdog.arm(noVideoTimeoutMs())
     }
 
     private fun applyVideoTrackDisabled(disabled: Boolean) {
@@ -832,6 +850,7 @@ class ExoSubtitleEngine(
     fun setSurface(surface: Surface?) {
         this.surface = surface
         if (surface == null) {
+            noVideoWatchdog.disarm() // in the background: the sound plays on, and no frame can be drawn
             player?.clearVideoSurface()
             return
         }
@@ -839,11 +858,17 @@ class ExoSubtitleEngine(
         // Surface first, then the track: this is the deferred half of [setVideoTrackDisabled], so the
         // decoder is created against the real surface instead of a placeholder it has to be moved off.
         if (!audioOnly) applyVideoTrackDisabled(false)
+        if (player != null) armNoVideoWatchdog()
     }
 
     fun play() { player?.play() }
     fun pause() { player?.pause() }
-    fun togglePlayPause() { player?.let { if (it.isPlaying) it.pause() else it.play() } }
+
+    /** The user paused it; false while it only buffers. */
+    val isPaused: Boolean get() = player?.playWhenReady == false
+    /** Playing, or about to: a film that buffers can be paused too. One that has ended is neither. */
+    val playRequested: Boolean get() = player?.let { it.playWhenReady && it.playbackState != Player.STATE_ENDED } == true
+    fun togglePlayPause() { player?.let { if (playRequested) it.pause() else it.play() } }
 
     fun seekTo(positionMs: Long) {
         seekedThisItem = true
@@ -884,16 +909,22 @@ class ExoSubtitleEngine(
         // latches to stereo and the owner restarts this item — the sink's capabilities are decided at
         // construction, so nothing short of a rebuild can undo a bad choice.
         audioWatchdog.poll(p.isPlaying)?.let { reason ->
-            // Already plain stereo PCM: the latch cannot change this output, so restart without it.
-            if (audioWatchdog.outputWasStereoPcm) {
-                android.util.Log.w("ExoSubtitleEngine", "audio watchdog: $reason — already stereo PCM, restarting without the stereo latch")
-                onAudioFallback?.invoke(false)
-                return
+            val alreadyStereo = audioWatchdog.outputWasStereoPcm || !AudioOutputPolicy.allowsMultichannel(surroundMode)
+            when (audioRescue.next(alreadyStereo, audioWatchdog.soundedForMs)) {
+                // Already plain stereo PCM: the latch cannot change this output, so restart without it.
+                AudioRescue.Step.REBUILD -> {
+                    android.util.Log.w("ExoSubtitleEngine", "audio watchdog: $reason — already stereo PCM, restarting without the stereo latch")
+                    onAudioFallback?.invoke(false)
+                }
+                AudioRescue.Step.STEREO_REBUILD -> {
+                    android.util.Log.w("ExoSubtitleEngine", "audio watchdog: $reason — forcing stereo for this session")
+                    AudioOutputPolicy.latchStereo("exo/vod: $reason")
+                    PlaybackErrorLog.event(context, "ExoPlayer", live = false, reason = PlayerFailureReason.STEREO_FALLBACK, detail = reason)
+                    onAudioFallback?.invoke(true)
+                }
+                AudioRescue.Step.KEEP_PICTURE ->
+                    android.util.Log.w("ExoSubtitleEngine", "audio watchdog: $reason — this item was already rebuilt for its sound, keeping the picture")
             }
-            android.util.Log.w("ExoSubtitleEngine", "audio watchdog: $reason — forcing stereo for this session")
-            AudioOutputPolicy.latchStereo("exo/vod: $reason")
-            PlaybackErrorLog.event(context, "ExoPlayer", live = false, reason = PlayerFailureReason.STEREO_FALLBACK, detail = reason)
-            onAudioFallback?.invoke(true)
         }
     }
 
@@ -972,6 +1003,10 @@ class ExoSubtitleEngine(
     /** Fired once when the audio watchdog finds the output dead; the owner restarts the item. [stereoLatched]
      *  says whether the session was also forced to stereo — only then is there a fallback to announce. */
     var onAudioFallback: ((stereoLatched: Boolean) -> Unit)? = null
+
+    /** What a failed sound output may still do for this item; [OwnTVPlayer] hands in its own, which a
+     *  rebuild of this engine does not reset. */
+    var audioRescue = AudioRescue()
 
     /** Fired when this item failed on the hardware decoder and the software rung is still available;
      *  the owner restarts it here with `preferSoftware`. [fromStart] when the item must restart at 0

@@ -104,6 +104,12 @@
     <string name="home_row_on_now">Most megy</string>
     <string name="home_row_hero_description">A nagy előnézeti sor legfelül</string>
     <string name="home_row_continue_movies_description">Filmek mentett lejátszási pozícióval</string>
+    <string name="home_row_popular">Népszerű</string>
+    <string name="home_row_popular_description">A lejátszási listáidon szereplő címek közül a TMDB szerint a legnézettebbek</string>
+    <string name="home_row_top_rated">Legjobbra értékelt</string>
+    <string name="home_row_top_rated_description">A lejátszási listáidon szereplő filmek és sorozatok közül a TMDB-n legmagasabbra értékeltek</string>
+    <string name="home_row_new">Újdonságok a mozikban és a tévében</string>
+    <string name="home_row_new_description">A lejátszási listáidról a most vetített mozifilmek és az új részekkel jelentkező sorozatok</string>
     <string name="home_row_continue_series_description">Folytatható vagy következő epizódok</string>
     <string name="home_row_recent_description">Nemrég nézett élő csatornák</string>
     <string name="home_row_favorite_description">A kedvencekhez adott élő csatornáid</string>
@@ -238,6 +244,7 @@
     </plurals>
     <string name="recording_failed_encrypted">Ez a csatorna titkosított, nem rögzíthető</string>
     <string name="recording_failed_drm">Ez a csatorna DRM-védett, ezért megnézhető, de nem rögzíthető. A védelmet a szolgáltatója alkalmazza, nem az OwnTV.</string>
+    <string name="recording_failed_separate_sound">Ez a csatorna külön küldi a hangot, olyan formában, amely nem rögzíthető</string>
     <string name="recording_failed_metered">Nem készült felvétel mobiladaton</string>
     <string name="recording_card_empty_title">Még nincs felvétel</string>
     <string name="recording_card_body">Válassz egy műsort a műsorújságban, és válaszd a Felvételt, vagy tartsd nyomva egy csatornát, és ütemezz egy időpontot. Ide kerül, akkor is, ha közben mást nézel.</string>
@@ -537,6 +544,7 @@
     <string name="sports_auto_rebuild_app_start">Minden alkalmazásindításkor</string>
     <string name="sports_calendar_refresh">Naptár frissítése</string>
     <string name="sports_calendar_refresh_description">Milyen gyakran töltődjenek le újra a mentett hónapok</string>
+    <string name="sports_watch_on">Megtekintés ezen a csatornán: <xliff:g id="channel">%1$s</xliff:g></string>
     <plurals name="sports_calendar_refresh_days">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> naponta</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> naponta</item>

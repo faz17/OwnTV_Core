@@ -116,6 +116,12 @@
     <string name="home_row_on_now">Сейчас в эфире</string>
     <string name="home_row_hero_description">Большой ряд предпросмотра в верхней части экрана</string>
     <string name="home_row_continue_movies_description">Фильмы с сохранённой позицией</string>
+    <string name="home_row_popular">Популярное</string>
+    <string name="home_row_popular_description">Самые просматриваемые по данным TMDB фильмы и сериалы из ваших плейлистов</string>
+    <string name="home_row_top_rated">С высоким рейтингом</string>
+    <string name="home_row_top_rated_description">Фильмы и сериалы из ваших плейлистов с самыми высокими оценками на TMDB</string>
+    <string name="home_row_new">Новинки кино и ТВ</string>
+    <string name="home_row_new_description">Фильмы в прокате и сериалы с новыми сериями из ваших плейлистов</string>
     <string name="home_row_continue_series_description">Серии, просмотр которых можно продолжить, или следующие серии</string>
     <string name="home_row_recent_description">Каналы прямого эфира, которые вы недавно смотрели</string>
     <string name="home_row_favorite_description">Ваши избранные каналы прямого эфира</string>
@@ -260,6 +266,7 @@
     </plurals>
     <string name="recording_failed_encrypted">Этот канал зашифрован, запись невозможна</string>
     <string name="recording_failed_drm">Этот канал защищён технологией DRM, поэтому его можно смотреть, но нельзя записывать. Защиту устанавливает ваш провайдер, а не OwnTV.</string>
+    <string name="recording_failed_separate_sound">Этот канал передаёт звук отдельно, в виде, который нельзя записать</string>
     <string name="recording_failed_metered">Не записано через мобильный интернет</string>
     <string name="recording_card_empty_title">Записей пока нет</string>
     <string name="recording_card_body">Выберите передачу в телегиде и нажмите «Записать» или удерживайте канал и запланируйте время. Запись появится здесь, даже пока вы смотрите что-то другое.</string>
@@ -583,6 +590,7 @@
     <string name="sports_auto_rebuild_app_start">При каждом запуске приложения</string>
     <string name="sports_calendar_refresh">Обновление расписания</string>
     <string name="sports_calendar_refresh_description">Как часто сохранённые месяцы загружаются заново</string>
+    <string name="sports_watch_on">Смотреть на <xliff:g id="channel">%1$s</xliff:g></string>
     <plurals name="sports_calendar_refresh_days">
         <item quantity="one">Каждый <xliff:g id="count">%1$d</xliff:g> день</item>
         <item quantity="few">Каждые <xliff:g id="count">%1$d</xliff:g> дня</item>

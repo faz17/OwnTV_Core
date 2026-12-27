@@ -8,12 +8,15 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import tv.own.owntv.core.database.dao.MovieDao
 import tv.own.owntv.core.database.dao.SeriesDao
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.dao.TrendingDao
+import tv.own.owntv.core.database.entity.TRENDING_FEED
 import tv.own.owntv.core.database.entity.TrendingAttemptStatus
 import tv.own.owntv.core.database.entity.TrendingItemEntity
 import tv.own.owntv.core.database.entity.TrendingSnapshotEntity
@@ -22,6 +25,7 @@ import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.metadata.MetadataProvider
 import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.metadata.MetadataType
+import tv.own.owntv.core.metadata.TmdbList
 import tv.own.owntv.core.metadata.TrendingCandidate
 import tv.own.owntv.core.metadata.TrendingFeedPage
 import tv.own.owntv.core.model.MediaType
@@ -401,33 +405,7 @@ class TrendingRepository(
         if (detailFailures > 0) Log.w(TAG, "sourceId=$sourceId detail fallback count=$detailFailures networkAllowed=$gateOpen")
 
         val items = details.mapIndexed { position, (selection, detail) ->
-            val candidate = selection.candidate
-            val variant = selection.variant
-            TrendingItemEntity(
-                sourceId = sourceId,
-                position = position,
-                tmdbId = candidate.tmdbId,
-                mediaType = variant.item.mediaType,
-                trendingRank = candidate.trendingRank,
-                providerItemId = variant.item.id,
-                providerRemoteId = variant.item.remoteId,
-                providerStableKey = variant.stableKey,
-                providerRawName = variant.item.name,
-                canonicalTitle = variant.canonicalTitle,
-                providerLanguage = variant.language,
-                advertisedQuality = variant.quality.label,
-                advertisedCapabilities = variant.capabilities.takeIf { it.isNotEmpty() }?.joinToString(" • "),
-                localizedTitle = candidate.localizedTitle,
-                originalTitle = candidate.originalTitle,
-                year = detail?.year ?: candidate.year,
-                overview = detail?.overview ?: candidate.overview,
-                posterPath = detail?.posterPath ?: candidate.posterPath,
-                backdropPath = detail?.backdropPath ?: candidate.backdropPath,
-                rating = detail?.rating ?: candidate.rating,
-                trailerKey = detail?.trailerKey,
-                generationId = generationId,
-                refreshedAt = completedAt,
-            )
+            itemOf(selection, detail, sourceId, TRENDING_FEED, position, generationId, completedAt)
         }
         onProgress(TrendingRefreshProgress.Publishing(items.size))
         val writeStarted = SystemClock.elapsedRealtime()
@@ -453,6 +431,153 @@ class TrendingRepository(
         logResult(sourceId, movieCandidates.size, seriesCandidates.size, movieResult, seriesResult, items.size, "published", fetchMs, preparationMs, enrichmentMs, writeMs, totalStarted)
         Log.i(TAG, "sourceId=$sourceId nextFetchInDays=${((nextFetchAt - completedAt).coerceAtLeast(0)) / TrendingScheduleStore.DAY_MS}")
         return TrendingRefreshOutcome.Replaced(itemCount = items.size, eligible = true)
+    }
+
+    /**
+     * Rebuilds the other TMDB rows ([TmdbList]) that a profile using this playlist shows on Home.
+     *
+     * Like Trending, the lists are downloaded every few days and shared by all playlists, while the
+     * matching runs after every sync. They are plain poster rows, so nothing is looked up per title.
+     * While the lists may not be downloaded ([MetadataProvider.canLoadExtraRows]) a row keeps
+     * matching from the list already on disk, and one that never had a list simply stays away.
+     */
+    suspend fun refreshLists(sourceId: Long) {
+        val config = settings.metadataConfig()
+        if (!config.enabled) return
+        val source = sourceDao.getById(sourceId) ?: return
+        val shown = sourceDao.profileIdsForSource(sourceId)
+            .flatMapTo(mutableSetOf()) { settings.homeConfig(it).first().visibleTmdbLists }
+        val enabled = SyncContentTypes.enabledFor(source)
+        if (shown.isEmpty() || (!enabled.movies && !enabled.series)) return
+        if (enabled.movies) backfillMovies(sourceId) {}
+        if (enabled.series) backfillSeries(sourceId) {}
+        for (list in TmdbList.entries) {
+            if (list.row !in shown) continue
+            val candidates = listCandidates(list, config.resolvedLanguage) ?: continue
+            publishList(sourceId, list, candidates, enabled, config.resolvedLanguage)
+        }
+    }
+
+    /** The lists are shared by all playlists, whose refreshes can run side by side: only the first one downloads. */
+    private val listLock = Mutex()
+
+    /** The list from disk while it is fresh, else from TMDB, else whatever is on disk. */
+    private suspend fun listCandidates(list: TmdbList, language: String): TrendingScheduleStore.Candidates? = listLock.withLock {
+        val stored = schedule.candidates(list.feed)
+        val now = System.currentTimeMillis()
+        if (stored != null && now - stored.fetchedAt < LIST_MAX_AGE_MS) return@withLock stored
+        if (!metadataProvider.canLoadExtraRows()) return@withLock stored
+        val movies = listPages(list, MetadataType.MOVIE) ?: return@withLock stored
+        val series = listPages(list, MetadataType.TV) ?: return@withLock stored
+        TrendingScheduleStore.Candidates(
+            language = language,
+            fetchedAt = now,
+            movies = movies,
+            series = series,
+            movieTotalPages = LIST_PAGES,
+            seriesTotalPages = LIST_PAGES,
+            moviePagesLoaded = LIST_PAGES,
+            seriesPagesLoaded = LIST_PAGES,
+        ).also { schedule.storeCandidates(it, list.feed) }
+    }
+
+    private suspend fun listPages(list: TmdbList, type: MetadataType): List<TrendingCandidate>? {
+        val pages = (1..LIST_PAGES).map { metadataProvider.listPage(list, type, it) ?: return null }
+        return TrendingFeedPage.merge(pages)
+    }
+
+    private suspend fun publishList(
+        sourceId: Long,
+        list: TmdbList,
+        candidates: TrendingScheduleStore.Candidates,
+        enabled: SyncContentTypes,
+        language: String,
+    ) {
+        val none = TrendingMatchResult(emptyList(), 0, 0, 0)
+        val movies = if (!enabled.movies) none else TrendingMatcher.matchMedia(
+            candidates = candidates.movies,
+            mediaType = MediaType.MOVIE,
+            preferredLanguage = language,
+            limit = TrendingMatcher.MAX_PER_MEDIA_TYPE,
+            exactLookup = { movieDao.trendingExact(sourceId, it) },
+            ftsLookup = { query, limit -> movieDao.trendingFts(sourceId, query, limit) },
+        ) { _, _ -> }
+        val series = if (!enabled.series) none else TrendingMatcher.matchMedia(
+            candidates = candidates.series,
+            mediaType = MediaType.SERIES,
+            preferredLanguage = language,
+            limit = TrendingMatcher.MAX_PER_MEDIA_TYPE,
+            exactLookup = { seriesDao.trendingExact(sourceId, it) },
+            ftsLookup = { query, limit -> seriesDao.trendingFts(sourceId, query, limit) },
+        ) { _, _ -> }
+        val selections = interleave(movies.selections, series.selections)
+        val completedAt = System.currentTimeMillis()
+        val generationId = UUID.randomUUID().toString()
+        val eligible = selections.size >= TrendingDao.MIN_ELIGIBLE_ITEMS
+        val state = TrendingSnapshotEntity(
+            sourceId = sourceId,
+            feed = list.feed,
+            status = if (eligible) TrendingSnapshotStatus.ELIGIBLE else TrendingSnapshotStatus.BELOW_THRESHOLD,
+            metadataLanguage = candidates.language,
+            refreshedAt = completedAt,
+            candidateFetchedAt = candidates.fetchedAt,
+            generationId = generationId,
+            itemCount = if (eligible) selections.size else 0,
+            matchedItemCount = selections.size,
+            lastAttemptAt = completedAt,
+            lastAttemptStatus = if (eligible) TrendingAttemptStatus.SUCCESS else TrendingAttemptStatus.BELOW_THRESHOLD,
+        )
+        Log.i(TAG, "sourceId=$sourceId list=${list.feed} matches=${movies.selections.size}/${series.selections.size} eligible=$eligible")
+        if (!eligible) {
+            trendingDao.writeBelowThreshold(state)
+            return
+        }
+        trendingDao.replaceSnapshot(
+            state,
+            selections.mapIndexed { position, selection ->
+                itemOf(selection, detail = null, sourceId, list.feed, position, generationId, completedAt)
+            },
+        )
+    }
+
+    /** The stored row of one matched title; what [detail] knows wins over what the list carried. */
+    private fun itemOf(
+        selection: TrendingSelection,
+        detail: MetadataCacheEntity?,
+        sourceId: Long,
+        feed: String,
+        position: Int,
+        generationId: String,
+        refreshedAt: Long,
+    ): TrendingItemEntity {
+        val candidate = selection.candidate
+        val variant = selection.variant
+        return TrendingItemEntity(
+            sourceId = sourceId,
+            feed = feed,
+            position = position,
+            tmdbId = candidate.tmdbId,
+            mediaType = variant.item.mediaType,
+            trendingRank = candidate.trendingRank,
+            providerItemId = variant.item.id,
+            providerRemoteId = variant.item.remoteId,
+            providerStableKey = variant.stableKey,
+            providerRawName = variant.item.name,
+            canonicalTitle = variant.canonicalTitle,
+            providerLanguage = variant.language,
+            advertisedQuality = variant.quality.label,
+            advertisedCapabilities = variant.capabilities.takeIf { it.isNotEmpty() }?.joinToString(" • "),
+            localizedTitle = candidate.localizedTitle,
+            originalTitle = candidate.originalTitle,
+            year = detail?.year ?: candidate.year,
+            overview = detail?.overview ?: candidate.overview,
+            posterPath = detail?.posterPath ?: candidate.posterPath,
+            backdropPath = detail?.backdropPath ?: candidate.backdropPath,
+            rating = detail?.rating ?: candidate.rating,
+            trailerKey = detail?.trailerKey,
+            generationId = generationId,
+            refreshedAt = refreshedAt,
+        )
     }
 
     private suspend fun backfillMovies(sourceId: Long, onProgress: (Int) -> Unit): Int {
@@ -520,6 +645,10 @@ class TrendingRepository(
         private const val TAG = "TrendingRepository"
         private const val BALANCED_TARGET = 5
         private const val BACKFILL_BATCH = 1_000
+
+        /** The other TMDB lists move slowly, and two pages are forty films and forty shows to look for. */
+        private const val LIST_MAX_AGE_MS = 5L * TrendingScheduleStore.DAY_MS
+        private const val LIST_PAGES = 2
         private const val ENRICHMENT_CONCURRENCY = 3
 
         /**
@@ -532,6 +661,10 @@ class TrendingRepository(
         private const val BELOW_THRESHOLD_RETRY_MS = 12L * 60 * 60 * 1000
     }
 }
+
+/** A film, a show, a film, a show, each in its own order, until both lists are used up. */
+internal fun <T> interleave(movies: List<T>, series: List<T>): List<T> =
+    (0 until maxOf(movies.size, series.size)).flatMap { listOfNotNull(movies.getOrNull(it), series.getOrNull(it)) }
 
 /**
  * The Trending pages held for one media type during a refresh, whichever way they arrived — restored

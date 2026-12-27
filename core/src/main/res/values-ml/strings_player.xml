@@ -66,6 +66,7 @@
     <string name="player_subtitle_folder_auto_description">സ്വന്തമായി സബ്‌ടൈറ്റിൽ ഇല്ലാത്ത സിനിമയ്‌ക്കോ എപ്പിസോഡിനോ അതിന്റെ പേരുമായി പൊരുത്തപ്പെടുന്ന ഇവിടത്തെ ഏക ഫയൽ ലഭിക്കും. ഒന്നിലധികം ഫയലുകൾ പൊരുത്തപ്പെട്ടാൽ ഒന്നും ലോഡ് ചെയ്യില്ല.</string>
     <string name="player_no_tracks">ട്രാക്കുകളൊന്നും ലഭ്യമല്ല.</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · ചിത്രം</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · ടെലിടെക്സ്റ്റ്</string>
     <string name="player_av_sync">A/V സമന്വയിപ്പിക്കൽ</string>
     <string name="player_av_sync_remember">ഈ കാലതാമസം ഓർത്തുവയ്ക്കുക</string>
     <string name="player_av_sync_tunneled">ടണലിങ് സജീവമായിരിക്കുമ്പോൾ <xliff:g id="delay">%1$s</xliff:g> ഓഡിയോ കാലതാമസം ബാധകമല്ല.</string>
@@ -115,6 +116,7 @@
     <string name="player_error_file_corrupt">ഈ വീഡിയോയുടെ ഫയൽ തെറ്റായ ഘടനയിലുള്ളതോ കേടായതോ ആയതിനാൽ പ്ലേ ചെയ്യാനാകില്ല.</string>
     <string name="player_error_multiple_videos">ഒന്നിലധികം വീഡിയോകൾ പ്ലേ ചെയ്യാനായില്ല. ഉറവിടം ലഭ്യമല്ലായിരിക്കാം അല്ലെങ്കിൽ ഫയലുകൾ കേടായിരിക്കാം.</string>
     <string name="player_error_decoder_busy">ഈ ടിവിയുടെ വീഡിയോ ഡീകോഡർ തിരക്കിലാണ്. അൽപ്പസമയം കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="player_error_decoder_busy_mobile">ഈ ഉപകരണത്തിന്റെ വീഡിയോ ഡീകോഡർ തിരക്കിലാണ്. അൽപ്പസമയം കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="player_error_no_internet">ഇന്റർനെറ്റ് കണക്ഷനില്ല. നെറ്റ്‌വർക്ക് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="player_error_stream_unavailable">ഈ സ്ട്രീം പ്ലേ ചെയ്യാനായില്ല. ഉറവിടം ഓഫ്‌ലൈൻ ആയിരിക്കാം അല്ലെങ്കിൽ പിന്തുണയ്ക്കാത്ത ഫോർമാറ്റ് ഉപയോഗിക്കുന്നുണ്ടാകാം. <xliff:g id="hint">%1$s</xliff:g></string>
     <string name="player_error_account_in_use">ഈ അക്കൗണ്ട് ഇതിനകം മറ്റൊരു ഉപകരണത്തിലോ ആപ്പിലോ പ്ലേ ചെയ്യുന്നുണ്ട്. അവിടെ നിർത്തിയ ശേഷം വീണ്ടും ശ്രമിക്കുക അമർത്തുക.</string>

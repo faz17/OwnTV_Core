@@ -116,6 +116,12 @@
     <string name="home_row_on_now">Právě vysíláme</string>
     <string name="home_row_hero_description">Velký řádek s náhledem nahoře</string>
     <string name="home_row_continue_movies_description">Filmy s uloženou pozicí</string>
+    <string name="home_row_popular">Oblíbené</string>
+    <string name="home_row_popular_description">Nejsledovanější tituly podle TMDB z vašich playlistů</string>
+    <string name="home_row_top_rated">Nejlépe hodnocené</string>
+    <string name="home_row_top_rated_description">Filmy a seriály z vašich playlistů s nejvyšším hodnocením na TMDB</string>
+    <string name="home_row_new">Novinky v kinech a v TV</string>
+    <string name="home_row_new_description">Filmy právě v kinech a seriály s novými díly z vašich playlistů</string>
     <string name="home_row_continue_series_description">Epizody, v jejichž přehrávání lze pokračovat, nebo přehrát další</string>
     <string name="home_row_recent_description">Kanály živého vysílání, které jste nedávno sledovali</string>
     <string name="home_row_favorite_description">Vaše oblíbené kanály živého vysílání</string>
@@ -260,6 +266,7 @@
     </plurals>
     <string name="recording_failed_encrypted">Tento kanál je šifrovaný a nelze jej nahrát</string>
     <string name="recording_failed_drm">Tento kanál je chráněný technologií DRM, takže jej lze sledovat, ale ne nahrávat. Ochranu uplatňuje váš poskytovatel, nikoli OwnTV.</string>
+    <string name="recording_failed_separate_sound">Tento kanál vysílá zvuk odděleně, ve formě, kterou nelze nahrát</string>
     <string name="recording_failed_metered">Nenahráno přes mobilní data</string>
     <string name="recording_card_empty_title">Zatím nic nenahráno</string>
     <string name="recording_card_body">Vyberte pořad v TV průvodci a zvolte Nahrát, nebo dlouze stiskněte kanál a naplánujte čas. Nahrávka se objeví zde, i když sledujete něco jiného.</string>
@@ -583,6 +590,7 @@
     <string name="sports_auto_rebuild_app_start">Při každém spuštění aplikace</string>
     <string name="sports_calendar_refresh">Obnova kalendáře</string>
     <string name="sports_calendar_refresh_description">Jak často se uložené měsíce znovu načtou</string>
+    <string name="sports_watch_on">Sledovat na <xliff:g id="channel">%1$s</xliff:g></string>
     <plurals name="sports_calendar_refresh_days">
         <item quantity="one">Každý <xliff:g id="count">%1$d</xliff:g> den</item>
         <item quantity="few">Každé <xliff:g id="count">%1$d</xliff:g> dny</item>

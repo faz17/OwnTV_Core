@@ -98,6 +98,12 @@
     <string name="home_row_on_now">正在播出</string>
     <string name="home_row_hero_description">顶部的大型预览内容行</string>
     <string name="home_row_continue_movies_description">已保存播放位置的电影</string>
+    <string name="home_row_popular">热门</string>
+    <string name="home_row_popular_description">你的播放列表中据 TMDB 统计观看人数最多的作品</string>
+    <string name="home_row_top_rated">高分佳作</string>
+    <string name="home_row_top_rated_description">你的播放列表中 TMDB 评分最高的电影和剧集</string>
+    <string name="home_row_new">影院和电视新作</string>
+    <string name="home_row_new_description">你的播放列表中正在院线上映的电影和推出新集的剧集</string>
     <string name="home_row_continue_series_description">可继续播放或播放下一集的内容</string>
     <string name="home_row_recent_description">您最近观看的直播频道</string>
     <string name="home_row_favorite_description">您收藏的直播频道</string>
@@ -227,6 +233,7 @@
     </plurals>
     <string name="recording_failed_encrypted">该频道已加密，无法录制</string>
     <string name="recording_failed_drm">此频道受 DRM 保护，可以观看但无法录制。该保护来自您的服务商，而非 OwnTV。</string>
+    <string name="recording_failed_separate_sound">此频道单独传送声音，其格式无法录制</string>
     <string name="recording_failed_metered">未通过移动数据录制</string>
     <string name="recording_card_empty_title">还没有录制内容</string>
     <string name="recording_card_body">在电视指南中选择节目并选择录制，或长按频道并预约时间。即使你在看其他内容，录制也会出现在这里。</string>
@@ -514,6 +521,7 @@
     <string name="sports_auto_rebuild_app_start">每次启动应用时</string>
     <string name="sports_calendar_refresh">日历刷新</string>
     <string name="sports_calendar_refresh_description">已保存月份的重新获取频率</string>
+    <string name="sports_watch_on">在 <xliff:g id="channel">%1$s</xliff:g> 观看</string>
     <plurals name="sports_calendar_refresh_days">
         <item quantity="other">每 <xliff:g id="count">%1$d</xliff:g> 天</item>
     </plurals>

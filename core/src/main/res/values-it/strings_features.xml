@@ -110,6 +110,12 @@
     <string name="home_row_on_now">In onda ora</string>
     <string name="home_row_hero_description">La grande riga di anteprima in alto</string>
     <string name="home_row_continue_movies_description">Film con una posizione salvata</string>
+    <string name="home_row_popular">Popolari</string>
+    <string name="home_row_popular_description">I titoli delle tue playlist più visti secondo TMDB</string>
+    <string name="home_row_top_rated">I più apprezzati</string>
+    <string name="home_row_top_rated_description">I film e le serie delle tue playlist con le valutazioni più alte su TMDB</string>
+    <string name="home_row_new">Novità al cinema e in TV</string>
+    <string name="home_row_new_description">Film ora al cinema e serie con nuovi episodi nelle tue playlist</string>
     <string name="home_row_continue_series_description">Episodi da riprendere o da riprodurre successivamente</string>
     <string name="home_row_recent_description">Canali in diretta sintonizzati di recente</string>
     <string name="home_row_favorite_description">Canali in diretta aggiunti ai preferiti</string>
@@ -249,6 +255,7 @@
     </plurals>
     <string name="recording_failed_encrypted">Questo canale è criptato e non può essere registrato</string>
     <string name="recording_failed_drm">Questo canale è protetto da DRM, quindi può essere guardato ma non registrato. La protezione è del tuo provider, non di OwnTV.</string>
+    <string name="recording_failed_separate_sound">Questo canale trasmette l\'audio separatamente, in un formato che non può essere registrato</string>
     <string name="recording_failed_metered">Non registrato con i dati mobili</string>
     <string name="recording_card_empty_title">Ancora nessuna registrazione</string>
     <string name="recording_card_body">Scegli un programma nella guida TV e seleziona Registra, oppure tieni premuto un canale e programma un orario. Arriva qui, anche mentre guardi altro.</string>
@@ -560,6 +567,7 @@
     <string name="sports_auto_rebuild_app_start">A ogni avvio dell’app</string>
     <string name="sports_calendar_refresh">Aggiornamento agenda</string>
     <string name="sports_calendar_refresh_description">Ogni quanto i mesi salvati vengono riscaricati</string>
+    <string name="sports_watch_on">Guarda su <xliff:g id="channel">%1$s</xliff:g></string>
     <plurals name="sports_calendar_refresh_days">
         <item quantity="one">Ogni <xliff:g id="count">%1$d</xliff:g> giorno</item>
         <item quantity="many">Ogni <xliff:g id="count">%1$d</xliff:g> giorni</item>

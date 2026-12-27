@@ -104,6 +104,12 @@
     <string name="home_row_on_now">এখন চলছে</string>
     <string name="home_row_hero_description">একেবারে উপরের বড় প্রিভিউ সারি</string>
     <string name="home_row_continue_movies_description">সংরক্ষিত অবস্থানসহ সিনেমাগুলো</string>
+    <string name="home_row_popular">জনপ্রিয়</string>
+    <string name="home_row_popular_description">TMDB অনুযায়ী আপনার প্লেলিস্টের যেসব সিনেমা ও সিরিজ সবচেয়ে বেশি দেখা হয়</string>
+    <string name="home_row_top_rated">সর্বোচ্চ রেটিংপ্রাপ্ত</string>
+    <string name="home_row_top_rated_description">আপনার প্লেলিস্টের যেসব সিনেমা ও সিরিজ TMDB-তে সবচেয়ে বেশি রেটিং পেয়েছে</string>
+    <string name="home_row_new">সিনেমা হলে ও টিভিতে নতুন</string>
+    <string name="home_row_new_description">আপনার প্লেলিস্টে থাকা যেসব সিনেমা এখন হলে চলছে আর যেসব সিরিজের নতুন পর্ব এসেছে</string>
     <string name="home_row_continue_series_description">চালিয়ে যাওয়ার বা পরেরটি চালানোর পর্বগুলো</string>
     <string name="home_row_recent_description">আপনি সম্প্রতি টিউন করেছেন এমন লাইভ চ্যানেলগুলো</string>
     <string name="home_row_favorite_description">আপনার পছন্দের লাইভ চ্যানেলগুলো</string>
@@ -238,6 +244,7 @@
     </plurals>
     <string name="recording_failed_encrypted">এই চ্যানেলটি এনক্রিপ্ট করা, তাই রেকর্ড করা যাবে না</string>
     <string name="recording_failed_drm">এই চ্যানেলটি DRM দ্বারা সুরক্ষিত, তাই এটি দেখা যায় কিন্তু রেকর্ড করা যায় না। এই সুরক্ষা আপনার প্রোভাইডারের দেওয়া, OwnTV-র নয়।</string>
+    <string name="recording_failed_separate_sound">এই চ্যানেলটি শব্দ আলাদাভাবে পাঠায়, এমন ফরম্যাটে যা রেকর্ড করা যায় না</string>
     <string name="recording_failed_metered">মোবাইল ডেটায় রেকর্ড করা হয়নি</string>
     <string name="recording_card_empty_title">এখনও কিছু রেকর্ড করা হয়নি</string>
     <string name="recording_card_body">টিভি গাইডে একটি অনুষ্ঠান বেছে রেকর্ড চাপুন, অথবা কোনো চ্যানেলে দীর্ঘক্ষণ চেপে সময় নির্ধারণ করুন। আপনি অন্য কিছু দেখার সময়ও এটি এখানে চলে আসে।</string>
@@ -537,6 +544,7 @@
     <string name="sports_auto_rebuild_app_start">প্রতিবার অ্যাপ চালু হলে</string>
     <string name="sports_calendar_refresh">ক্যালেন্ডার রিফ্রেশ</string>
     <string name="sports_calendar_refresh_description">সংরক্ষিত মাসগুলো কতবার আবার আনা হবে</string>
+    <string name="sports_watch_on"><xliff:g id="channel">%1$s</xliff:g> চ্যানেলে দেখুন</string>
     <plurals name="sports_calendar_refresh_days">
         <item quantity="one">প্রতি <xliff:g id="count">%1$d</xliff:g> দিনে</item>
         <item quantity="other">প্রতি <xliff:g id="count">%1$d</xliff:g> দিনে</item>

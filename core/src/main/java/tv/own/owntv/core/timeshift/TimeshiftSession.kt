@@ -1,5 +1,7 @@
 package tv.own.owntv.core.timeshift
 
+import tv.own.owntv.core.recording.DashPosition
+import tv.own.owntv.core.recording.HlsPosition
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileInputStream
@@ -42,6 +44,8 @@ class TimeshiftSession(
     ) {
         @Volatile var bytes: Long = 0
         @Volatile var durationMs: Long = 0
+        /** When its newest bytes came. */
+        @Volatile var lastBytesAtMs: Long = arrivedAtMs
         @Volatile var complete: Boolean = false
     }
 
@@ -61,6 +65,22 @@ class TimeshiftSession(
      * stream has no such clock. A reconnect skips what it already has up to here — see [TsCutter].
      */
     @Volatile var savedPcrMs: Long? = null
+
+    /**
+     * Whether the connection that wrote the saved copy flagged random-access keyframes. A stream that
+     * never sets the flag cannot wait for one on resume; a stream known to set it keeps waiting.
+     */
+    @Volatile var savedStreamFlaggedRandomAccess: Boolean = true
+
+    /**
+     * How far the channel's HLS playlist has been saved. Kept when the pieces are dropped (a new init
+     * segment): it says what the provider was already asked for, not what is still on disk.
+     */
+    internal val hls = HlsPosition()
+
+    /** The same for a DASH channel. */
+    internal val dash = DashPosition()
+
     private var initFile: File? = null
     private var initBytes: ByteArray? = null
 
@@ -101,6 +121,9 @@ class TimeshiftSession(
     /** Delete every saved piece but stay open: readers wait for the next piece, as at a new buffer's start. */
     fun discardSaved() = synchronized(lock) {
         dropAllLocked()
+        // With nothing kept there is nothing to repeat: the channel starts as if tuned afresh.
+        hls.main.restart()
+        dash.tracks.forEach { it.restart() }
         lock.notifyAll()
     }
 
@@ -124,6 +147,9 @@ class TimeshiftSession(
         lock.notifyAll()
     }
 
+    /** A piece is being written; false after a drop or a park closed it. */
+    val hasOpenPiece: Boolean get() = synchronized(lock) { out != null }
+
     fun write(bytes: ByteArray, offset: Int, length: Int) {
         val stream = synchronized(lock) { out } ?: return
         stream.write(bytes, offset, length)
@@ -134,12 +160,15 @@ class TimeshiftSession(
         synchronized(lock) {
             val stream = out ?: return
             stream.flush()
-            pieces.lastOrNull()?.let { it.bytes = it.file.length() }
+            pieces.lastOrNull()?.let {
+                it.bytes = it.file.length()
+                it.lastBytesAtMs = clock()
+            }
             lock.notifyAll()
         }
     }
 
-    /** Close the running piece at [durationMs] of television; null measures it on the wall clock. */
+    /** Close the running piece at [durationMs] of television; null measures how long its bytes took to come. */
     fun endPiece(durationMs: Long?) = synchronized(lock) {
         finishOpenPieceLocked(durationMs)
         lock.notifyAll()
@@ -151,8 +180,9 @@ class TimeshiftSession(
         out = null
         pieces.lastOrNull()?.let { piece ->
             piece.bytes = piece.file.length()
-            // Closed without a measured length (a broken connection): the wall clock is all there is.
-            piece.durationMs = durationMs ?: (clock() - piece.arrivedAtMs).coerceAtLeast(0)
+            // Closed without a measured length (a broken connection): the wall clock is all there is, up to
+            // the last bytes. The silence before the connection was given up belongs to the hole behind it.
+            piece.durationMs = durationMs ?: (piece.lastBytesAtMs - piece.arrivedAtMs).coerceAtLeast(0)
             piece.complete = true
         }
     }
@@ -198,9 +228,20 @@ class TimeshiftSession(
     /** Where piece [index] starts on the wall clock, or null once it has been dropped. */
     fun wallStartOf(index: Long): Long? = synchronized(lock) { pieces.firstOrNull { it.index == index }?.wallStartMs }
 
-    /** The piece holding wall-clock instant [wallMs]; the oldest when that has already been dropped. */
-    fun pieceAt(wallMs: Long): Long? = synchronized(lock) {
-        pieces.lastOrNull { it.wallStartMs <= wallMs }?.index ?: pieces.firstOrNull()?.index
+    /**
+     * The piece holding wall-clock instant [wallMs]; the oldest when that has already been dropped.
+     *
+     * Inside a hole it is the piece behind it: the one before starts earlier by the whole outage, so a
+     * rewind of a minute would land two minutes back. Only a step back from the pictures right behind the
+     * hole ([watchingWallMs] is what is on screen) goes to the piece before, or it could never get across.
+     */
+    fun pieceAt(wallMs: Long, watchingWallMs: Long? = null): Long? = synchronized(lock) {
+        val at = pieces.indexOfLast { it.wallStartMs <= wallMs }
+        val piece = pieces.getOrNull(at) ?: return pieces.firstOrNull()?.index
+        val next = pieces.getOrNull(at + 1)?.takeIf { it.gapBefore } ?: return piece.index
+        if (wallMs < piece.wallStartMs + durationOfLocked(piece)) return piece.index
+        val stuck = watchingWallMs != null && wallMs < watchingWallMs && watchingWallMs - next.wallStartMs < MIN_STEP_MS
+        if (stuck) piece.index else next.index
     }
 
     /** Wall-clock spans that hold nothing (the connection was down), oldest first. */
@@ -359,6 +400,7 @@ class TimeshiftSession(
 
     private fun dropAllLocked() {
         savedPcrMs = null
+        savedStreamFlaggedRandomAccess = true
         runCatching { out?.close() }
         out = null
         pieces.forEach { it.file.delete() }
@@ -368,5 +410,8 @@ class TimeshiftSession(
     private companion object {
         const val WRITE_BUFFER = 64 * 1024
         const val WAIT_SLICE_MS = 250L
+
+        /** A step back that would move the picture by less than this does nothing the viewer can see. */
+        const val MIN_STEP_MS = 3_000L
     }
 }

@@ -153,6 +153,12 @@
     <string name="home_trending_pause">ڕاگرتن</string>
     <string name="home_trending_unavailable">ئەم وەشانە چیتر بەردەست نییە</string>
     <string name="home_row_continue_movies_description">فیلمەکانی خاوەن خاڵی پەخشی پاشەکەوتکراو</string>
+    <string name="home_row_popular">باوترینەکان</string>
+    <string name="home_row_popular_description">ئەو ناونیشانانەی لیستەکانی پەخشت کە بەپێی TMDB زۆرترین بینەریان هەیە</string>
+    <string name="home_row_top_rated">بەرزترین هەڵسەنگاندن</string>
+    <string name="home_row_top_rated_description">ئەو فیلم و زنجیرانەی لیستەکانی پەخشت کە لە TMDB بەرزترین هەڵسەنگاندنیان هەیە</string>
+    <string name="home_row_new">تازەکانی سینەما و تەلەفزیۆن</string>
+    <string name="home_row_new_description">لە لیستەکانی پەخشتەوە، ئەو فیلمانەی ئێستا لە سینەمادان و ئەو زنجیرانەی ئەڵقەی نوێیان هەیە</string>
     <string name="home_row_continue_series_description">ئەڵقەکان بۆ بەردەوامبوون یان پەخشکردنی دواتر</string>
     <string name="home_row_recent_description">کەناڵە ڕاستەوخۆکان کە بەم دواییە سەیرت کردوون</string>
     <string name="home_row_favorite_description">کەناڵە ڕاستەوخۆ دڵخوازەکانت</string>
@@ -237,6 +243,7 @@
     </plurals>
     <string name="recording_failed_encrypted">ئەم کەناڵە کۆدکراوە و ناتوانرێت تۆمار بکرێت</string>
     <string name="recording_failed_drm">ئەم کەناڵە بە DRM-پارێزراوە, بۆیە دەکرێت سەیر بکرێت بەڵام تۆمار ناکرێت. ئەم پاراستنە لەلایەن دابینکەرەکەتەوەیە, نەک OwnTV.</string>
+    <string name="recording_failed_separate_sound">ئەم کەناڵە دەنگەکەی بە جیا دەنێرێت، بە شێوازێک کە ناتوانرێت تۆمار بکرێت</string>
     <string name="recording_failed_metered">بە داتای مۆبایل تۆمار نەکرا</string>
     <string name="recording_card_empty_title">هێشتا هیچ تۆمار نەکراوە</string>
     <string name="recording_card_body">لە ڕێبەری تەلەڤیزیۆن بەرنامەیەک هەڵبژێرە و تۆمار بکە هەڵبژێرە, یان لەسەر کەناڵێک پەنجە-ڕابگرە و کاتێک دیاری بکە. تۆمارەکە لێرە دەردەکەوێت, تەنانەت کاتێک شتێکی تر سەیر دەکەیت.</string>
@@ -536,6 +543,7 @@
     <string name="sports_auto_rebuild_app_start">لە هەر دەستپێکردنێکی ئەپدا</string>
     <string name="sports_calendar_refresh">نوێکردنەوەی ڕۆژژمێر</string>
     <string name="sports_calendar_refresh_description">مانگە پاشەکەوتکراوەکان هەر چەند جارێک دووبارە وەردەگیرێن</string>
+    <string name="sports_watch_on">لە <xliff:g id="channel">%1$s</xliff:g> سەیر بکە</string>
     <plurals name="sports_calendar_refresh_days">
         <item quantity="one">هەر <xliff:g id="count">%1$d</xliff:g> ڕۆژ</item>
         <item quantity="other">هەر <xliff:g id="count">%1$d</xliff:g> ڕۆژ</item>

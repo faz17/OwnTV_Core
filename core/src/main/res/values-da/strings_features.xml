@@ -104,6 +104,12 @@
     <string name="home_row_on_now">Lige nu</string>
     <string name="home_row_hero_description">Den store forhåndsvisningsrække øverst</string>
     <string name="home_row_continue_movies_description">Film med en gemt position</string>
+    <string name="home_row_popular">Populære</string>
+    <string name="home_row_popular_description">De titler på dine afspilningslister, som flest ser ifølge TMDB</string>
+    <string name="home_row_top_rated">Bedst bedømte</string>
+    <string name="home_row_top_rated_description">De film og serier på dine afspilningslister, der har de højeste bedømmelser på TMDB</string>
+    <string name="home_row_new">Nyt i biografen og på tv</string>
+    <string name="home_row_new_description">Aktuelle biograffilm og serier med nye afsnit fra dine afspilningslister</string>
     <string name="home_row_continue_series_description">Afsnit, der kan fortsættes eller afspilles som næste</string>
     <string name="home_row_recent_description">Livekanaler, du har set for nylig</string>
     <string name="home_row_favorite_description">Livekanaler, du har markeret som favoritter</string>
@@ -238,6 +244,7 @@
     </plurals>
     <string name="recording_failed_encrypted">Denne kanal er krypteret og kan ikke optages</string>
     <string name="recording_failed_drm">Denne kanal er DRM-beskyttet, så den kan ses, men ikke optages. Beskyttelsen kommer fra din udbyder, ikke fra OwnTV.</string>
+    <string name="recording_failed_separate_sound">Denne kanal sender lyden separat i en form, der ikke kan optages</string>
     <string name="recording_failed_metered">Ikke optaget på mobildata</string>
     <string name="recording_card_empty_title">Intet optaget endnu</string>
     <string name="recording_card_body">Vælg et program i tv-guiden og vælg Optag, eller hold en kanal nede og planlæg et tidspunkt. Det havner her, også mens du ser noget andet.</string>
@@ -537,6 +544,7 @@
     <string name="sports_auto_rebuild_app_start">Ved hver start af appen</string>
     <string name="sports_calendar_refresh">Kalenderopdatering</string>
     <string name="sports_calendar_refresh_description">Hvor ofte gemte måneder hentes igen</string>
+    <string name="sports_watch_on">Se på <xliff:g id="channel">%1$s</xliff:g></string>
     <plurals name="sports_calendar_refresh_days">
         <item quantity="one">Hver <xliff:g id="count">%1$d</xliff:g>. dag</item>
         <item quantity="other">Hver <xliff:g id="count">%1$d</xliff:g>. dag</item>

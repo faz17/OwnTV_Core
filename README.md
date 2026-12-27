@@ -93,6 +93,7 @@ have numbers that can disagree.
 - Zero-copy **4K HDR** direct rendering, frame-rate matching, throughput tracking, resolution and
   codec reporting, volume boost, subtitle shift and language selection
 - Live timeline geometry for catch-up/rewind, hero and preview engines for browse screens
+- How far a live channel is behind live (where an engine can measure it), and the jump back
 - **Skip intro, recap, end credits and preview** — times from [TheIntroDB](https://theintrodb.org/),
   asked from the device with the user's optional key, kept in memory only; the end credits drive the
   next-episode card
@@ -112,6 +113,8 @@ have numbers that can disagree.
   themselves without ever asking the user for a passphrase
 - Profiles, downloads, settings storage, TMDB metadata and trending, weather, update checks
 - Local video and audio browsing, folder queues, and matching subtitle files
+- The user's playlist order in every list across playlists, and custom categories that follow whole
+  provider folders
 
 ### 🌍 Strings & translations (`:core`)
 - Six Android resource components, **26 packaged locales**, and the toolkit that guards them:

@@ -69,6 +69,7 @@
     <string name="player_subtitle_folder_auto_description">Фільм чи серія без власних субтитрів отримує єдиний файл звідси, що збігається з назвою. Якщо збігаються кілька, жоден не завантажується.</string>
     <string name="player_no_tracks">Доріжок немає.</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · зображення</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · телетекст</string>
     <string name="player_av_sync">Синхронізація аудіо/відео</string>
     <string name="player_av_sync_remember">Запам’ятати цю затримку</string>
     <string name="player_av_sync_tunneled">У тунельному режимі затримка звуку <xliff:g id="delay">%1$s</xliff:g> не застосовується.</string>
@@ -118,6 +119,7 @@
     <string name="player_error_file_corrupt">Файл цього відео пошкоджений або має неправильну структуру й не може бути відтворений.</string>
     <string name="player_error_multiple_videos">Не вдалося відтворити кілька відео. Джерело може бути недоступним, або файли пошкоджені.</string>
     <string name="player_error_decoder_busy">Відеодекодер цього телевізора зайнятий. Спробуйте ще раз трохи пізніше.</string>
+    <string name="player_error_decoder_busy_mobile">Відеодекодер цього пристрою зайнятий. Спробуйте ще раз трохи пізніше.</string>
     <string name="player_error_no_internet">Немає підключення до інтернету. Перевірте мережу й спробуйте ще раз.</string>
     <string name="player_error_stream_unavailable">Не вдалося відтворити цей потік. Джерело може бути вимкнене або мати непідтримуваний формат. <xliff:g id="hint">%1$s</xliff:g></string>
     <string name="player_error_account_in_use">Цей обліковий запис уже використовується на іншому пристрої або в іншому застосунку. Зупиніть відтворення там і натисніть «Повторити».</string>

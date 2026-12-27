@@ -98,6 +98,12 @@
     <string name="home_row_on_now">放送中</string>
     <string name="home_row_hero_description">上部に表示される大きなプレビュー行</string>
     <string name="home_row_continue_movies_description">再生位置が保存されている映画</string>
+    <string name="home_row_popular">人気作品</string>
+    <string name="home_row_popular_description">プレイリストの中で、TMDBの集計で最もよく視聴されている作品</string>
+    <string name="home_row_top_rated">高評価の作品</string>
+    <string name="home_row_top_rated_description">プレイリストの中でTMDBの評価が最も高い映画やシリーズ</string>
+    <string name="home_row_new">映画館とテレビの新作</string>
+    <string name="home_row_new_description">プレイリストにある公開中の映画や新着エピソードのあるシリーズ</string>
     <string name="home_row_continue_series_description">再生を再開する、または次に再生するエピソード</string>
     <string name="home_row_recent_description">最近視聴したライブチャンネル</string>
     <string name="home_row_favorite_description">お気に入りに追加したライブチャンネル</string>
@@ -227,6 +233,7 @@
     </plurals>
     <string name="recording_failed_encrypted">このチャンネルは暗号化されており録画できません</string>
     <string name="recording_failed_drm">このチャンネルはDRMで保護されているため、視聴はできますが録画はできません。この保護はプロバイダーによるもので、OwnTVによるものではありません。</string>
+    <string name="recording_failed_separate_sound">このチャンネルは音声を録画できない形式で別に送信しています</string>
     <string name="recording_failed_metered">モバイルデータでは録画しませんでした</string>
     <string name="recording_card_empty_title">まだ録画はありません</string>
     <string name="recording_card_body">番組表で番組を選んで録画を選ぶか、チャンネルを長押しして時刻を予約します。ほかのものを見ている間もここに保存されます。</string>
@@ -514,6 +521,7 @@
     <string name="sports_auto_rebuild_app_start">アプリの起動ごと</string>
     <string name="sports_calendar_refresh">カレンダーの更新</string>
     <string name="sports_calendar_refresh_description">保存した月を取得し直す頻度</string>
+    <string name="sports_watch_on"><xliff:g id="channel">%1$s</xliff:g>で視聴</string>
     <plurals name="sports_calendar_refresh_days">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 日ごと</item>
     </plurals>

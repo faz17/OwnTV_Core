@@ -24,7 +24,9 @@ import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.database.entity.TRENDING_FEED
 import tv.own.owntv.core.database.entity.TrendingItemEntity
+import tv.own.owntv.core.metadata.TmdbList
 import tv.own.owntv.core.launcher.LauncherContinuationItem
 import tv.own.owntv.core.launcher.LauncherContinuationKind
 import tv.own.owntv.core.launcher.LauncherRecommendationPlanner
@@ -37,6 +39,7 @@ import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.repository.activeSourceIds
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.trending.TrendingMatcher
+import tv.own.owntv.core.trending.interleave
 
 /** The item behind the big card at the top of Home — the last thing worth carrying on with. */
 sealed interface HeroItem {
@@ -146,6 +149,8 @@ data class HomeFeed(
     val trendingItems: List<TrendingHomeItem> = emptyList(),
     val trendingPreferredLanguage: String = "EN",
     val trendingSeasonCounts: Map<Long, Int> = emptyMap(),
+    /** The other TMDB rows that are switched on and have enough titles from the user's playlists. */
+    val tmdbRows: Map<HomeRow, List<TrendingHomeItem>> = emptyMap(),
     val heroItems: List<HeroItem> = emptyList(),
     val continueMovies: List<LauncherContinuationItem> = emptyList(),
     val continueSeries: List<LauncherContinuationItem> = emptyList(),
@@ -213,10 +218,21 @@ class HomeFeedReader(
                 movieSourceIds = movieIds,
                 seriesSourceIds = seriesIds,
                 hidden = hidden,
-                sourceOrder = (movieIds + seriesIds).distinct().toList(),
+                sourceOrder = activeSourceIds(settings, sourceDao, profileId),
                 metadataEnabled = metadataConfig.enabled,
                 preferredLanguage = preferredLanguage,
             )
+            val tmdbRows = TmdbList.entries.filter { it.row in config.visibleTmdbLists }.associate { list ->
+                list.row to buildTrendingItems(
+                    movieSourceIds = movieIds,
+                    seriesSourceIds = seriesIds,
+                    hidden = hidden,
+                    sourceOrder = (movieIds + seriesIds).distinct().toList(),
+                    metadataEnabled = metadataConfig.enabled,
+                    preferredLanguage = preferredLanguage,
+                    feed = list.feed,
+                )
+            }.filterValues { it.isNotEmpty() }
             val trendingSeriesIds = trending.filterIsInstance<TrendingHomeItem.Series>().map { it.series.id }
             val trendingSeasonCounts = if (trendingSeriesIds.isEmpty()) emptyMap() else {
                 seriesDao.storedSeasonCounts(trendingSeriesIds).associate { it.seriesId to it.seasonCount }
@@ -274,6 +290,7 @@ class HomeFeedReader(
                 trendingItems = trending,
                 trendingPreferredLanguage = preferredLanguage,
                 trendingSeasonCounts = trendingSeasonCounts,
+                tmdbRows = tmdbRows,
                 heroItems = heroItems.map { names.of(it) },
                 continueMovies = movies.map { names.ofContinuation(it) },
                 continueSeries = series.map { names.ofContinuation(it) },
@@ -307,19 +324,20 @@ class HomeFeedReader(
         val movie = customize.observeVisible(profileId, MediaType.MOVIE).first()
         val series = customize.observeVisible(profileId, MediaType.SERIES).first()
         val isKidsProfile = profileDao.getById(profileId)?.isKids == true
-        suspend fun catIds(type: MediaType, hiddenKeys: Set<String>): Set<Long> {
-            if ((hiddenKeys.isEmpty() && !isKidsProfile) || sourceIds.isEmpty()) return emptySet()
+        // A folder the user hid but follows in a category of their own still belongs on Home.
+        suspend fun catIds(type: MediaType, cust: SectionCustomizations): Set<Long> {
+            if ((cust.hiddenCategories.isEmpty() && !isKidsProfile) || sourceIds.isEmpty()) return emptySet()
             return AdultCategoryClassifier.hiddenCategoryIds(
                 categoryDao.observe(sourceIds, type).first(),
-                hiddenKeys,
+                cust.hiddenCategories,
                 isKidsProfile,
-            )
+            ) - cust.shownLinkedFolderIds
         }
         return HiddenState(
             live = live, movie = movie, series = series,
-            liveCats = catIds(MediaType.LIVE, live.hiddenCategories),
-            movieCats = catIds(MediaType.MOVIE, movie.hiddenCategories),
-            seriesCats = catIds(MediaType.SERIES, series.hiddenCategories),
+            liveCats = catIds(MediaType.LIVE, live),
+            movieCats = catIds(MediaType.MOVIE, movie),
+            seriesCats = catIds(MediaType.SERIES, series),
         )
     }
 
@@ -362,11 +380,12 @@ class HomeFeedReader(
         sourceOrder: List<Long>,
         metadataEnabled: Boolean,
         preferredLanguage: String,
+        feed: String = TRENDING_FEED,
     ): List<TrendingHomeItem> {
         if (!metadataEnabled) return emptyList()
         val sourceIds = (movieSourceIds + seriesSourceIds).toList()
         if (sourceIds.isEmpty()) return emptyList()
-        val snapshots = trendingDao.getItemsForSources(sourceIds)
+        val snapshots = trendingDao.getItemsForSources(sourceIds, feed)
         if (snapshots.isEmpty()) return emptyList()
 
         val movieRows = movieDao.getByIds(snapshots.filter { it.mediaType == MediaType.MOVIE }.map { it.providerItemId })
@@ -404,6 +423,9 @@ class HomeFeedReader(
         val series = deduplicated.filter { it.snapshot.mediaType == MediaType.SERIES }
             .sortedBy { it.snapshot.trendingRank }
             .take(TrendingMatcher.MAX_PER_MEDIA_TYPE)
+        if (feed != TRENDING_FEED) {
+            return interleave(movies, series).takeIf { it.size >= TrendingDao.MIN_ELIGIBLE_ITEMS }.orEmpty()
+        }
         val seriesTarget = if (movies.size >= 5) 5 else TrendingMatcher.MAX_TOTAL - movies.size
         val selectedSeries = series.take(seriesTarget)
         val selectedMovies = movies.take(TrendingMatcher.MAX_TOTAL - selectedSeries.size)

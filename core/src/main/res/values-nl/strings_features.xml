@@ -104,6 +104,12 @@
     <string name="home_row_on_now">Nu te zien</string>
     <string name="home_row_hero_description">De grote voorbeeldrij bovenaan</string>
     <string name="home_row_continue_movies_description">Films met een opgeslagen afspeelpositie</string>
+    <string name="home_row_popular">Populair</string>
+    <string name="home_row_popular_description">De titels uit je afspeellijsten die volgens TMDB het meest worden bekeken</string>
+    <string name="home_row_top_rated">Best beoordeeld</string>
+    <string name="home_row_top_rated_description">De films en series uit je afspeellijsten met de hoogste beoordeling op TMDB</string>
+    <string name="home_row_new">Nieuw in de bioscoop en op tv</string>
+    <string name="home_row_new_description">Films die nu in de bioscoop draaien en series met nieuwe afleveringen uit je afspeellijsten</string>
     <string name="home_row_continue_series_description">Afleveringen om te hervatten of als volgende af te spelen</string>
     <string name="home_row_recent_description">Livezenders waarop je onlangs hebt afgestemd</string>
     <string name="home_row_favorite_description">Je favoriete livezenders</string>
@@ -238,6 +244,7 @@
     </plurals>
     <string name="recording_failed_encrypted">Dit kanaal is versleuteld en kan niet worden opgenomen</string>
     <string name="recording_failed_drm">Dit kanaal is DRM-beveiligd en kan daarom wel worden bekeken, maar niet opgenomen. De beveiliging komt van je provider, niet van OwnTV.</string>
+    <string name="recording_failed_separate_sound">Dit kanaal verzendt het geluid apart, in een vorm die niet kan worden opgenomen</string>
     <string name="recording_failed_metered">Niet opgenomen via mobiele data</string>
     <string name="recording_card_empty_title">Nog niets opgenomen</string>
     <string name="recording_card_body">Kies een programma in de tv-gids en kies Opnemen, of houd een zender ingedrukt en plan een tijd. Het komt hier terecht, ook terwijl je iets anders kijkt.</string>
@@ -537,6 +544,7 @@
     <string name="sports_auto_rebuild_app_start">Bij elke start van de app</string>
     <string name="sports_calendar_refresh">Kalender verversen</string>
     <string name="sports_calendar_refresh_description">Hoe vaak opgeslagen maanden opnieuw worden opgehaald</string>
+    <string name="sports_watch_on">Kijken op <xliff:g id="channel">%1$s</xliff:g></string>
     <plurals name="sports_calendar_refresh_days">
         <item quantity="one">Elke <xliff:g id="count">%1$d</xliff:g> dag</item>
         <item quantity="other">Elke <xliff:g id="count">%1$d</xliff:g> dagen</item>

@@ -154,6 +154,12 @@
     <string name="home_trending_pause">Pausatu</string>
     <string name="home_trending_unavailable">Bertsio hau ez dago eskuragarri jada</string>
     <string name="home_row_continue_movies_description">Posizioa gordeta duten filmak</string>
+    <string name="home_row_popular">Ezagunak</string>
+    <string name="home_row_popular_description">TMDBren arabera gehien ikusten diren zure erreprodukzio-zerrendetako izenburuak</string>
+    <string name="home_row_top_rated">Baloratuenak</string>
+    <string name="home_row_top_rated_description">TMDBn baloraziorik onena duten zure erreprodukzio-zerrendetako filmak eta telesailak</string>
+    <string name="home_row_new">Berritasunak zineman eta telebistan</string>
+    <string name="home_row_new_description">Zure erreprodukzio-zerrendetako filmak eta telesailak: orain zinema-aretoetan dauden filmak eta atal berriak dituzten telesailak</string>
     <string name="home_row_continue_series_description">Jarraitzeko edo hurrengo erreproduzitzeko atalak</string>
     <string name="home_row_recent_description">Duela gutxi sintonizatu dituzun zuzeneko kanalak</string>
     <string name="home_row_favorite_description">Zure gogoko zuzeneko kanalak</string>
@@ -238,6 +244,7 @@
     </plurals>
     <string name="recording_failed_encrypted">Kanal hau kodetuta dago eta ezin da grabatu</string>
     <string name="recording_failed_drm">Kanal hau DRM bidez babestuta dago, beraz ikusi daiteke baina ezin da grabatu. Babesa zure hornitzailearengandik dator, ez OwnTVtik.</string>
+    <string name="recording_failed_separate_sound">Kanal honek soinua bereizita bidaltzen du, grabatu ezin den formatu batean</string>
     <string name="recording_failed_metered">Ez da grabatu datu mugikorrekin</string>
     <string name="recording_card_empty_title">Oraindik ez da ezer grabatu</string>
     <string name="recording_card_body">Aukeratu programa bat Telebista-gidan eta sakatu Grabatu, edo luze sakatu kanal bat eta programatu ordu bat. Hemen agertzen da, beste zerbait ikusten ari zaren bitartean ere.</string>
@@ -537,6 +544,7 @@
     <string name="sports_auto_rebuild_app_start">Aplikazioa abiarazten den bakoitzean</string>
     <string name="sports_calendar_refresh">Agendaren freskatzea</string>
     <string name="sports_calendar_refresh_description">Gordetako hilabeteak zenbatean behin berriro eskuratzen diren</string>
+    <string name="sports_watch_on">Ikusi <xliff:g id="channel">%1$s</xliff:g> kanalean</string>
     <plurals name="sports_calendar_refresh_days">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> egunean behin</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> egunean behin</item>

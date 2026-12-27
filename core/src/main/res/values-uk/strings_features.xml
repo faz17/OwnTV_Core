@@ -175,6 +175,12 @@
     <string name="home_trending_pause">Пауза</string>
     <string name="home_trending_unavailable">Ця версія більше недоступна</string>
     <string name="home_row_continue_movies_description">Фільми зі збереженою позицією</string>
+    <string name="home_row_popular">Популярне</string>
+    <string name="home_row_popular_description">Фільми й серіали з ваших плейлистів, які, за даними TMDB, дивляться найчастіше</string>
+    <string name="home_row_top_rated">З найвищим рейтингом</string>
+    <string name="home_row_top_rated_description">Фільми й серіали з ваших плейлистів із найвищими оцінками на TMDB</string>
+    <string name="home_row_new">Новинки кіно й ТБ</string>
+    <string name="home_row_new_description">Фільми в прокаті й серіали з новими серіями з ваших плейлистів</string>
     <string name="home_row_continue_series_description">Епізоди для продовження або наступні</string>
     <string name="home_row_recent_description">Канали наживо, які ви нещодавно вмикали</string>
     <string name="home_row_favorite_description">Ваші обрані канали наживо</string>
@@ -260,6 +266,7 @@
     </plurals>
     <string name="recording_failed_encrypted">Цей канал зашифрований, і його не можна записати</string>
     <string name="recording_failed_drm">Цей канал захищений DRM, тому його можна дивитися, але не записувати. Захист забезпечує ваш провайдер, а не OwnTV.</string>
+    <string name="recording_failed_separate_sound">Цей канал передає звук окремо, у формі, яку не можна записати</string>
     <string name="recording_failed_metered">Не записано через мобільний інтернет</string>
     <string name="recording_card_empty_title">Поки що нічого не записано</string>
     <string name="recording_card_body">Виберіть передачу в «Програмі передач» і натисніть «Записати» або утримуйте канал і заплануйте час. Запис з’явиться тут, навіть коли ви дивитеся щось інше.</string>
@@ -583,6 +590,7 @@
     <string name="sports_auto_rebuild_app_start">При кожному запуску застосунку</string>
     <string name="sports_calendar_refresh">Оновлення календаря</string>
     <string name="sports_calendar_refresh_description">Як часто збережені місяці отримуються знову</string>
+    <string name="sports_watch_on">Дивитися на <xliff:g id="channel">%1$s</xliff:g></string>
     <plurals name="sports_calendar_refresh_days">
         <item quantity="one">Кожен <xliff:g id="count">%1$d</xliff:g> день</item>
         <item quantity="few">Кожні <xliff:g id="count">%1$d</xliff:g> дні</item>

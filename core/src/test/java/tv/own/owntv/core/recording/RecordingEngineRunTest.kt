@@ -160,6 +160,8 @@ class RecordingEngineRunTest {
     }
 
     private val streams = OpenStreamRegistry()
+    /** The playlist's own Referer. */
+    private var referer: String? = null
 
     private val remote = ServerDownloadTarget("nas", listOf("TV"), "News.ts", "TV")
 
@@ -190,7 +192,7 @@ class RecordingEngineRunTest {
             recordingDao = recordings,
             channelDao = fake<ChannelDao> { _, _ -> channel },
             client = client,
-            sourceDao = fake<SourceDao> { _, _ -> SourceEntity(id = 3, name = "p", type = SourceType.M3U, url = "http://127.0.0.1/") },
+            sourceDao = fake<SourceDao> { _, _ -> SourceEntity(id = 3, name = "p", type = SourceType.M3U, url = "http://127.0.0.1/", httpReferer = referer) },
             streamUrlResolver = StreamUrlResolver(StalkerAuthManager(stalker), stalker),
             streams = streams,
             settings = settings,
@@ -289,6 +291,7 @@ class RecordingEngineRunTest {
         return RecordingManager(
             context, dao, fake<SourceDao> { _, _ -> null }, settings, OpenStreamRegistry(), engine,
             RecordingScheduler(context, dao), fake<ChannelDao> { _, _ -> null }, fake { _, _ -> null },
+            liveSettings = { tv.own.owntv.core.customize.SectionCustomizations() },
         )
     }
     private val deleted = CopyOnWriteArrayList<Long>()
@@ -366,6 +369,7 @@ class RecordingEngineRunTest {
 
     @Test
     fun `the channel's present link is asked for, with the User-Agent that was learned for it`() = runBlocking {
+        referer = "http://referer.test/"
         LearnedUserAgent.forUrl = { if (it.endsWith("/new")) "Learned/1" else null }
         val work = scope.launch { engine.drainQueue {} }
         waitForHold()
@@ -374,6 +378,21 @@ class RecordingEngineRunTest {
         val request = requests.first().lines()
         assertTrue(request.first(), request.first().startsWith("GET /new "))
         assertTrue("User-Agent: Learned/1" in request)
+        assertTrue("the playlist's Referer goes along", "Referer: http://referer.test/" in request)
+    }
+
+    @Test
+    fun `a channel whose connection drops goes on in the same file`() = runBlocking {
+        answers += ByteArray(80_000) // ends here, as a live channel never does of its own accord
+        val work = scope.launch { engine.drainQueue {} }
+        waitForHold()
+        eventually("both connections are in the file") { File(dir, "News.ts").length() == 380_000L }
+        assertEquals(RecordingStatus.RECORDING, row.status)
+        engine.stop(1)
+        assertEquals(RecordingStatus.COMPLETED, row.status)
+        assertEquals(380_000L, row.bytes)
+        assertTrue("no second entry", entries.isEmpty())
+        work.cancelAndJoin()
     }
 
     @Test
@@ -440,6 +459,17 @@ class RecordingEngineRunTest {
         engine.drainQueue {}
         assertEquals(RecordingFailure.STREAM_UNAVAILABLE, row.failure)
         assertEquals(0L, File(dir, "News.ts").length())
+    }
+
+    @Test
+    fun `a recording whose upload failed can be deleted while its server is away`() {
+        recordOntoShare()
+        val staged = File(dir, "${remote.id}.ts").apply { writeBytes(ByteArray(80_000)) }
+        row = row.copy(status = RecordingStatus.FAILED, failure = RecordingFailure.SERVER_UNAVAILABLE, bytes = 80_000)
+        manager().delete(row)
+        eventually("the row is gone") { deleted.isNotEmpty() }
+        assertEquals(listOf(1L), deleted.toList())
+        assertTrue(!staged.exists())
     }
 
     // --- Letting go of the connection ---

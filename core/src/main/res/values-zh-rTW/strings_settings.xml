@@ -145,19 +145,21 @@
         <item quantity="other">剩餘 <xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g></item>
     </plurals>
     <string name="settings_metadata_active_source">目前來源</string>
-    <string name="settings_metadata_shared_worker_description">OwnTV Worker · 無需設定</string>
+    <string name="settings_metadata_direct_description">直接從 TMDB 取得 · 無須設定</string>
+    <string name="settings_metadata_worker_description">無法直接連線至 TMDB · 透過 OwnTV 伺服器轉送要求</string>
+    <string name="settings_metadata_built_in">內建</string>
     <string name="settings_metadata_connection">連線</string>
     <string name="settings_metadata_remote_advanced">取得進階 TMDB 資訊</string>
-    <string name="settings_metadata_remote_advanced_description">使用你自己的 TMDB API 金鑰或自建 Worker，而不是共用的預設服務。</string>
+    <string name="settings_metadata_remote_advanced_description">使用您自己的 TMDB API 金鑰或伺服器取代內建服務。</string>
     <string name="settings_metadata_key_label">金鑰</string>
     <string name="settings_metadata_server_label">伺服器</string>
     <string name="settings_metadata_clear_advanced_title">不再使用你自己的金鑰？</string>
-    <string name="settings_metadata_clear_advanced_message">你的 TMDB API 金鑰與自有伺服器位址將從此裝置刪除，OwnTV 將回到帶有每日額度的內建共用服務。</string>
-    <string name="settings_metadata_fair_share">內建中繼資料服務由所有 OwnTV 使用者共用，因此每部裝置每天都有自己的額度。用完額度後，海報與簡介會暫停顯示，直到額度恢復；播放清單自帶的資訊不受影響。加入你自己的 TMDB API 金鑰或伺服器即可解除此限制：它是免費的，而且個人金鑰幾乎沒有限制。</string>
-    <string name="settings_metadata_limit_reached">今日中繼資料額度已用完 — 在「設定 → 中繼資料」中加入你自己的 TMDB 金鑰即可解除此限制。</string>
+    <string name="settings_metadata_clear_advanced_message">系統將從這部裝置刪除您的 TMDB API 金鑰和自架伺服器位址，OwnTV 將恢復使用內建服務。</string>
+    <string name="settings_metadata_fair_share">目前的網路無法直接連線至 TMDB，因此會透過 OwnTV 伺服器轉送要求。所有人都共用這台伺服器，因此每部裝置每分鐘、每小時和每天都有使用上限。達到任一上限後，系統會暫停取得 TMDB 詳細資料，直到額度恢復。播放清單資訊仍可正常使用。恢復直接連線至 TMDB 後，主畫面上的「熱門」、「高分推薦」和「電影院與電視新作」三列就會恢復更新。</string>
+    <string name="settings_metadata_limit_reached">已暫停取得 TMDB 詳細資料。這部裝置在 OwnTV 伺服器上的額度已用完。播放清單資訊仍可正常使用。</string>
     <string name="settings_metadata_language">中繼資料語言</string>
     <string name="settings_metadata_language_description">TMDB 提供的劇情、類型與標題的語言。TMDB 未翻譯的欄位會保持英文。詳細資料會依語言分別快取，因此切換回來是立即的。</string>
-    <string name="settings_metadata_server_description">兩者皆留空即可使用內建的共用伺服器（無須設定）。輸入您自己的 TMDB API 金鑰可直接呼叫 TMDB，或輸入自行架設的伺服器 URL 以使用自己的代理伺服器／鏡像。URL 的優先順序高於金鑰。</string>
+    <string name="settings_metadata_server_description">兩者皆留空即可使用內建服務（無須設定）。輸入您自己的 TMDB API 金鑰可直接呼叫 TMDB，或輸入自行架設的伺服器 URL 以使用自己的代理伺服器／鏡像。URL 的優先順序高於金鑰。</string>
     <string name="settings_metadata_key_from_phone">用其他裝置取得金鑰</string>
     <string name="settings_metadata_key_from_phone_desc">在任何裝置（手機、電腦或另一台電視）的瀏覽器中開啟位址，登入 TMDB 並傳送金鑰。不必用遙控器輸入。</string>
     <string name="settings_metadata_key_received">已接收 TMDB 金鑰</string>
@@ -175,7 +177,7 @@
     <string name="settings_metadata_provider_only">僅供應商</string>
     <string name="settings_metadata_provider_plus_tmdb">供應商 + TMDB</string>
     <string name="settings_metadata_tmdb_only">僅 TMDB</string>
-    <string name="settings_tier_default">預設（共用）</string>
+    <string name="settings_tier_default">內建服務</string>
     <string name="settings_tier_key">您的 TMDB 金鑰</string>
     <string name="settings_tier_self_host">自行架設</string>
     <string name="settings_title">設定</string>
@@ -725,6 +727,7 @@
     <string name="settings_sources_deleting">正在刪除…</string>
     <string name="settings_sources_resync">重新同步</string>
     <string name="settings_sources_delete_title">要刪除「<xliff:g id="name">%1$s</xliff:g>」嗎？</string>
+    <string name="settings_sources_place">第 <xliff:g id="position">%1$d</xliff:g> 個播放清單，共 <xliff:g id="total">%2$d</xliff:g> 個。同時顯示多個播放清單時，會依此順序排列。</string>
     <string name="settings_sources_delete_message">這會從所有使用者檔案中移除此來源及其所有頻道、電影和影集。它們的最愛、觀看記錄和續播位置也會一併刪除。下載和錄製內容會保留。</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
@@ -989,6 +992,10 @@
     <string name="settings_move_category_new">＋ 新增分類…</string>
     <string name="settings_move_category_keep">也保留在「<xliff:g id="name">%1$s</xliff:g>」中</string>
     <string name="settings_move_category_action">移動</string>
+    <string name="settings_linked_folders">已連結的資料夾</string>
+    <string name="settings_linked_folders_description">勾選的資料夾中的所有內容也會顯示在「<xliff:g id="name">%1$s</xliff:g>」中，包括供應商日後新增的內容。已鎖定的資料夾仍會保持鎖定。</string>
+    <string name="settings_link_folder">加入我的分類</string>
+    <string name="settings_link_folder_description">「<xliff:g id="name">%1$s</xliff:g>」會留在原處。資料夾中的所有內容也會顯示在所選的分類中，包括供應商日後新增的內容。</string>
     <string name="settings_dns_description">使用自訂 DNS 伺服器進行網域查詢</string>
     <string name="settings_dns_toggle_description">OwnTV 和 ExoPlayer 使用自訂 DNS。mpv 使用系統 DNS。</string>
     <string name="settings_dns_use_custom">使用自訂 DNS</string>

@@ -150,19 +150,21 @@
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> متبقٍ</item>
     </plurals>
     <string name="settings_metadata_active_source">المصدر النشط</string>
-    <string name="settings_metadata_shared_worker_description">OwnTV Worker · بدون إعداد</string>
+    <string name="settings_metadata_direct_description">مباشرةً من TMDB · بلا إعداد</string>
+    <string name="settings_metadata_worker_description">يتعذر الاتصال مباشرةً بـ TMDB · يُستخدم خادم OwnTV</string>
+    <string name="settings_metadata_built_in">مدمجة</string>
     <string name="settings_metadata_connection">الاتصال</string>
     <string name="settings_metadata_remote_advanced">الحصول على بيانات TMDB المتقدمة</string>
-    <string name="settings_metadata_remote_advanced_description">استخدم مفتاح TMDB API الخاص بك أو Worker مستضافًا بنفسك بدلًا من الافتراضي المشترك.</string>
+    <string name="settings_metadata_remote_advanced_description">استخدم مفتاح TMDB API الخاص بك أو خادمك الخاص بدلًا من الخدمة المدمجة.</string>
     <string name="settings_metadata_key_label">المفتاح</string>
     <string name="settings_metadata_server_label">الخادم</string>
     <string name="settings_metadata_clear_advanced_title">هل تريد التوقف عن استخدام مفتاحك؟</string>
-    <string name="settings_metadata_clear_advanced_message">سيتم حذف مفتاح TMDB API وعنوان خادمك من هذا الجهاز، وسيعود OwnTV إلى الخدمة المشتركة المدمجة بحصتها اليومية.</string>
-    <string name="settings_metadata_fair_share">خدمة البيانات الوصفية المدمجة يشترك فيها جميع مستخدمي OwnTV، لذا يحصل كل جهاز على حصته الخاصة كل يوم. إذا استنفدت حصتك، تتوقف الملصقات والأوصاف مؤقتًا حتى تتجدد — وتظل معلومات قائمة التشغيل الخاصة بك تعمل كالمعتاد. إضافة مفتاح TMDB API الخاص بك أو خادمك تلغي هذا الحد: فهو مجاني، والمفتاح الشخصي لا حد له عمليًا.</string>
-    <string name="settings_metadata_limit_reached">نفدت حصتك اليومية من البيانات الوصفية — أضف مفتاح TMDB الخاص بك من الإعدادات → البيانات الوصفية لإلغاء هذا الحد.</string>
+    <string name="settings_metadata_clear_advanced_message">سيُحذف مفتاح TMDB API وعنوان خادمك الخاص من هذا الجهاز، وسيعود OwnTV إلى استخدام الخدمة المدمجة.</string>
+    <string name="settings_metadata_fair_share">يتعذر الاتصال مباشرةً بـ TMDB على هذه الشبكة، لذا يتولى خادم OwnTV تمرير الطلبات. ولأن الجميع يستخدمون هذا الخادم، فلكل جهاز حصة لكل دقيقة وساعة ويوم. عند نفاد أي حصة، يتوقف جلب تفاصيل TMDB مؤقتًا حتى تتجدد الحصة. تظل معلومات قوائم التشغيل متاحة. يُستأنف تحديث صفوف «الأكثر رواجًا» و«الأعلى تقييمًا» و«جديد السينما والتلفزيون» على الشاشة الرئيسية بمجرد عودة الاتصال المباشر بـ TMDB.</string>
+    <string name="settings_metadata_limit_reached">توقف جلب تفاصيل TMDB مؤقتًا لنفاد حصة هذا الجهاز على خادم OwnTV. تظل معلومات قوائم التشغيل متاحة.</string>
     <string name="settings_metadata_language">لغة البيانات الوصفية</string>
     <string name="settings_metadata_language_description">لغة الملخصات والأنواع والعناوين من TMDB. الحقول التي لم يترجمها TMDB تبقى بالإنجليزية. يتم تخزين التفاصيل مؤقتًا لكل لغة، لذا فإن التبديل مرة أخرى فوري.</string>
-    <string name="settings_metadata_server_description">اترك الحقلين فارغين لاستخدام الخادم المشترك المضمّن (بلا إعداد). أدخل مفتاح TMDB API الخاص بك للاتصال بـ TMDB مباشرةً، أو عنوان URL لخادم مستضاف ذاتيًا لاستخدام الوكيل/النسخة المتطابقة الخاصة بك. تكون الأولوية لعنوان URL على المفتاح.</string>
+    <string name="settings_metadata_server_description">اترك الحقلين فارغين لاستخدام الخدمة المدمجة (بلا إعداد). أدخل مفتاح TMDB API الخاص بك للاتصال بـ TMDB مباشرةً، أو عنوان URL لخادم مستضاف ذاتيًا لاستخدام الوكيل/النسخة المتطابقة الخاصة بك. تكون الأولوية لعنوان URL على المفتاح.</string>
     <string name="settings_metadata_key_from_phone">احصل على المفتاح من جهاز آخر</string>
     <string name="settings_metadata_key_from_phone_desc">افتح العنوان في متصفح أي جهاز — هاتف أو حاسوب أو تلفاز آخر — وسجّل الدخول إلى TMDB هناك ثم أرسل المفتاح. لا شيء لتكتبه بجهاز التحكم.</string>
     <string name="settings_metadata_key_received">تم استلام مفتاح TMDB</string>
@@ -180,7 +182,7 @@
     <string name="settings_metadata_provider_only">المزوّد فقط</string>
     <string name="settings_metadata_provider_plus_tmdb">المزوّد + TMDB</string>
     <string name="settings_metadata_tmdb_only">TMDB فقط</string>
-    <string name="settings_tier_default">الافتراضي (مشترك)</string>
+    <string name="settings_tier_default">الخدمة المدمجة</string>
     <string name="settings_tier_key">مفتاح TMDB الخاص بك</string>
     <string name="settings_tier_self_host">مستضاف ذاتيًا</string>
     <string name="settings_title">الإعدادات</string>
@@ -750,6 +752,7 @@
     <string name="settings_sources_deleting">جارٍ الحذف…</string>
     <string name="settings_sources_resync">إعادة المزامنة</string>
     <string name="settings_sources_delete_title">هل تريد حذف «<xliff:g id="name">%1$s</xliff:g>»؟</string>
+    <string name="settings_sources_place">قائمة التشغيل <xliff:g id="position">%1$d</xliff:g> من أصل <xliff:g id="total">%2$d</xliff:g>. عند عرض عدة قوائم تشغيل معًا، تظهر بهذا الترتيب.</string>
     <string name="settings_sources_delete_message">يؤدي ذلك إلى إزالة المصدر وجميع قنواته وأفلامه ومسلسلاته من كل ملف شخصي. وتُحذف معها المفضّلة وسجل المشاهدة ومواضع الاستئناف الخاصة بها. تبقى التنزيلات والتسجيلات.</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
@@ -1079,6 +1082,10 @@
     <string name="settings_move_category_new">＋ فئة جديدة…</string>
     <string name="settings_move_category_keep">أبقِه أيضًا ضمن «<xliff:g id="name">%1$s</xliff:g>»</string>
     <string name="settings_move_category_action">نقل</string>
+    <string name="settings_linked_folders">المجلدات المرتبطة</string>
+    <string name="settings_linked_folders_description">تظهر كل محتويات المجلدات المحددة أيضًا في «<xliff:g id="name">%1$s</xliff:g>»، بما في ذلك ما يضيفه مزوّدك لاحقًا. تظل المجلدات المقفلة مقفلة.</string>
+    <string name="settings_link_folder">إضافة إلى إحدى فئاتي</string>
+    <string name="settings_link_folder_description">يبقى المجلد «<xliff:g id="name">%1$s</xliff:g>» في مكانه. وتظهر كل محتوياته أيضًا في الفئة التي تختارها، بما في ذلك ما يضيفه مزوّدك لاحقًا.</string>
     <string name="settings_dns_description">استخدام خادم DNS مخصص لاستعلامات النطاقات</string>
     <string name="settings_dns_toggle_description">استخدم DNS مخصصًا لـ OwnTV وExoPlayer. يستخدم mpv خادم DNS الخاص بالنظام.</string>
     <string name="settings_dns_use_custom">استخدام DNS مخصص</string>

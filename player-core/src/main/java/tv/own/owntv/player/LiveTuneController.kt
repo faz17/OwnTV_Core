@@ -4,10 +4,13 @@ import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.ChannelEntity
@@ -599,6 +602,35 @@ class LiveTuneController(
         retuneOnVisible = null
     }
 
+    // --- Behind live ---------------------------------------------------------------------------
+
+    /**
+     * How far the full-screen channel is behind live, in whole seconds (as ms), or null while it plays at
+     * its normal delay or nobody can tell. Asked once a second and only while collected, so a player
+     * collects it with its controls on screen and pays nothing otherwise. A channel playing from its saved copy
+     * has the rewind counter for this ([localRewind]) and says nothing here.
+     */
+    val behindLiveMs: Flow<Long?> = flow {
+        while (true) {
+            emit(behindLiveNow())
+            delay(BEHIND_LIVE_POLL_MS)
+        }
+    }.distinctUntilChanged()
+
+    private fun behindLiveNow(): Long? {
+        if (current == null || hidden || waiting != null || ts != null) return null
+        return engines.behindLiveMs(_liveOnExo.value)?.let { it / 1000 * 1000 }
+    }
+
+    /** "Go to live" for the full-screen channel: its saved copy or its engine jumps to the live edge. The
+     *  tune, its ladder and its watchers stay as they are. */
+    fun goToLive() {
+        val channel = current ?: return
+        if (hidden || waiting != null) return
+        engineLog("go to live '${channel.name}'")
+        if (ts != null) seekTimeshift(null) else engines.goToLiveEdge(_liveOnExo.value)
+    }
+
     // --- Local timeshift ---------------------------------------------------------------------
 
     /**
@@ -610,7 +642,7 @@ class LiveTuneController(
         val session = ts ?: return
         val request = tsRequest ?: return
         val channel = current ?: return
-        tsFromIndex = if (wallMs == null) null else session.pieceAt(wallMs) ?: return
+        tsFromIndex = if (wallMs == null) null else session.pieceAt(wallMs, watchingWallMs = timeshiftWatchingWallMs()) ?: return
         publishTimeshift(resumeAtWallMs = null)
         val url = localUrl() ?: return
         if (_liveOnExo.value) exoPlay(channel, url, muted = false, request) else engines.mpvPlay(url, request)
@@ -1405,6 +1437,9 @@ class LiveTuneController(
         internal fun budgetStartAfterFailedCopy(startedAtMs: Long, nowMs: Long, budgetMs: Long): Long =
             if (budgetMs == LiveLadder.NO_BUDGET) startedAtMs
             else maxOf(startedAtMs, nowMs - budgetMs + minOf(MIN_DIRECT_BUDGET_MS, budgetMs))
+
+        /** How often [behindLiveMs] looks while somebody shows it. */
+        private const val BEHIND_LIVE_POLL_MS = 1_000L
 
         /** Behind the copy's edge by more than this is not live any more (the rewind counter's own slack). */
         const val LIVE_SLACK_MS = 8_000L

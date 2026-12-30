@@ -116,6 +116,7 @@ class MultiviewGridTest {
 
     @Test
     fun leavingTheAppStopsTheTilesAndComingBackTunesThemAgain() {
+        maxConnections = 2 // exactly the tiles that are filled
         grid.fill(0, channel(1))
         grid.fill(1, channel(2))
         started.clear()
@@ -128,6 +129,8 @@ class MultiviewGridTest {
         pool.onAppForegrounded()
         idle()
         assertEquals(listOf(1L to false, 2L to true), started)
+        assertEquals("no tile is refused on the way back", listOf(null, null), grid.tiles.take(2).map { it.refusal })
+        assertEquals(2, open)
     }
 
     @Test

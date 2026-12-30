@@ -146,19 +146,21 @@
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> kaldı</item>
     </plurals>
     <string name="settings_metadata_active_source">Etkin kaynak</string>
-    <string name="settings_metadata_shared_worker_description">OwnTV Worker · kurulum gerekmez</string>
+    <string name="settings_metadata_direct_description">Doğrudan TMDB’den · kurulum gerekmez</string>
+    <string name="settings_metadata_worker_description">TMDB’ye doğrudan erişilemiyor · OwnTV sunucusu kullanılıyor</string>
+    <string name="settings_metadata_built_in">Yerleşik</string>
     <string name="settings_metadata_connection">Bağlantı</string>
     <string name="settings_metadata_remote_advanced">Gelişmiş TMDB bilgilerini alın</string>
-    <string name="settings_metadata_remote_advanced_description">Paylaşılan varsayılan hizmet yerine kendi TMDB API anahtarınızı ya da kendi barındırdığınız Worker’ı kullanın.</string>
+    <string name="settings_metadata_remote_advanced_description">Yerleşik hizmet yerine kendi TMDB API anahtarınızı veya kendi sunucunuzu kullanın.</string>
     <string name="settings_metadata_key_label">Anahtar</string>
     <string name="settings_metadata_server_label">Sunucu</string>
     <string name="settings_metadata_clear_advanced_title">Kendi anahtarınızı kullanmayı bırakmak istiyor musunuz?</string>
-    <string name="settings_metadata_clear_advanced_message">TMDB API anahtarınız ve kendi sunucu adresiniz bu cihazdan silinecek ve OwnTV, günlük payı olan yerleşik paylaşılan hizmete geri dönecek.</string>
-    <string name="settings_metadata_fair_share">Yerleşik meta veri hizmeti OwnTV kullanan herkes tarafından paylaşılır; bu nedenle her cihaz her gün kendi payını alır. Payınızı tüketirseniz posterler ve açıklamalar yenilenene kadar duraklar — kendi oynatma listenizdeki bilgiler normal şekilde çalışmaya devam eder. Kendi TMDB API anahtarınızı veya sunucunuzu eklemek bu sınırı kaldırır: ücretsizdir ve kişisel bir anahtarın neredeyse hiç sınırı yoktur.</string>
-    <string name="settings_metadata_limit_reached">Günlük meta veri payınız tükendi — bu sınırı kaldırmak için Ayarlar → Meta Veri bölümünden kendi TMDB anahtarınızı ekleyin.</string>
+    <string name="settings_metadata_clear_advanced_message">TMDB API anahtarınız ve kendi sunucunuzun adresi bu cihazdan silinecek. OwnTV yeniden yerleşik hizmeti kullanacak.</string>
+    <string name="settings_metadata_fair_share">Bu ağda TMDB’ye doğrudan erişilemediği için istekleri OwnTV sunucusu iletiyor. Sunucuyu herkes kullandığından her cihazın dakikalık, saatlik ve günlük kotası vardır. Bir kota dolduğunda yenilenene kadar TMDB ayrıntılarının alınması duraklatılır. Oynatma listesi bilgileri kullanılabilir durumda kalır. TMDB’ye doğrudan erişim sağlandığında ana ekrandaki “Popüler”, “En yüksek puanlılar” ve “Sinema ve TV’de yeniler” satırları yeniden güncellenir.</string>
+    <string name="settings_metadata_limit_reached">Bu cihazın OwnTV sunucusundaki kotası dolduğu için TMDB ayrıntılarının alınması duraklatıldı. Oynatma listesi bilgileri hâlâ kullanılabilir.</string>
     <string name="settings_metadata_language">Meta veri dili</string>
     <string name="settings_metadata_language_description">TMDB’den gelen konu, tür ve başlıkların dili. TMDB’nin çevirmediği alanlar İngilizce kalır. Ayrıntılar dile göre önbelleğe alınır, bu yüzden geri dönmek anlıktır.</string>
-    <string name="settings_metadata_server_description">Yerleşik paylaşımlı sunucuyu kullanmak için ikisini de boş bırakın (kurulum gerekmez). Doğrudan TMDB\'ye bağlanmak için kendi TMDB API anahtarınızı veya kendi proxy/yansınızı kullanmak için kendi barındırdığınız sunucunun URL\'sini girin. URL, anahtardan önceliklidir.</string>
+    <string name="settings_metadata_server_description">Yerleşik hizmeti kullanmak için ikisini de boş bırakın (kurulum gerekmez). Doğrudan TMDB\'ye bağlanmak için kendi TMDB API anahtarınızı veya kendi proxy/yansınızı kullanmak için kendi barındırdığınız sunucunun URL\'sini girin. URL, anahtardan önceliklidir.</string>
     <string name="settings_metadata_key_from_phone">Anahtarı başka bir cihazdan alın</string>
     <string name="settings_metadata_key_from_phone_desc">Adresi herhangi bir cihazın tarayıcısında açın — telefon, bilgisayar veya başka bir TV —, orada TMDB’ye giriş yapın ve anahtarı gönderin. Kumandayla yazacak bir şey yok.</string>
     <string name="settings_metadata_key_received">TMDB anahtarı alındı</string>
@@ -176,7 +178,7 @@
     <string name="settings_metadata_provider_only">Yalnızca sağlayıcı</string>
     <string name="settings_metadata_provider_plus_tmdb">Sağlayıcı + TMDB</string>
     <string name="settings_metadata_tmdb_only">Yalnızca TMDB</string>
-    <string name="settings_tier_default">Varsayılan (paylaşımlı)</string>
+    <string name="settings_tier_default">Yerleşik hizmet</string>
     <string name="settings_tier_key">TMDB anahtarınız</string>
     <string name="settings_tier_self_host">Kendi sunucunuzda barındırılan</string>
     <string name="settings_title">Ayarlar</string>
@@ -730,6 +732,7 @@
     <string name="settings_sources_deleting">SİLİNİYOR…</string>
     <string name="settings_sources_resync">Yeniden eşitle</string>
     <string name="settings_sources_delete_title">“<xliff:g id="name">%1$s</xliff:g>” silinsin mi?</string>
+    <string name="settings_sources_place">Oynatma listesi <xliff:g id="position">%1$d</xliff:g> / <xliff:g id="total">%2$d</xliff:g>. Birden fazla oynatma listesi birlikte gösterildiğinde bu sıra izlenir.</string>
     <string name="settings_sources_delete_message">Bu işlem, kaynağı ve kaynağa ait tüm kanalları, filmleri ve dizileri her profilden kaldırır. Bunlara ait favoriler, izleme geçmişi ve kaldığınız yerler de silinir. İndirilenler ve kayıtlar kalır.</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
@@ -1007,6 +1010,10 @@
     <string name="settings_move_category_new">＋ Yeni kategori…</string>
     <string name="settings_move_category_keep">“<xliff:g id="name">%1$s</xliff:g>” kategorisinde de tut</string>
     <string name="settings_move_category_action">Taşı</string>
+    <string name="settings_linked_folders">Bağlı klasörler</string>
+    <string name="settings_linked_folders_description">İşaretli klasörlerdeki tüm içerikler “<xliff:g id="name">%1$s</xliff:g>” kategorisinde de görünür. Sağlayıcınızın daha sonra ekledikleri de buna dahildir. Kilitli klasörler kilitli kalır.</string>
+    <string name="settings_link_folder">Kendi kategorime ekle</string>
+    <string name="settings_link_folder_description">“<xliff:g id="name">%1$s</xliff:g>” klasörü yerinde kalır. İçindeki her şey seçtiğiniz kategoride de görünür. Sağlayıcınızın daha sonra ekledikleri de buna dahildir.</string>
     <string name="settings_dns_description">Alan adı sorguları için özel bir DNS sunucusu kullanın</string>
     <string name="settings_dns_toggle_description">OwnTV ve ExoPlayer için özel DNS kullan. mpv sistem DNS sunucusunu kullanır.</string>
     <string name="settings_dns_use_custom">Özel DNS kullan</string>

@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
+import tv.own.owntv.core.customize.SectionCustomizations
+import tv.own.owntv.core.live.epgKeyOf
 import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.EpgDao
 import tv.own.owntv.core.database.dao.RecordingDao
@@ -56,6 +59,7 @@ class RecordingManager(
     private val scheduler: RecordingScheduler,
     private val channelDao: ChannelDao,
     private val epgDao: EpgDao,
+    private val liveSettings: suspend (Long) -> SectionCustomizations,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -146,10 +150,12 @@ class RecordingManager(
         ) {
             return@withContext existing
         }
-        val target = newTarget(recording.channelName, recording.title, recording.startMs)
-        val row = recording.copy(
+        val enriched = recording.withProgrammeDetails(epgDao) {
+            channelDao.getById(recording.channelId)?.let { epgKeyOf(it, liveSettings(recording.profileId)) }
+        }
+        val row = enriched.copy(
             id = existing?.id ?: 0,
-            filePath = target,
+            filePath = newTarget(recording.channelName, recording.title, recording.startMs),
             status = RecordingStatus.SCHEDULED,
             failure = RecordingFailure.NONE,
             bytes = 0,
@@ -372,7 +378,10 @@ class RecordingManager(
             plan.move.forEach { (row, programme) -> move(row, programme, channel) }
             for ((row, programme) in plan.extend) {
                 val stop = windowFor(programme.startMs, programme.stopMs).last
-                recordingDao.extendRunning(row.id, programme.stopMs, stop, System.currentTimeMillis())
+                recordingDao.extendRunning(
+                    row.id, programme.stopMs, stop, programme.categories, programme.year, programme.rating,
+                    programme.lengthMin, programme.episode, System.currentTimeMillis(),
+                )
             }
             for (programme in plan.add) {
                 val window = windowFor(programme.startMs, programme.stopMs)
@@ -407,7 +416,7 @@ class RecordingManager(
             ?: row.filePath
         val moved = row.copy(
             title = programme.title,
-            description = programme.description,
+            description = programme.description ?: row.description,
             programmeStartMs = programme.startMs,
             programmeStopMs = programme.stopMs,
             startMs = window.first,
@@ -421,6 +430,11 @@ class RecordingManager(
             id = moved.id,
             title = moved.title,
             description = moved.description,
+            categories = programme.categories,
+            year = programme.year,
+            rating = programme.rating,
+            lengthMin = programme.lengthMin,
+            episode = programme.episode,
             programmeStartMs = moved.programmeStartMs,
             programmeStopMs = moved.programmeStopMs,
             startMs = moved.startMs,
@@ -607,6 +621,30 @@ class RecordingManager(
  * times are still going to change.
  */
 private const val RULE_HORIZON_MS = 14L * 24 * 60 * 60 * 1000
+
+/** Short guide entries omit facts. A missing or unreadable guide must still leave the timer usable. */
+internal suspend fun RecordingEntity.withProgrammeDetails(epgDao: EpgDao, guideKey: suspend () -> String?): RecordingEntity {
+    if (!description.isNullOrBlank() && categories != null && year != null && rating != null &&
+        lengthMin != null && episode != null
+    ) return this
+    return runCatching {
+        val key = guideKey() ?: return this
+        val programme = epgDao.programmesForChannel(key, programmeStartMs, programmeStopMs).firstOrNull {
+            kotlin.math.abs(it.startMs - programmeStartMs) <= 60_000L && it.title.equals(title, ignoreCase = true)
+        } ?: return this
+        copy(
+            description = description?.takeIf { it.isNotBlank() } ?: programme.description,
+            categories = categories ?: programme.categories,
+            year = year ?: programme.year,
+            rating = rating ?: programme.rating,
+            lengthMin = lengthMin ?: programme.lengthMin,
+            episode = episode ?: programme.episode,
+        )
+    }.getOrElse {
+        if (it is CancellationException) throw it
+        this
+    }
+}
 
 private const val TAG = "RecordingManager"
 

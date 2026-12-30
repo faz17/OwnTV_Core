@@ -44,6 +44,8 @@ class TimeshiftSession(
     ) {
         @Volatile var bytes: Long = 0
         @Volatile var durationMs: Long = 0
+        /** When its newest bytes came. */
+        @Volatile var lastBytesAtMs: Long = arrivedAtMs
         @Volatile var complete: Boolean = false
     }
 
@@ -158,12 +160,15 @@ class TimeshiftSession(
         synchronized(lock) {
             val stream = out ?: return
             stream.flush()
-            pieces.lastOrNull()?.let { it.bytes = it.file.length() }
+            pieces.lastOrNull()?.let {
+                it.bytes = it.file.length()
+                it.lastBytesAtMs = clock()
+            }
             lock.notifyAll()
         }
     }
 
-    /** Close the running piece at [durationMs] of television; null measures it on the wall clock. */
+    /** Close the running piece at [durationMs] of television; null measures how long its bytes took to come. */
     fun endPiece(durationMs: Long?) = synchronized(lock) {
         finishOpenPieceLocked(durationMs)
         lock.notifyAll()
@@ -175,8 +180,9 @@ class TimeshiftSession(
         out = null
         pieces.lastOrNull()?.let { piece ->
             piece.bytes = piece.file.length()
-            // Closed without a measured length (a broken connection): the wall clock is all there is.
-            piece.durationMs = durationMs ?: (clock() - piece.arrivedAtMs).coerceAtLeast(0)
+            // Closed without a measured length (a broken connection): the wall clock is all there is, up to
+            // the last bytes. The silence before the connection was given up belongs to the hole behind it.
+            piece.durationMs = durationMs ?: (piece.lastBytesAtMs - piece.arrivedAtMs).coerceAtLeast(0)
             piece.complete = true
         }
     }
@@ -201,9 +207,6 @@ class TimeshiftSession(
 
     val isEmpty: Boolean get() = synchronized(lock) { pieces.isEmpty() }
 
-    /** The piece a player at the live edge starts from — the one being written. */
-    fun livePieceIndex(): Long? = synchronized(lock) { pieces.lastOrNull()?.index }
-
     /** The wall-clock instant the oldest saved picture belongs to. */
     fun oldestWallMs(): Long? = synchronized(lock) { pieces.firstOrNull()?.wallStartMs }
 
@@ -219,12 +222,20 @@ class TimeshiftSession(
      */
     fun playableEdgeWallMs(): Long? = liveEdgeWallMs()?.coerceAtMost(clock())
 
-    /** Where piece [index] starts on the wall clock, or null once it has been dropped. */
-    fun wallStartOf(index: Long): Long? = synchronized(lock) { pieces.firstOrNull { it.index == index }?.wallStartMs }
-
-    /** The piece holding wall-clock instant [wallMs]; the oldest when that has already been dropped. */
-    fun pieceAt(wallMs: Long): Long? = synchronized(lock) {
-        pieces.lastOrNull { it.wallStartMs <= wallMs }?.index ?: pieces.firstOrNull()?.index
+    /**
+     * The piece holding wall-clock instant [wallMs]; the oldest when that has already been dropped.
+     *
+     * Inside a hole it is the piece behind it: the one before starts earlier by the whole outage, so a
+     * rewind of a minute would land two minutes back. Only a step back from the pictures right behind the
+     * hole ([watchingWallMs] is what is on screen) goes to the piece before, or it could never get across.
+     */
+    fun pieceAt(wallMs: Long, watchingWallMs: Long? = null): Long? = synchronized(lock) {
+        val at = pieces.indexOfLast { it.wallStartMs <= wallMs }
+        val piece = pieces.getOrNull(at) ?: return pieces.firstOrNull()?.index
+        val next = pieces.getOrNull(at + 1)?.takeIf { it.gapBefore } ?: return piece.index
+        if (wallMs < piece.wallStartMs + durationOfLocked(piece)) return piece.index
+        val stuck = watchingWallMs != null && wallMs < watchingWallMs && watchingWallMs - next.wallStartMs < MIN_STEP_MS
+        if (stuck) piece.index else next.index
     }
 
     /** Wall-clock spans that hold nothing (the connection was down), oldest first. */
@@ -393,5 +404,8 @@ class TimeshiftSession(
     private companion object {
         const val WRITE_BUFFER = 64 * 1024
         const val WAIT_SLICE_MS = 250L
+
+        /** A step back that would move the picture by less than this does nothing the viewer can see. */
+        const val MIN_STEP_MS = 3_000L
     }
 }

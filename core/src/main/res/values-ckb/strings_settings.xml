@@ -146,10 +146,12 @@
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> ماوە</item>
     </plurals>
     <string name="settings_metadata_active_source">سەرچاوەی چالاک</string>
-    <string name="settings_metadata_shared_worker_description">OwnTV Worker · بێ ڕێکخستن</string>
+    <string name="settings_metadata_direct_description">ڕاستەوخۆ لە TMDBەوە · بێ ڕێکخستن</string>
+    <string name="settings_metadata_worker_description">پەیوەندیی ڕاستەوخۆ بە TMDB ناکرێت · سێرڤەری OwnTV بەکاردێت</string>
+    <string name="settings_metadata_built_in">ناوەکی</string>
     <string name="settings_metadata_connection">پەیوەندی</string>
     <string name="settings_metadata_remote_advanced">وەرگرتنی زانیاری پێشکەوتووی TMDB</string>
-    <string name="settings_metadata_remote_advanced_description">کلیلی API ی TMDB ی خۆت یان Workerـی خۆ-میوانداری بەکاربهێنە لەجیاتی ئەوەی هاوبەشی بنەڕەتی.</string>
+    <string name="settings_metadata_remote_advanced_description">لە جیاتی خزمەتگوزاریی ناوەکی، کلیلی API ی TMDB ی خۆت یان سێرڤەری خۆت بەکاربهێنە.</string>
     <string name="settings_open_subtitles_advanced">هەڵبژاردنە پێشکەوتووەکان</string>
     <string name="settings_open_subtitles_advanced_description">کلیلی API ی ئەپی خۆت یان Workerـی خۆ-میوانداری OpenSubtitles بەکاربهێنە.</string>
     <string name="settings_open_subtitles_setup_title">ڕێکخستنی OpenSubtitles</string>
@@ -166,12 +168,12 @@
     <string name="settings_metadata_key_label">کلیل</string>
     <string name="settings_metadata_server_label">سێرڤەر</string>
     <string name="settings_metadata_clear_advanced_title">وازهێنان لە بەکارهێنانی کلیلی خۆت؟</string>
-    <string name="settings_metadata_clear_advanced_message">کلیلی API ی TMDB و ناونیشانی سێرڤەری خۆ-میوانداریت لەسەر ئەم ئامێرە دەسڕدرێنەوە، و OwnTV دەگەڕێتەوە بۆ خزمەتگوزاری هاوبەشی ناوەکی بە بەشی ڕۆژانەی خۆی.</string>
-    <string name="settings_metadata_fair_share">خزمەتگوزاری ناوەکی لەنێوان هەموو بەکارهێنەرانی OwnTV هاوبەشە. ئەگەر هەر بەشێکی خولەکی، کاتژمێری یان ڕۆژانە تەواو بێت، وردەکارییەکانی TMDB ڕادەوەستن تا ئەو ماوەیە دووبارە دەست پێدەکاتەوە؛ زانیاری لیستی پەخش بەردەوام کار دەکات. کلیل یان Workerـی خۆت ئەم بەشە لادەبات.</string>
-    <string name="settings_metadata_limit_reached">بەشی ڕۆژانەی مێتاداتا تەواو بوو — کلیلی TMDB ی خۆت لە ڕێکخستنەکان → مێتاداتا زیاد بکە بۆ لابردنی ئەم سنوورە.</string>
+    <string name="settings_metadata_clear_advanced_message">کلیلی API ی TMDB و ناونیشانی سێرڤەری خۆت لەم ئامێرە دەسڕدرێنەوە و OwnTV دەگەڕێتەوە بۆ خزمەتگوزاریی ناوەکی.</string>
+    <string name="settings_metadata_fair_share">لەم تۆڕەدا ناتوانرێت ڕاستەوخۆ پەیوەندی بە TMDB بکرێت، بۆیە سێرڤەری OwnTV داواکارییەکان دەگوازێتەوە. هەمووان ئەم سێرڤەرە بەکاردەهێنن، بۆیە هەر ئامێرێک بۆ هەر خولەک و کاتژمێر و ڕۆژێک بەشێکی دیاریکراوی هەیە. کاتێک بەشێک تەواو دەبێت، وەرگرتنی وردەکارییەکانی TMDB تا نوێبوونەوەی ئەو بەشە ڕادەوەستێت. زانیارییەکانی لیستی پەخش هەر بەردەستن. کە پەیوەندیی ڕاستەوخۆ بە TMDB گەڕایەوە، ڕیزەکانی «باوترینەکان» و «بەرزترین هەڵسەنگاندن» و «تازەکانی سینەما و تەلەفزیۆن» لە شاشەی سەرەکی دووبارە نوێ دەکرێنەوە.</string>
+    <string name="settings_metadata_limit_reached">وەرگرتنی وردەکارییەکانی TMDB کاتییانە ڕاگیراوە چونکە بەشی ئەم ئامێرە لە سێرڤەری OwnTV تەواو بووە. زانیارییەکانی لیستی پەخش هەر بەردەستن.</string>
     <string name="settings_metadata_language">زمانی مێتاداتا</string>
     <string name="settings_metadata_language_description">زمانی چیرۆک، ژانر &amp; ناونیشانەکان لە TMDB. ئەو خانانەی TMDB وەرینەگێڕاون بە ئینگلیزی دەمێننەوە. وردەکارییەکان بۆ هەر زمانێک کاش دەکرێن، بۆیە گەڕانەوە یەکسەرە.</string>
-    <string name="settings_metadata_server_description">هەردووکیان بەتاڵ بهێڵەرەوە بۆ بەکارهێنانی سێرڤەری هاوبەشی ناوەکی (بێ ڕێکخستن). کلیلی API ی TMDB ی خۆت بنووسە بۆ بانگکردنی ڕاستەوخۆی TMDB، یان URLی سێرڤەرێکی خۆ-میوانداری بۆ بەکارهێنانی پرۆکسی/ئاوێنەی خۆت. URL لە کلیل پێشترە.</string>
+    <string name="settings_metadata_server_description">هەردووکیان بەتاڵ بهێڵەرەوە بۆ بەکارهێنانی خزمەتگوزاریی ناوەکی (بێ ڕێکخستن). کلیلی API ی TMDB ی خۆت بنووسە بۆ بانگکردنی ڕاستەوخۆی TMDB، یان URLی سێرڤەرێکی خۆ-میوانداری بۆ بەکارهێنانی پرۆکسی/ئاوێنەی خۆت. URL لە کلیل پێشترە.</string>
     <string name="settings_metadata_key_from_phone">کلیل لە ئامێرێکی ترەوە وەربگرە</string>
     <string name="settings_metadata_key_from_phone_desc">ناونیشانەکە لە وێبگەڕێکدا لەسەر هەر ئامێرێک بکەرەوە — تەلەفۆن، کۆمپیوتەر یان تیڤییەکی تر — لەوێ بچۆ ژوورەوە بۆ TMDB و کلیلەکە بنێرە. هیچ شتێک بە ڕیمۆت نانووسرێت.</string>
     <string name="settings_metadata_key_received">کلیلی TMDB وەرگیرا</string>
@@ -189,7 +191,7 @@
     <string name="settings_metadata_provider_only">تەنها دابینکەر</string>
     <string name="settings_metadata_provider_plus_tmdb">دابینکەر + TMDB</string>
     <string name="settings_metadata_tmdb_only">تەنها TMDB</string>
-    <string name="settings_tier_default">خزمەتگوزاری هاوبەشی بنەڕەتی</string>
+    <string name="settings_tier_default">خزمەتگوزاریی ناوەکی</string>
     <string name="settings_tier_key">کلیلی TMDB ی تۆ</string>
     <string name="settings_tier_self_host">خۆ-میوانداری</string>
     <string name="settings_title">ڕێکخستنەکان</string>
@@ -769,6 +771,7 @@
     <string name="settings_sources_deleting">DELETING…</string>
     <string name="settings_sources_resync">Re-sync</string>
     <string name="settings_sources_delete_title">Delete “<xliff:g id="name">%1$s</xliff:g>”?</string>
+    <string name="settings_sources_place">لیستی پەخشی <xliff:g id="position">%1$d</xliff:g> لە کۆی <xliff:g id="total">%2$d</xliff:g>. کاتێک چەند لیستێکی پەخش پێکەوە پیشان دەدرێن، بەم ڕیزبەندییە دەردەکەون.</string>
     <string name="settings_sources_delete_message">ئەمە سەرچاوەکە و هەموو کەناڵ و فیلم و زنجیرەکانی لە هەموو پرۆفایلەکان دەسڕێتەوە. دڵخوازەکان و مێژووی بینین و شوێنی بەردەوامبوونیشیان دەسڕدرێنەوە. داگرتن و تۆمارکراوەکان دەمێننەوە.</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
@@ -1046,6 +1049,10 @@
     <string name="settings_move_category_new">＋ New category…</string>
     <string name="settings_move_category_keep">Keep in “<xliff:g id="name">%1$s</xliff:g>” as well</string>
     <string name="settings_move_category_action">Move</string>
+    <string name="settings_linked_folders">بوخچە بەستراوەکان</string>
+    <string name="settings_linked_folders_description">هەموو ناوەڕۆکی بوخچە نیشانکراوەکان لە “<xliff:g id="name">%1$s</xliff:g>”یشدا دەردەکەوێت، لەگەڵ هەرچییەک دابینکەر دواتر زیادی دەکات. بوخچە قفڵکراوەکان بە قفڵکراوی دەمێننەوە.</string>
+    <string name="settings_link_folder">زیادکردن بۆ پۆلێکی خۆم</string>
+    <string name="settings_link_folder_description">بوخچەی “<xliff:g id="name">%1$s</xliff:g>” لە شوێنی خۆی دەمێنێتەوە. هەموو ناوەڕۆکەکەی لەو پۆلەشدا دەردەکەوێت کە هەڵیدەبژێریت، لەگەڵ هەرچییەک دابینکەر دواتر زیادی دەکات.</string>
     <string name="settings_dns_description">بۆ دۆزینەوەی ناونیشانی دۆمەینەکان سێرڤەری DNSی تایبەت بەکاربهێنە</string>
     <string name="settings_dns_toggle_description">DNSی تایبەت بۆ OwnTV و ExoPlayer بەکاربهێنە. mpv DNSی سیستەم بەکاردەهێنێت.</string>
     <string name="settings_dns_use_custom">Use custom DNS</string>

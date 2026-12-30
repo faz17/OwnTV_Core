@@ -272,7 +272,17 @@ class TimeshiftDownloader(
 
         override suspend fun proceed() = true
 
-        override fun gap() = session.markGap()
+        // The piece in front of the hole ends here, at the length of what it holds.
+        override fun gap() {
+            if (pieces.open) {
+                session.endPiece(cutter.pieceDurationMs())
+                pieces.open = false
+                cutter.afterHole()
+            } else if (session.container == TimeshiftSession.Container.FMP4) {
+                session.endPiece(durationMs = null)
+            }
+            session.markGap()
+        }
 
         override fun header(track: HlsTrack, init: ByteArray) =
             session.setContainer(TimeshiftSession.Container.FMP4, init)

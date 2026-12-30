@@ -66,6 +66,7 @@
     <string name="player_subtitle_folder_auto_description">Фильм или серия без собственных субтитров получает единственный файл отсюда, совпадающий с названием. Если совпадает несколько, ничего не загружается.</string>
     <string name="player_no_tracks">Нет доступных дорожек.</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · графические</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · телетекст</string>
     <string name="player_av_sync">Синхронизация аудио и видео</string>
     <string name="player_av_sync_remember">Запомнить эту задержку</string>
     <string name="player_av_sync_tunneled">В туннельном режиме задержка звука <xliff:g id="delay">%1$s</xliff:g> не применяется.</string>

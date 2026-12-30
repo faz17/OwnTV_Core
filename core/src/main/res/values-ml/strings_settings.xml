@@ -146,19 +146,21 @@
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> ശേഷിക്കുന്നു</item>
     </plurals>
     <string name="settings_metadata_active_source">സജീവ ഉറവിടം</string>
-    <string name="settings_metadata_shared_worker_description">OwnTV Worker · സജ്ജീകരണം വേണ്ട</string>
+    <string name="settings_metadata_direct_description">TMDB-യിൽ നിന്ന് നേരിട്ട് · സജ്ജീകരണം ആവശ്യമില്ല</string>
+    <string name="settings_metadata_worker_description">TMDB-യിലേക്ക് നേരിട്ട് ബന്ധപ്പെടാനാകുന്നില്ല · OwnTV സെർവർ ഉപയോഗിക്കുന്നു</string>
+    <string name="settings_metadata_built_in">അന്തർനിർമ്മിതം</string>
     <string name="settings_metadata_connection">കണക്ഷൻ</string>
     <string name="settings_metadata_remote_advanced">വിപുലമായ TMDB വിവരങ്ങൾ നേടുക</string>
-    <string name="settings_metadata_remote_advanced_description">പങ്കിട്ട ഡിഫോൾട്ടിനു പകരം നിങ്ങളുടെ സ്വന്തം TMDB API കീ അല്ലെങ്കിൽ സ്വയം ഹോസ്റ്റ് ചെയ്ത Worker ഉപയോഗിക്കുക.</string>
+    <string name="settings_metadata_remote_advanced_description">അന്തർനിർമ്മിത സേവനത്തിന് പകരം നിങ്ങളുടെ സ്വന്തം TMDB API കീയോ സെർവറോ ഉപയോഗിക്കുക.</string>
     <string name="settings_metadata_key_label">കീ</string>
     <string name="settings_metadata_server_label">സെർവർ</string>
     <string name="settings_metadata_clear_advanced_title">സ്വന്തം കീ ഉപയോഗിക്കുന്നത് നിർത്തണോ?</string>
-    <string name="settings_metadata_clear_advanced_message">നിങ്ങളുടെ TMDB API കീയും സെർവർ വിലാസവും ഈ ഉപകരണത്തിൽ നിന്ന് ഇല്ലാതാക്കും, കൂടാതെ OwnTV ദൈനംദിന വിഹിതമുള്ള അന്തർനിർമ്മിത പങ്കിട്ട സേവനത്തിലേക്ക് മടങ്ങും.</string>
-    <string name="settings_metadata_fair_share">അന്തർനിർമ്മിത മെറ്റാഡാറ്റ സേവനം OwnTV ഉപയോഗിക്കുന്ന എല്ലാവരും പങ്കിടുന്നു, അതിനാൽ ഓരോ ഉപകരണത്തിനും ഓരോ ദിവസവും സ്വന്തം വിഹിതം ലഭിക്കും. വിഹിതം തീർന്നാൽ പോസ്റ്ററുകളും വിവരണങ്ങളും അത് വീണ്ടും നിറയുന്നതുവരെ താൽക്കാലികമായി നിർത്തും — നിങ്ങളുടെ പ്ലേലിസ്റ്റിലെ വിവരങ്ങൾ പതിവുപോലെ പ്രവർത്തിക്കും. സ്വന്തം TMDB API കീയോ സെർവറോ ചേർത്താൽ ഈ പരിധി ഇല്ലാതാകും: അത് സൗജന്യമാണ്, വ്യക്തിഗത കീയ്ക്ക് പ്രായോഗികമായി പരിധിയില്ല.</string>
-    <string name="settings_metadata_limit_reached">ഇന്നത്തെ മെറ്റാഡാറ്റ വിഹിതം തീർന്നു — ഈ പരിധി നീക്കാൻ ക്രമീകരണങ്ങൾ → മെറ്റാഡാറ്റയിൽ സ്വന്തം TMDB കീ ചേർക്കുക.</string>
+    <string name="settings_metadata_clear_advanced_message">നിങ്ങളുടെ TMDB API കീയും സ്വന്തം സെർവറിന്റെ വിലാസവും ഈ ഉപകരണത്തിൽ നിന്ന് ഇല്ലാതാക്കും. OwnTV വീണ്ടും അന്തർനിർമ്മിത സേവനം ഉപയോഗിക്കും.</string>
+    <string name="settings_metadata_fair_share">ഈ നെറ്റ്‌വർക്കിൽ TMDB-യിലേക്ക് നേരിട്ട് ബന്ധപ്പെടാനാകാത്തതിനാൽ OwnTV സെർവർ വഴി അഭ്യർഥനകൾ കൈമാറുന്നു. എല്ലാവരും ഈ സെർവർ ഉപയോഗിക്കുന്നതിനാൽ ഓരോ ഉപകരണത്തിനും ഓരോ മിനിറ്റിലും മണിക്കൂറിലും ദിവസവും ഉപയോഗപരിധിയുണ്ട്. ഏതെങ്കിലും പരിധിയിലെത്തിയാൽ ആ വിഹിതം പുതുക്കുന്നതുവരെ TMDB-യിൽ നിന്ന് വിശദാംശങ്ങൾ ലഭ്യമാക്കുന്നത് നിർത്തിവയ്ക്കും. പ്ലേലിസ്റ്റിലെ വിവരങ്ങൾ തുടർന്നും ലഭിക്കും. TMDB-യിലേക്ക് നേരിട്ട് ബന്ധപ്പെടാനാകുമ്പോൾ ഹോം സ്ക്രീനിലെ “ജനപ്രിയം”, “മികച്ച റേറ്റിങ്”, “തിയേറ്ററിലും ടിവിയിലും പുതിയത്” എന്നീ വരികൾ വീണ്ടും അപ്‌ഡേറ്റ് ചെയ്യും.</string>
+    <string name="settings_metadata_limit_reached">OwnTV സെർവറിൽ ഈ ഉപകരണത്തിന്റെ വിഹിതം തീർന്നതിനാൽ TMDB-യിൽ നിന്ന് വിശദാംശങ്ങൾ ലഭ്യമാക്കുന്നത് താൽക്കാലികമായി നിർത്തി. പ്ലേലിസ്റ്റിലെ വിവരങ്ങൾ തുടർന്നും ലഭിക്കും.</string>
     <string name="settings_metadata_language">മെറ്റാഡാറ്റ ഭാഷ</string>
     <string name="settings_metadata_language_description">TMDB-യിൽ നിന്നുള്ള കഥാസാരം, വിഭാഗം, ശീർഷകം എന്നിവയുടെ ഭാഷ. TMDB വിവർത്തനം ചെയ്യാത്ത ഫീൽഡുകൾ ഇംഗ്ലീഷിൽ തുടരും. വിശദാംശങ്ങൾ ഓരോ ഭാഷയ്ക്കും വെവ്വേറെ കാഷ് ചെയ്യുന്നു, അതിനാൽ തിരികെ മാറുന്നത് തൽക്ഷണമാണ്.</string>
-    <string name="settings_metadata_server_description">അന്തർനിർമ്മിത പങ്കിട്ട സെർവർ ഉപയോഗിക്കാൻ രണ്ടും ശൂന്യമായി വിടുക (സജ്ജീകരണം ആവശ്യമില്ല). TMDB-യെ നേരിട്ട് വിളിക്കാൻ നിങ്ങളുടെ സ്വന്തം TMDB API കീ നൽകുക, അല്ലെങ്കിൽ സ്വന്തം പ്രോക്സി/മിറർ ഉപയോഗിക്കാൻ സ്വയം ഹോസ്റ്റ് ചെയ്ത സെർവർ URL നൽകുക. കീയേക്കാൾ URL-ന് മുൻഗണന ലഭിക്കും.</string>
+    <string name="settings_metadata_server_description">അന്തർനിർമ്മിത സേവനം ഉപയോഗിക്കാൻ രണ്ടും ശൂന്യമായി വിടുക (സജ്ജീകരണം ആവശ്യമില്ല). TMDB-യെ നേരിട്ട് വിളിക്കാൻ നിങ്ങളുടെ സ്വന്തം TMDB API കീ നൽകുക, അല്ലെങ്കിൽ സ്വന്തം പ്രോക്സി/മിറർ ഉപയോഗിക്കാൻ സ്വയം ഹോസ്റ്റ് ചെയ്ത സെർവർ URL നൽകുക. കീയേക്കാൾ URL-ന് മുൻഗണന ലഭിക്കും.</string>
     <string name="settings_metadata_key_from_phone">മറ്റൊരു ഉപകരണത്തിൽ നിന്ന് കീ നേടുക</string>
     <string name="settings_metadata_key_from_phone_desc">ഏത് ഉപകരണത്തിന്റെയും — ഫോൺ, കമ്പ്യൂട്ടർ അല്ലെങ്കിൽ മറ്റൊരു ടിവി — ബ്രൗസറിൽ വിലാസം തുറന്ന്, അവിടെ TMDB-യിൽ സൈൻ ഇൻ ചെയ്ത് കീ അയയ്ക്കുക. റിമോട്ടിൽ ഒന്നും ടൈപ്പ് ചെയ്യേണ്ട.</string>
     <string name="settings_metadata_key_received">TMDB കീ ലഭിച്ചു</string>
@@ -176,7 +178,7 @@
     <string name="settings_metadata_provider_only">സേവനദാതാവ് മാത്രം</string>
     <string name="settings_metadata_provider_plus_tmdb">സേവനദാതാവ് + TMDB</string>
     <string name="settings_metadata_tmdb_only">TMDB മാത്രം</string>
-    <string name="settings_tier_default">ഡിഫോൾട്ട് (പങ്കിട്ടത്)</string>
+    <string name="settings_tier_default">അന്തർനിർമ്മിത സേവനം</string>
     <string name="settings_tier_key">നിങ്ങളുടെ TMDB കീ</string>
     <string name="settings_tier_self_host">സ്വയം ഹോസ്റ്റ് ചെയ്തത്</string>
     <string name="settings_title">ക്രമീകരണങ്ങൾ</string>
@@ -730,6 +732,7 @@
     <string name="settings_sources_deleting">ഇല്ലാതാക്കുന്നു…</string>
     <string name="settings_sources_resync">വീണ്ടും സമന്വയിപ്പിക്കുക</string>
     <string name="settings_sources_delete_title">“<xliff:g id="name">%1$s</xliff:g>” ഇല്ലാതാക്കണോ?</string>
+    <string name="settings_sources_place">ആകെ <xliff:g id="total">%2$d</xliff:g> പ്ലേലിസ്റ്റുകളിൽ <xliff:g id="position">%1$d</xliff:g>-ാമത്തെ പ്ലേലിസ്റ്റ്. ഒന്നിലധികം പ്ലേലിസ്റ്റുകൾ ഒരുമിച്ച് കാണിക്കുമ്പോൾ ഈ ക്രമം പാലിക്കും.</string>
     <string name="settings_sources_delete_message">ഇത് എല്ലാ പ്രൊഫൈലുകളിൽ നിന്നും ഈ ഉറവിടവും അതിലെ എല്ലാ ചാനലുകളും സിനിമകളും സീരീസും നീക്കംചെയ്യും. അവയുടെ പ്രിയപ്പെട്ടവ, കണ്ടവയുടെ ചരിത്രം, നിർത്തിയ സ്ഥാനങ്ങൾ എന്നിവയും നീക്കംചെയ്യും. ഡൗൺലോഡുകളും റെക്കോർഡിംഗുകളും നിലനിൽക്കും.</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
@@ -1007,6 +1010,10 @@
     <string name="settings_move_category_new">＋ പുതിയ വിഭാഗം…</string>
     <string name="settings_move_category_keep">“<xliff:g id="name">%1$s</xliff:g>” എന്ന വിഭാഗത്തിലും നിലനിർത്തുക</string>
     <string name="settings_move_category_action">മാറ്റുക</string>
+    <string name="settings_linked_folders">ലിങ്ക് ചെയ്ത ഫോൾഡറുകൾ</string>
+    <string name="settings_linked_folders_description">ടിക്ക് ചെയ്ത ഫോൾഡറുകളിലെ എല്ലാം “<xliff:g id="name">%1$s</xliff:g>” എന്ന വിഭാഗത്തിലും കാണാം. ദാതാവ് പിന്നീട് ചേർക്കുന്നവയും ഇതിൽ ഉൾപ്പെടും. ലോക്ക് ചെയ്ത ഫോൾഡറുകൾ ലോക്ക് ചെയ്തുതന്നെ തുടരും.</string>
+    <string name="settings_link_folder">എന്റെ വിഭാഗത്തിൽ ചേർക്കുക</string>
+    <string name="settings_link_folder_description">“<xliff:g id="name">%1$s</xliff:g>” ഫോൾഡർ അതേ സ്ഥാനത്ത് തുടരും. അതിലെ എല്ലാം നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന വിഭാഗത്തിലും കാണാം. ദാതാവ് പിന്നീട് ചേർക്കുന്നവയും ഇതിൽ ഉൾപ്പെടും.</string>
     <string name="settings_dns_description">ഡൊമെയ്ൻ ലുക്കപ്പുകൾക്കായി ഇഷ്ടാനുസൃത DNS സെർവർ ഉപയോഗിക്കുക</string>
     <string name="settings_dns_toggle_description">OwnTV, ExoPlayer എന്നിവയ്ക്ക് ഇഷ്‌ടാനുസൃത DNS ഉപയോഗിക്കുക. mpv സിസ്റ്റം DNS ഉപയോഗിക്കുന്നു.</string>
     <string name="settings_dns_use_custom">ഇഷ്ടാനുസൃത DNS ഉപയോഗിക്കുക</string>

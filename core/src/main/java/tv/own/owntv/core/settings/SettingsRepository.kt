@@ -227,14 +227,15 @@ data class EpgRefresh(
     }
 }
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "owntv_settings")
+// Both internal only so a test can check which keys are stored.
+internal val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "owntv_settings")
 
 /**
  * The positions written while the user browses — last channel, last category per section — kept apart
  * from the settings file. Each one used to be a write to `owntv_settings`, and every write there
  * re-runs every settings collector in both engines and every screen. Copied over once, on first open.
  */
-private val Context.positionStore: DataStore<Preferences> by preferencesDataStore(
+internal val Context.positionStore: DataStore<Preferences> by preferencesDataStore(
     name = "owntv_positions",
     produceMigrations = { context -> listOf(PositionsFromSettings(context)) },
 )
@@ -381,6 +382,27 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     private fun <T> profilePositionKey(shared: Preferences.Key<T>, profileId: Long): Preferences.Key<T> {
         val name = ProfilePositions.name(shared.name, profileId)
         return (if (shared == Keys.LAST_LIVE_CHANNEL) longPreferencesKey(name) else stringPreferencesKey(name)) as Preferences.Key<T>
+    }
+
+    /**
+     * Drops every setting kept for [profileId], for a profile being deleted: a restored profile can get
+     * the same id and would inherit them. A new per-profile key belongs here.
+     */
+    suspend fun forgetProfile(profileId: Long) {
+        context.dataStore.edit { prefs ->
+            listOf("startup_mode_", "startup_channel_").forEach { prefs.remove(stringPreferencesKey("$it$profileId")) }
+            prefs.remove(booleanPreferencesKey("hide_new_categories_$profileId"))
+            prefs.remove(downloadsAllowedKey(profileId))
+            tv.own.owntv.core.model.MediaType.entries.forEach { prefs.remove(historyEnabledKey(profileId, it)) }
+            prefs.remove(homeConfigKey(profileId))
+            prefs.remove(sportsConfigKey(profileId))
+            prefs.remove(filePlacesKey(profileId))
+            prefs.remove(stringPreferencesKey("$PREF_AUDIO_LANG_PREFIX$profileId"))
+            prefs.remove(stringPreferencesKey("$PREF_SUB_LANG_PREFIX$profileId"))
+        }
+        forgetProfilePositions(profileId)
+        forgetProfilePins(profileId)
+        forgetProfileDisplay(profileId)
     }
 
     /** Drops [profileId]'s remembered positions, for a profile being deleted. */
@@ -1952,9 +1974,12 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     val externalPlayerSeries: Flow<Boolean> = prefsFlow { it[Keys.EXTERNAL_PLAYER_SERIES] ?: it[Keys.EXTERNAL_PLAYER] ?: false }
     val externalPlayerLive: Flow<Boolean> = prefsFlow { it[Keys.EXTERNAL_PLAYER_LIVE] ?: false }
 
-    /** A download is a movie or an episode, so it follows that section's setting. */
-    fun externalPlayerFor(mediaType: tv.own.owntv.core.model.MediaType): Flow<Boolean> =
-        if (mediaType == tv.own.owntv.core.model.MediaType.SERIES) externalPlayerSeries else externalPlayerMovies
+    /** A file on the drive follows the setting of the section it came from: a recording is Live TV, an episode Series. */
+    fun externalPlayerFor(mediaType: tv.own.owntv.core.model.MediaType): Flow<Boolean> = when (mediaType) {
+        tv.own.owntv.core.model.MediaType.LIVE -> externalPlayerLive
+        tv.own.owntv.core.model.MediaType.MOVIE -> externalPlayerMovies
+        tv.own.owntv.core.model.MediaType.SERIES, tv.own.owntv.core.model.MediaType.EPISODE -> externalPlayerSeries
+    }
 
     suspend fun setExternalPlayer(section: ExternalPlayerSection, enabled: Boolean) {
         val key = when (section) {
@@ -2565,6 +2590,16 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     suspend fun setPlaylistAutoRefresh(sourceId: Long, refresh: PlaylistRefresh) {
         context.dataStore.edit { prefs ->
             prefs[Keys.PLAYLIST_AUTO_REFRESH] = writeRefreshMap(readRefreshMap(prefs[Keys.PLAYLIST_AUTO_REFRESH]), sourceId, refresh.serialize())
+        }
+    }
+
+    /** Drops a deleted guide's refresh and logo choices. */
+    suspend fun forgetEpgSource(sourceId: Long) {
+        context.dataStore.edit { prefs ->
+            listOf(Keys.EPG_AUTO_REFRESH, Keys.EPG_USE_LOGOS).forEach { key ->
+                val kept = parseRefreshMap(prefs[key]) - sourceId.toString()
+                prefs[key] = org.json.JSONObject(kept as Map<*, *>).toString()
+            }
         }
     }
 

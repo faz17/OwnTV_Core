@@ -106,7 +106,7 @@ class TimeshiftManagerTest {
             val opened = patient.open("ch1", target(), windowMinutes = 15, firstPieceTimeoutMs = 5_000)
             assertNotNull(opened)
             val session = opened!!.session
-            assertTrue("several pieces", eventually { (session.livePieceIndex() ?: 0) >= 2 })
+            assertTrue("several pieces", eventually { (session.pieceAt(Long.MAX_VALUE) ?: 0) >= 2 })
             assertTrue("saved copy records keyframe flags", session.savedStreamFlaggedRandomAccess)
             val conn = readSome(session, 0, 188 * 20)
             assertEquals(1, session.readerCount)
@@ -137,7 +137,7 @@ class TimeshiftManagerTest {
         val manager = TimeshiftManager(OkHttpClient(), { dir }, idleParkMs = 300)
         try {
             val session = manager.open("no-rai", target(), 15, 5_000)!!.session
-            assertTrue("saved something", eventually { !session.isEmpty && session.livePieceIndex() != null })
+            assertTrue("saved something", eventually { !session.isEmpty && session.pieceAt(Long.MAX_VALUE) != null })
             assertFalse("no keyframe flags remembered", session.savedStreamFlaggedRandomAccess)
             assertTrue("parked", eventually { !manager.isSaving(-1) })
 
@@ -166,7 +166,7 @@ class TimeshiftManagerTest {
         val sleeping = sleepingManager(now, idleParkMs = 2_000)
         try {
             val session = sleeping.open("ch1", target(), 15, 5_000)!!.session
-            assertTrue("saving", eventually { (session.livePieceIndex() ?: 0) >= 2 })
+            assertTrue("saving", eventually { (session.pieceAt(Long.MAX_VALUE) ?: 0) >= 2 })
             assertTrue("parked", eventually { !sleeping.isSaving(-1) })
             now.addAndGet(TimeshiftRules.PARKED_GRACE_MS + 60_000)
 

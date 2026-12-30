@@ -3,6 +3,7 @@ package tv.own.owntv.player
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -78,6 +79,10 @@ class LiveTuneControllerTest {
         override fun setWaitingTune(tune: WaitingTune?) { waiting = tune }
         override fun pausedByUser(onExo: Boolean) = pausedByUser
         override fun exoPause() { log += "exo-pause" }
+        var behindMs: Long? = null
+        var behindAsked = 0
+        override fun behindLiveMs(onExo: Boolean): Long? { behindAsked++; return behindMs }
+        override fun goToLiveEdge(onExo: Boolean) { log += if (onExo) "exo-live-edge" else "mpv-live-edge" }
 
         override fun mpvPlay(url: String, request: LiveRequest) {
             startedPaused = request.startPaused
@@ -998,5 +1003,44 @@ class LiveTuneControllerTest {
         runCurrent()
         assertEquals(2, engines.log.count { it.startsWith("exo:") })
         assertFalse(engines.startedPaused)
+    }
+
+    @Test
+    fun `behind live is asked for once a second, while shown and only for a full-screen channel`() = runTest {
+        val engines = FakeEngines()
+        val c = controller(engines, FakeHost(this))
+        engines.behindMs = 12_345
+        val seen = mutableListOf<Long?>()
+        val hud = backgroundScope.launch { c.behindLiveMs.collect { seen += it } }
+        runCurrent()
+        assertEquals("a preview or a film", listOf<Long?>(null), seen)
+        assertEquals(0, engines.behindAsked)
+        c.tune(channel(91))
+        advanceTimeBy(3_001)
+        assertEquals(listOf(null, 12_000L), seen)
+        assertEquals(3, engines.behindAsked)
+        hud.cancel()
+        advanceTimeBy(10_000)
+        assertEquals("the controls are hidden", 3, engines.behindAsked)
+    }
+
+    @Test
+    fun `go to live moves the engine on screen and leaves the tune alone`() = runTest {
+        val engines = FakeEngines()
+        val c = controller(engines, FakeHost(this))
+        c.goToLive()
+        assertEquals(emptyList<String>(), engines.log)
+        c.tune(channel(92))
+        runCurrent()
+        val watch = engines.exoWatch
+        c.goToLive()
+        runCurrent()
+        assertEquals("exo-live-edge", engines.log.last())
+        assertTrue(c.liveOnExo.value)
+        assertTrue("the same watcher", watch === engines.exoWatch)
+        engines.exoWatch!!.complete("boom")
+        advanceTimeBy(OwnTVPlayer.SURFACE_HANDOFF_MS + 1)
+        c.goToLive()
+        assertEquals("mpv-live-edge", engines.log.last())
     }
 }

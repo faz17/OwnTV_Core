@@ -66,6 +66,7 @@
     <string name="player_subtitle_folder_auto_description">Az a film vagy epizód, amelynek nincs saját felirata, az innen származó egyetlen, a nevével egyező fájlt kapja. Ha több egyezik, egyik sem töltődik be.</string>
     <string name="player_no_tracks">Nincs elérhető sáv.</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · kép</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · teletext</string>
     <string name="player_av_sync">A/V-szinkron</string>
     <string name="player_av_sync_remember">Ennek a késleltetésnek a megjegyzése</string>
     <string name="player_av_sync_tunneled">Aktív alagútmódban a <xliff:g id="delay">%1$s</xliff:g> hangkésleltetés nem érvényesül.</string>

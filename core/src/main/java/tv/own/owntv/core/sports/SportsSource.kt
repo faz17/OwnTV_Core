@@ -1,12 +1,10 @@
 package tv.own.owntv.core.sports
 
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import tv.own.owntv.core.network.cancelledWithCaller
 import tv.own.owntv.core.sports.model.League
 import tv.own.owntv.core.sports.model.Match
 import tv.own.owntv.core.sports.model.MatchSummary
@@ -94,14 +92,11 @@ class EspnSportsSource(client: OkHttpClient) : SportsSource {
 
     private suspend fun get(url: String): String = withContext(Dispatchers.IO) {
         val call = http.newCall(Request.Builder().url(url).build())
-        val hook = currentCoroutineContext()[Job]?.invokeOnCompletion { if (it is CancellationException) call.cancel() }
-        try {
+        call.cancelledWithCaller {
             call.execute().use { response ->
                 if (!response.isSuccessful) throw SportsHttpException(response.code)
                 response.body.string()
             }
-        } finally {
-            hook?.dispose()
         }
     }
 

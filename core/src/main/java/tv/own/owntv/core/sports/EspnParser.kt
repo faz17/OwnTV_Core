@@ -80,7 +80,7 @@ internal object EspnParser {
             // full text. Read it the way the cricket header feed is read, so both pages show 87/3 and 14 ov.
             if (m.sport != Sport.CRICKET) return@let m
             val raw = m.competitors.map { it.score?.text.orEmpty() }
-            val status = competition?.optJSONObject("status")?.optString("summary").orEmpty()
+            val status = competition.optJSONObject("status")?.optString("summary").orEmpty()
             m.copy(
                 competitors = m.competitors.zip(raw) { c, t -> c.copy(score = cricketScore(t)) },
                 clock = MatchClock("", m.clock?.period ?: 0, cricketOvers(raw)),

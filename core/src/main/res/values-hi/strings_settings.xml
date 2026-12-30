@@ -146,19 +146,21 @@
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> शेष</item>
     </plurals>
     <string name="settings_metadata_active_source">सक्रिय स्रोत</string>
-    <string name="settings_metadata_shared_worker_description">OwnTV Worker · कोई सेटअप नहीं</string>
+    <string name="settings_metadata_direct_description">सीधे TMDB से · सेटअप की ज़रूरत नहीं</string>
+    <string name="settings_metadata_worker_description">TMDB से सीधे कनेक्ट नहीं हो पा रहा · OwnTV के सर्वर का इस्तेमाल हो रहा है</string>
+    <string name="settings_metadata_built_in">अंतर्निहित</string>
     <string name="settings_metadata_connection">कनेक्शन</string>
     <string name="settings_metadata_remote_advanced">उन्नत TMDB जानकारी लें</string>
-    <string name="settings_metadata_remote_advanced_description">साझा डिफ़ॉल्ट के बजाय अपनी TMDB API कुंजी या स्वयं होस्ट किया गया Worker इस्तेमाल करें।</string>
+    <string name="settings_metadata_remote_advanced_description">अंतर्निहित सेवा के बजाय अपनी TMDB API कुंजी या अपना सर्वर इस्तेमाल करें।</string>
     <string name="settings_metadata_key_label">कुंजी</string>
     <string name="settings_metadata_server_label">सर्वर</string>
     <string name="settings_metadata_clear_advanced_title">अपनी कुंजी का उपयोग बंद करें?</string>
-    <string name="settings_metadata_clear_advanced_message">आपकी TMDB API कुंजी और आपके सर्वर का पता इस डिवाइस से हटा दिया जाएगा, और OwnTV अपने दैनिक हिस्से वाली अंतर्निहित साझा सेवा पर लौट आएगा।</string>
-    <string name="settings_metadata_fair_share">अंतर्निहित मेटाडेटा सेवा OwnTV का उपयोग करने वाले सभी लोगों के बीच साझा है, इसलिए हर डिवाइस को हर दिन अपना हिस्सा मिलता है। हिस्सा खत्म होने पर पोस्टर और विवरण तब तक रुक जाते हैं जब तक वह फिर से न भर जाए — आपकी अपनी प्लेलिस्ट की जानकारी सामान्य रूप से काम करती रहती है। अपनी TMDB API कुंजी या सर्वर जोड़ने पर यह सीमा हट जाती है: यह मुफ़्त है, और निजी कुंजी पर व्यावहारिक रूप से कोई सीमा नहीं है।</string>
-    <string name="settings_metadata_limit_reached">आज का मेटाडेटा हिस्सा खत्म हो गया — यह सीमा हटाने के लिए सेटिंग्स → मेटाडेटा में अपनी TMDB कुंजी जोड़ें।</string>
+    <string name="settings_metadata_clear_advanced_message">इस डिवाइस से आपकी TMDB API कुंजी और आपके सर्वर का पता हटा दिया जाएगा। OwnTV फिर से अंतर्निहित सेवा इस्तेमाल करेगा।</string>
+    <string name="settings_metadata_fair_share">इस नेटवर्क पर TMDB से सीधे कनेक्ट नहीं हो पा रहा है, इसलिए OwnTV का सर्वर अनुरोध आगे भेजता है। सभी लोग इसी सर्वर का इस्तेमाल करते हैं, इसलिए हर डिवाइस के लिए प्रति मिनट, प्रति घंटे और प्रतिदिन की सीमाएँ हैं। किसी भी सीमा तक पहुँचने पर उसके रीसेट होने तक TMDB से जानकारी लाना रुक जाता है। प्लेलिस्ट की जानकारी मिलती रहती है। TMDB से सीधा कनेक्शन बहाल होते ही होम स्क्रीन पर “लोकप्रिय”, “सबसे ज़्यादा रेटिंग वाले” और “सिनेमाघरों और टीवी पर नया” पंक्तियाँ फिर से अपडेट होने लगेंगी।</string>
+    <string name="settings_metadata_limit_reached">OwnTV के सर्वर पर इस डिवाइस का कोटा खत्म हो गया है, इसलिए TMDB से जानकारी लाना रोक दिया गया है। प्लेलिस्ट की जानकारी मिलती रहेगी।</string>
     <string name="settings_metadata_language">मेटाडेटा की भाषा</string>
     <string name="settings_metadata_language_description">TMDB से आने वाले कथानक, शैली और शीर्षक की भाषा। जिन फ़ील्ड का TMDB ने अनुवाद नहीं किया है वे अंग्रेज़ी में रहेंगे। विवरण हर भाषा के लिए अलग कैश होते हैं, इसलिए वापस बदलना तुरंत होता है।</string>
-    <string name="settings_metadata_server_description">पहले से मौजूद साझा सर्वर का उपयोग करने के लिए दोनों को खाली छोड़ें (किसी सेटअप की आवश्यकता नहीं)। TMDB को सीधे कॉल करने के लिए अपनी TMDB API कुंजी दर्ज करें या अपना प्रॉक्सी/मिरर उपयोग करने के लिए स्वयं होस्ट किए गए सर्वर का URL दर्ज करें। URL को कुंजी से अधिक प्राथमिकता मिलती है।</string>
+    <string name="settings_metadata_server_description">अंतर्निहित सेवा का उपयोग करने के लिए दोनों को खाली छोड़ें (किसी सेटअप की आवश्यकता नहीं)। TMDB को सीधे कॉल करने के लिए अपनी TMDB API कुंजी दर्ज करें या अपना प्रॉक्सी/मिरर उपयोग करने के लिए स्वयं होस्ट किए गए सर्वर का URL दर्ज करें। URL को कुंजी से अधिक प्राथमिकता मिलती है।</string>
     <string name="settings_metadata_key_from_phone">दूसरे डिवाइस से कुंजी लें</string>
     <string name="settings_metadata_key_from_phone_desc">किसी भी डिवाइस — फ़ोन, कंप्यूटर या दूसरा टीवी — के ब्राउज़र में पता खोलें, वहाँ TMDB में साइन इन करें और कुंजी भेजें। रिमोट से कुछ टाइप नहीं करना।</string>
     <string name="settings_metadata_key_received">TMDB कुंजी मिली</string>
@@ -176,7 +178,7 @@
     <string name="settings_metadata_provider_only">केवल प्रदाता</string>
     <string name="settings_metadata_provider_plus_tmdb">प्रदाता + TMDB</string>
     <string name="settings_metadata_tmdb_only">केवल TMDB</string>
-    <string name="settings_tier_default">डिफ़ॉल्ट (साझा)</string>
+    <string name="settings_tier_default">अंतर्निहित सेवा</string>
     <string name="settings_tier_key">आपकी TMDB कुंजी</string>
     <string name="settings_tier_self_host">स्वयं होस्ट किया गया</string>
     <string name="settings_title">सेटिंग</string>
@@ -730,6 +732,7 @@
     <string name="settings_sources_deleting">हटाया जा रहा है…</string>
     <string name="settings_sources_resync">रीसिंक करें</string>
     <string name="settings_sources_delete_title">“<xliff:g id="name">%1$s</xliff:g>” हटाएँ?</string>
+    <string name="settings_sources_place">कुल <xliff:g id="total">%2$d</xliff:g> में से प्लेलिस्ट नंबर <xliff:g id="position">%1$d</xliff:g>। एक साथ कई प्लेलिस्ट दिखाने पर वे इसी क्रम में दिखती हैं।</string>
     <string name="settings_sources_delete_message">इससे स्रोत और उसके सभी चैनल, फ़िल्में और सीरीज़ हर प्रोफ़ाइल से हट जाएँगे। इनके पसंदीदा, देखने का इतिहास और जहाँ रुके थे वे स्थान भी हट जाएँगे। डाउनलोड और रिकॉर्डिंग बनी रहेंगी।</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
@@ -1007,6 +1010,10 @@
     <string name="settings_move_category_new">＋ नई श्रेणी…</string>
     <string name="settings_move_category_keep">“<xliff:g id="name">%1$s</xliff:g>” में भी रखें</string>
     <string name="settings_move_category_action">ले जाएँ</string>
+    <string name="settings_linked_folders">लिंक किए गए फ़ोल्डर</string>
+    <string name="settings_linked_folders_description">चुने गए फ़ोल्डरों की सारी सामग्री “<xliff:g id="name">%1$s</xliff:g>” में भी दिखती है। इसमें वह सामग्री भी शामिल है जो आपका प्रोवाइडर बाद में जोड़ता है। लॉक किए गए फ़ोल्डर लॉक ही रहते हैं।</string>
+    <string name="settings_link_folder">अपनी श्रेणी में जोड़ें</string>
+    <string name="settings_link_folder_description">“<xliff:g id="name">%1$s</xliff:g>” फ़ोल्डर अपनी जगह पर रहता है। इसकी सारी सामग्री आपकी चुनी हुई श्रेणी में भी दिखती है। इसमें वह सामग्री भी शामिल है जो आपका प्रोवाइडर बाद में जोड़ता है।</string>
     <string name="settings_dns_description">डोमेन लुकअप के लिए कस्टम DNS सर्वर इस्तेमाल करें</string>
     <string name="settings_dns_toggle_description">OwnTV और ExoPlayer के लिए कस्टम DNS इस्तेमाल करें। mpv सिस्टम का DNS इस्तेमाल करता है।</string>
     <string name="settings_dns_use_custom">कस्टम DNS इस्तेमाल करें</string>

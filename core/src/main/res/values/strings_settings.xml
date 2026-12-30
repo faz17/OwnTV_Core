@@ -281,10 +281,15 @@
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> left</item>
     </plurals>
     <string name="settings_metadata_active_source">Active source</string>
-    <string name="settings_metadata_shared_worker_description">OwnTV Worker · no setup</string>
+    <!-- Translators: Settings › Metadata, under "Built-in service": the app asks TMDB itself, the user has nothing to set up. -->
+    <string name="settings_metadata_direct_description">Straight from TMDB · no setup</string>
+    <!-- Translators: Settings › Metadata, under "Built-in service": TMDB is blocked or unreachable on this network, so OwnTV's own relay server is asked instead. -->
+    <string name="settings_metadata_worker_description">TMDB can\'t be reached directly · using OwnTV\'s relay</string>
+    <!-- Translators: Short value on a settings row: TMDB details come from the service built into the app (not the user's own key or server). -->
+    <string name="settings_metadata_built_in">Built-in</string>
     <string name="settings_metadata_connection">Connection</string>
     <string name="settings_metadata_remote_advanced">Get advanced TMDB info</string>
-    <string name="settings_metadata_remote_advanced_description">Use your own TMDB API key or self-hosted Worker instead of the shared default.</string>
+    <string name="settings_metadata_remote_advanced_description">Use your own TMDB API key or your own server instead of the built-in service.</string>
     <string name="settings_open_subtitles_advanced">Advanced options</string>
     <string name="settings_open_subtitles_advanced_description">Use your own application API key or self-hosted OpenSubtitles Worker.</string>
     <!-- Translators: Title of the dialog that offers Remote or Enter here before OpenSubtitles sign-in. -->
@@ -314,17 +319,17 @@
     <!-- Translators: Title of the dialog shown when switching off Advanced options while a key is saved. -->
     <string name="settings_metadata_clear_advanced_title">Stop using your own key?</string>
     <!-- Translators: Body of that dialog. Explains the saved key and server address are deleted. -->
-    <string name="settings_metadata_clear_advanced_message">Your TMDB API key and self-hosted server address will be deleted from this device, and OwnTV will go back to the built-in shared service with its daily share.</string>
-    <!-- Translators: Explains why the shared metadata service has a per-device limit. -->
-    <string name="settings_metadata_fair_share">The built-in service is shared by everyone using OwnTV. If any minute, hourly or daily allowance is used up, TMDB details pause until that window resets; playlist information keeps working. Your own key or Worker removes this allowance.</string>
-    <!-- Translators: Shown once per app start when the device's daily metadata share is used up. -->
-    <string name="settings_metadata_limit_reached">Daily metadata share used up — add your own TMDB key in Settings → Metadata to remove this limit.</string>
+    <string name="settings_metadata_clear_advanced_message">Your TMDB API key and self-hosted server address will be deleted from this device, and OwnTV will go back to its built-in service.</string>
+    <!-- Translators: Shown only while TMDB cannot be reached on this network and OwnTV's relay server is used. Explains the per-device limit. -->
+    <string name="settings_metadata_fair_share">TMDB can\'t be reached directly on this network, so OwnTV\'s relay is used. Everyone shares it, so each device has a limit per minute, hour and day. When it is used up, TMDB details pause until it refills; playlist information keeps working. The Popular, Top rated and New rows on Home are updated again once TMDB can be reached directly.</string>
+    <!-- Translators: Shown once per app start when TMDB can only be reached through OwnTV's relay server and this device's share of it is used up. -->
+    <string name="settings_metadata_limit_reached">TMDB details are paused: this device\'s share of OwnTV\'s relay is used up. Playlist information keeps working.</string>
     <!-- Translators: Setting label for the metadata language. -->
     <string name="settings_metadata_language">Metadata language</string>
     <!-- Translators: Description of the metadata language setting. 'TMDB' is a brand name. -->
     <string name="settings_metadata_language_description">Language for plots, genres &amp; titles from TMDB. Fields TMDB hasn\'t translated stay in English. Details are cached per language, so switching back is instant.</string>
     <!-- Translators: Description of the TMDB server configuration options. -->
-    <string name="settings_metadata_server_description">Leave both blank to use the built-in shared server (no setup). Enter your own TMDB API key to call TMDB directly, or a self-hosted server URL to use your own proxy/mirror. A URL takes priority over a key.</string>
+    <string name="settings_metadata_server_description">Leave both blank to use the built-in service (no setup). Enter your own TMDB API key to call TMDB directly, or a self-hosted server URL to use your own proxy/mirror. A URL takes priority over a key.</string>
     <!-- Translators: Row that opens the remote hand-over, so the key need not be typed with the remote. -->
     <string name="settings_metadata_key_from_phone">Get key from another device</string>
     <!-- Translators: Description of that row. -->
@@ -359,7 +364,7 @@
     <!-- Translators: Metadata source option: prefer TMDB for all metadata. -->
     <string name="settings_metadata_tmdb_only">TMDB only</string>
     <!-- Translators: TMDB tier option: the built-in shared API key. -->
-    <string name="settings_tier_default">Default shared service</string>
+    <string name="settings_tier_default">Built-in service</string>
     <!-- Translators: TMDB tier option: user's own TMDB API key. -->
     <string name="settings_tier_key">Your TMDB key</string>
     <!-- Translators: TMDB tier option: user's self-hosted TMDB proxy. -->
@@ -1494,6 +1499,8 @@
     <string name="settings_sources_resync">Re-sync</string>
     <!-- Translators: Dialog title for source deletion confirmation. 'name' is the source name. -->
     <string name="settings_sources_delete_title">Delete “<xliff:g id="name">%1$s</xliff:g>”?</string>
+    <!-- Translators: Line in a playlist's panel giving its place in the list. 'position' is this playlist's place (1 = top), 'total' is how many playlists there are. -->
+    <string name="settings_sources_place">Playlist <xliff:g id="position">%1$d</xliff:g> of <xliff:g id="total">%2$d</xliff:g>. Lists that show several playlists follow this order.</string>
     <!-- Translators: Description of what deleting a source does. -->
     <string name="settings_sources_delete_message">This removes the source and all its channels, movies and series from every profile. Their favorites, watch history and resume positions go too. Downloads and recordings stay.</string>
     <!-- Translators: Source type display for M3U sources. 'url' is the playlist URL. -->
@@ -2016,6 +2023,14 @@
     <string name="settings_move_category_keep">Keep in “<xliff:g id="name">%1$s</xliff:g>” as well</string>
     <!-- Translators: Action moving an item into the selected category. -->
     <string name="settings_move_category_action">Move</string>
+    <!-- Translators: Action on a category the user created, and the title of its list: the provider's folders whose whole content appears in that category. -->
+    <string name="settings_linked_folders">Linked folders</string>
+    <!-- Translators: Explains the list of provider folders with check marks. 'name' is the category the user created. "Locked" means locked with the category PIN. -->
+    <string name="settings_linked_folders_description">Everything in a ticked folder also shows in “<xliff:g id="name">%1$s</xliff:g>”, including what the provider adds later. A locked folder stays locked.</string>
+    <!-- Translators: Long-press menu action on a provider's folder, and the title of the list that opens: shows everything in the folder in one of the categories the user created. -->
+    <string name="settings_link_folder">Add to a category of mine</string>
+    <!-- Translators: Explains what adding a provider's folder to the user's own category does. 'name' is the folder. -->
+    <string name="settings_link_folder_description">“<xliff:g id="name">%1$s</xliff:g>” stays where it is. Everything in it also shows in the category you pick, including what the provider adds later.</string>
 
     <!-- Translators: Settings row description for custom DNS. -->
     <string name="settings_dns_description">Use a custom DNS server for domain lookups</string>

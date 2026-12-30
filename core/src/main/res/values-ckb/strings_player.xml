@@ -69,6 +69,7 @@
     <string name="player_subtitle_folder_auto_description">فیلم یان ئەڵقەیەک کە ژێرنووسی خۆی نییە، ئەو تاکە فایلەی ئێرە وەردەگرێت کە لەگەڵ ناوەکەی دەگونجێت. ئەگەر زیاتر لە یەک فایل گونجا، هیچیان بار ناکرێت.</string>
     <string name="player_no_tracks">هیچ تراکێک بەردەست نییە.</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · وێنە</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · تێلەتێکست</string>
     <string name="player_av_sync">هاوکاتکردنی A/V</string>
     <string name="player_av_sync_remember">ئەم دواخستنە لەبیر بهێڵە</string>
     <string name="player_av_sync_tunneled">کاتێک تونێلکردن چالاکە، دواکەوتنی دەنگی <xliff:g id="delay">%1$s</xliff:g> جێبەجێ ناکرێت.</string>

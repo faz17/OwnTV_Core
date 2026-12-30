@@ -104,6 +104,12 @@
     <string name="home_row_on_now">Şimdi yayında</string>
     <string name="home_row_hero_description">Üstteki büyük önizleme satırı</string>
     <string name="home_row_continue_movies_description">Oynatma konumu kaydedilmiş filmler</string>
+    <string name="home_row_popular">Popüler</string>
+    <string name="home_row_popular_description">Oynatma listelerinizdeki içerikler arasında TMDB’ye göre en çok izlenenler</string>
+    <string name="home_row_top_rated">En yüksek puanlılar</string>
+    <string name="home_row_top_rated_description">Oynatma listelerinizdeki filmler ve diziler arasında TMDB’de en yüksek puanı alanlar</string>
+    <string name="home_row_new">Sinema ve TV’de yeniler</string>
+    <string name="home_row_new_description">Oynatma listelerinizdeki vizyonda olan filmler ve yeni bölümleri çıkan diziler</string>
     <string name="home_row_continue_series_description">Devam edilecek veya sıradaki bölümü oynatılacak diziler</string>
     <string name="home_row_recent_description">Yakın zamanda açtığınız canlı kanallar</string>
     <string name="home_row_favorite_description">Favorilere eklediğiniz canlı kanallar</string>
@@ -132,6 +138,20 @@
     <string name="update_damaged_download">Güncelleme tam olarak indirilmedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="update_install_rejected">Sistem yükleyicisi güncellemeyi reddetti: <xliff:g id="reason">%1$s</xliff:g></string>
     <string name="update_ready">OwnTV v<xliff:g id="available">%1$s</xliff:g> hazır (sizde v<xliff:g id="current">%2$s</xliff:g> yüklü).</string>
+    <string name="goback_title">Önceki sürüme dön</string>
+    <string name="goback_button">Geri dön</string>
+    <string name="goback_looking">Önceki sürüm aranıyor…</string>
+    <string name="goback_not_offered">Bu yayın için geri dönülebilecek daha eski bir sürüm yok.</string>
+    <string name="goback_no_room">Geri dönmek mümkün değil. Güncelleme veritabanını değiştirdi ve eskisinin bir kopyasını saklayacak kadar boş depolama alanı yoktu.</string>
+    <string name="goback_body">OwnTV <xliff:g id="version">%1$s</xliff:g> sürümüne döner. Güncellemeden sonra yaptığınız değişiklikler dahil oynatma listeleriniz, favorileriniz, geçmişiniz ve ayarlarınız korunur. İndirme tamamlandığında sistem sizden bu sürümü yüklemenizi ister.</string>
+    <string name="goback_downloading">Önceki sürüm indiriliyor… <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="goback_saving">Verileriniz kaydediliyor…</string>
+    <string name="goback_not_saved">Verileriniz kaydedilemediği için OwnTV önceki sürüme dönmedi. Hiçbir şey değiştirilmedi.</string>
+    <string name="goback_failed">Önceki sürüm indirilemedi veya yüklenemedi. Bağlantınızı ve boş depolama alanını kontrol edip tekrar deneyin.</string>
+    <string name="goback_rescue_title">OwnTV açılmıyor</string>
+    <string name="goback_rescue_body">OwnTV açılırken art arda üç kez kapandı. Önceki sürüme dönebilir veya tekrar deneyebilirsiniz.</string>
+    <string name="goback_rescue_not_saved">Verileriniz kaydedilemedi. Yine de geri dönerseniz oynatma listeleriniz, favorileriniz, geçmişiniz ve ayarlarınız güncellemeden önceki haline döner. O zamandan beri yaptığınız değişiklikler kaybolur.</string>
+    <string name="goback_anyway">Yine de geri dön</string>
     <string name="recovery_title">OwnTV veritabanını açamadı</string>
     <string name="recovery_data_safe_full">Profilleriniz, oynatma listeleriniz, favorileriniz ve geçmişiniz SİLİNMEDİ — bu bir veritabanı yükseltme hatasıdır ve veriler hâlâ bu cihazdadır.\n\nLütfen düzeltilebilmesi için bu sorunu bildirin ve aşağıdaki mesajı ekleyin.</string>
     <string name="recovery_retry">Tekrar deneyin</string>
@@ -538,6 +558,7 @@
     <string name="sports_auto_rebuild_app_start">Uygulama her açıldığında</string>
     <string name="sports_calendar_refresh">Takvim yenileme</string>
     <string name="sports_calendar_refresh_description">Kaydedilen ayların ne sıklıkla yeniden alınacağı</string>
+    <string name="sports_watch_on"><xliff:g id="channel">%1$s</xliff:g> kanalında izle</string>
     <plurals name="sports_calendar_refresh_days">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> günde bir</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> günde bir</item>

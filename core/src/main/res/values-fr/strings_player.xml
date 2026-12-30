@@ -66,6 +66,7 @@
     <string name="player_subtitle_folder_auto_description">Un film ou un épisode sans sous-titres propres reçoit le seul fichier d\'ici qui correspond à son nom. Si plusieurs correspondent, aucun n\'est chargé.</string>
     <string name="player_no_tracks">Aucune piste disponible.</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · image</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · télétexte</string>
     <string name="player_av_sync">Synchronisation A/V</string>
     <string name="player_av_sync_remember">Mémoriser ce décalage</string>
     <string name="player_av_sync_tunneled">Le décalage audio de <xliff:g id="delay">%1$s</xliff:g> est sans effet en mode tunnel.</string>

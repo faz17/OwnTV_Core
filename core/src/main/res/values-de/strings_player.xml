@@ -66,6 +66,7 @@
     <string name="player_subtitle_folder_auto_description">Ein Film oder eine Folge ohne eigene Untertitel erhält die eine Datei hier, die zum Namen passt. Passen mehrere, wird keine geladen.</string>
     <string name="player_no_tracks">Keine Spuren verfügbar.</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · Bild</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · Videotext</string>
     <string name="player_av_sync">A/V-Synchronisierung</string>
     <string name="player_av_sync_remember">Diese Verzögerung merken</string>
     <string name="player_av_sync_tunneled">Bei aktivem Tunneling bleibt die Audioverzögerung von <xliff:g id="delay">%1$s</xliff:g> ohne Wirkung.</string>

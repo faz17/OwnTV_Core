@@ -147,6 +147,13 @@ interface LiveEngines {
     /** Whether ExoPlayer may give a slideshow up to another engine (see [LivePreviewEngine.slideshowHandOff]). */
     fun setSlideshowHandOff(check: () -> Boolean) {}
 
+    /** How far the live engine on screen is behind live, beyond the channel's normal delay; null when it is
+     *  not, or cannot tell (plain MPEG-TS on ExoPlayer). */
+    fun behindLiveMs(onExo: Boolean): Long? = null
+
+    /** Take the live engine on screen to the live edge of the stream it holds. */
+    fun goToLiveEdge(onExo: Boolean) {}
+
     /** How far into its current stream the live engine on screen is — for a saved copy's clock. */
     fun positionMs(onExo: Boolean): Long = 0L
 }
@@ -199,7 +206,6 @@ class EnginePair(private val exo: LivePreviewEngine, private val mpv: OwnTVPlaye
         subtitle = request.meta.subtitle,
         logoUrl = request.meta.logoUrl,
         isLive = true,
-        muted = false,
         startPaused = request.startPaused,
         userAgent = request.userAgent,
         httpHeaders = request.httpHeaders,
@@ -246,6 +252,10 @@ class EnginePair(private val exo: LivePreviewEngine, private val mpv: OwnTVPlaye
     override fun setSlideshowHandOff(check: () -> Boolean) {
         exo.slideshowHandOff = check
     }
+
+    override fun behindLiveMs(onExo: Boolean): Long? = if (onExo) exo.behindLiveMs() else mpv.behindLiveMs()
+
+    override fun goToLiveEdge(onExo: Boolean) = if (onExo) exo.goToLiveEdge() else mpv.goToLiveEdge()
 
     override fun positionMs(onExo: Boolean): Long = if (onExo) exo.livePositionMs() else mpv.position.value
 }

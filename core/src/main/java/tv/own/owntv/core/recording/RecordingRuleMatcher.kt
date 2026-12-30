@@ -54,12 +54,6 @@ object RecordingRuleMatcher {
             .trim()
     }
 
-    /** Do these two titles name the same programme, as far as a series rule is concerned? */
-    fun sameProgramme(a: String, b: String): Boolean {
-        val left = fold(a)
-        return left.isNotEmpty() && left == fold(b)
-    }
-
     /**
      * Which of [programmes] this rule should create a timer for.
      *

@@ -148,19 +148,21 @@
         <item quantity="other">осталось <xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g></item>
     </plurals>
     <string name="settings_metadata_active_source">Активный источник</string>
-    <string name="settings_metadata_shared_worker_description">OwnTV Worker · без настройки</string>
+    <string name="settings_metadata_direct_description">Напрямую из TMDB · без настройки</string>
+    <string name="settings_metadata_worker_description">Прямой доступ к TMDB невозможен · подключение через сервер OwnTV</string>
+    <string name="settings_metadata_built_in">Встроенный</string>
     <string name="settings_metadata_connection">Подключение</string>
     <string name="settings_metadata_remote_advanced">Получить расширенные данные TMDB</string>
-    <string name="settings_metadata_remote_advanced_description">Используйте свой ключ API TMDB или собственный Worker вместо общего сервиса по умолчанию.</string>
+    <string name="settings_metadata_remote_advanced_description">Используйте свой ключ API TMDB или свой сервер вместо встроенного сервиса.</string>
     <string name="settings_metadata_key_label">Ключ</string>
     <string name="settings_metadata_server_label">Сервер</string>
     <string name="settings_metadata_clear_advanced_title">Перестать использовать свой ключ?</string>
-    <string name="settings_metadata_clear_advanced_message">Ваш ключ API TMDB и адрес вашего сервера будут удалены с этого устройства, а OwnTV вернётся к встроенному общему сервису с его дневной долей.</string>
-    <string name="settings_metadata_fair_share">Встроенный сервис метаданных используется всеми пользователями OwnTV, поэтому каждое устройство получает собственную дневную долю. Если вы израсходуете свою долю, постеры и описания приостановятся до её обновления — информация из вашего собственного плейлиста продолжит работать как обычно. Собственный ключ API TMDB или сервер снимает это ограничение: он бесплатный, а у личного ключа практически нет лимита.</string>
-    <string name="settings_metadata_limit_reached">Дневная доля метаданных израсходована — добавьте собственный ключ TMDB в разделе «Настройки → Метаданные», чтобы снять это ограничение.</string>
+    <string name="settings_metadata_clear_advanced_message">Ваш ключ API TMDB и адрес вашего сервера будут удалены с этого устройства. OwnTV вернётся к встроенному сервису.</string>
+    <string name="settings_metadata_fair_share">В этой сети нет прямого доступа к TMDB, поэтому запросы передаёт сервер OwnTV. Сервер общий, и для каждого устройства действуют лимиты на минуту, час и сутки. Если один из лимитов исчерпан, загрузка сведений из TMDB приостанавливается до его обновления. Данные из плейлистов остаются доступны. Ряды «Популярное», «С высоким рейтингом» и «Новинки кино и ТВ» на главном экране снова начнут обновляться, как только восстановится прямой доступ к TMDB.</string>
+    <string name="settings_metadata_limit_reached">Загрузка сведений из TMDB приостановлена. Устройство исчерпало свой лимит на сервере OwnTV. Данные из плейлистов по-прежнему доступны.</string>
     <string name="settings_metadata_language">Язык метаданных</string>
     <string name="settings_metadata_language_description">Язык описаний, жанров и названий из TMDB. Поля, которые TMDB не перевёл, останутся на английском. Подробности кэшируются для каждого языка, поэтому переключение обратно происходит мгновенно.</string>
-    <string name="settings_metadata_server_description">Оставьте оба поля пустыми, чтобы использовать встроенный общий сервер без дополнительной настройки. Введите собственный ключ API TMDB для прямых запросов к TMDB или URL самостоятельно размещённого сервера, чтобы использовать собственный прокси или зеркало. URL имеет приоритет над ключом.</string>
+    <string name="settings_metadata_server_description">Оставьте оба поля пустыми, чтобы использовать встроенный сервис без дополнительной настройки. Введите собственный ключ API TMDB для прямых запросов к TMDB или URL самостоятельно размещённого сервера, чтобы использовать собственный прокси или зеркало. URL имеет приоритет над ключом.</string>
     <string name="settings_metadata_key_from_phone">Получить ключ с другого устройства</string>
     <string name="settings_metadata_key_from_phone_desc">Откройте адрес в браузере любого устройства — телефона, компьютера или другого телевизора, — войдите там в TMDB и отправьте ключ. Ничего не нужно набирать пультом.</string>
     <string name="settings_metadata_key_received">Ключ TMDB получен</string>
@@ -178,7 +180,7 @@
     <string name="settings_metadata_provider_only">Только поставщик</string>
     <string name="settings_metadata_provider_plus_tmdb">Поставщик + TMDB</string>
     <string name="settings_metadata_tmdb_only">Только TMDB</string>
-    <string name="settings_tier_default">По умолчанию (общий)</string>
+    <string name="settings_tier_default">Встроенный сервис</string>
     <string name="settings_tier_key">Ваш ключ TMDB</string>
     <string name="settings_tier_self_host">Собственный сервер</string>
     <string name="settings_title">Настройки</string>
@@ -740,6 +742,7 @@
     <string name="settings_sources_deleting">УДАЛЕНИЕ…</string>
     <string name="settings_sources_resync">Повторная синхронизация</string>
     <string name="settings_sources_delete_title">Удалить «<xliff:g id="name">%1$s</xliff:g>»?</string>
+    <string name="settings_sources_place">Плейлист <xliff:g id="position">%1$d</xliff:g> из <xliff:g id="total">%2$d</xliff:g>. Если несколько плейлистов отображаются вместе, они идут в этом порядке.</string>
     <string name="settings_sources_delete_message">Источник и все его каналы, фильмы и сериалы будут удалены из каждого профиля. Их записи в избранном, история просмотров и сохранённые позиции тоже будут удалены. Загрузки и записи останутся.</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
@@ -1043,6 +1046,10 @@
     <string name="settings_move_category_new">＋ Новая категория…</string>
     <string name="settings_move_category_keep">Также оставить в категории «<xliff:g id="name">%1$s</xliff:g>»</string>
     <string name="settings_move_category_action">Переместить</string>
+    <string name="settings_linked_folders">Связанные папки</string>
+    <string name="settings_linked_folders_description">В категории «<xliff:g id="name">%1$s</xliff:g>» также появится всё содержимое отмеченных папок, включая то, что провайдер добавит позже. Заблокированные папки останутся заблокированными.</string>
+    <string name="settings_link_folder">Добавить в свою категорию</string>
+    <string name="settings_link_folder_description">Папка «<xliff:g id="name">%1$s</xliff:g>» останется на месте. Всё её содержимое также появится в выбранной категории, включая то, что провайдер добавит позже.</string>
     <string name="settings_dns_description">Использовать пользовательский DNS-сервер для разрешения доменных имён</string>
     <string name="settings_dns_toggle_description">Использовать свой DNS для OwnTV и ExoPlayer. mpv использует системный DNS.</string>
     <string name="settings_dns_use_custom">Использовать пользовательский DNS</string>

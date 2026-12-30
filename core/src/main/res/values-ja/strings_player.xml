@@ -66,6 +66,7 @@
     <string name="player_subtitle_folder_auto_description">字幕のない映画やエピソードには、名前が一致するこのフォルダー内の唯一のファイルが読み込まれます。複数が一致する場合は読み込まれません。</string>
     <string name="player_no_tracks">利用可能なトラックはありません。</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · 画像形式</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · 文字多重放送</string>
     <string name="player_av_sync">A/V同期</string>
     <string name="player_av_sync_remember">この遅延を記憶する</string>
     <string name="player_av_sync_tunneled">トンネリング中は音声の遅延 <xliff:g id="delay">%1$s</xliff:g> は適用されません。</string>

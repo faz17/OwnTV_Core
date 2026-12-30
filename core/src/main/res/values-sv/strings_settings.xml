@@ -146,19 +146,21 @@
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> kvar</item>
     </plurals>
     <string name="settings_metadata_active_source">Aktiv källa</string>
-    <string name="settings_metadata_shared_worker_description">OwnTV Worker · ingen konfiguration</string>
+    <string name="settings_metadata_direct_description">Direkt från TMDB · ingen konfiguration behövs</string>
+    <string name="settings_metadata_worker_description">TMDB kan inte nås direkt · via OwnTV:s server</string>
+    <string name="settings_metadata_built_in">Inbyggd</string>
     <string name="settings_metadata_connection">Anslutning</string>
     <string name="settings_metadata_remote_advanced">Hämta avancerade TMDB-uppgifter</string>
-    <string name="settings_metadata_remote_advanced_description">Använd din egen TMDB-API-nyckel eller en egen Worker i stället för den delade standardtjänsten.</string>
+    <string name="settings_metadata_remote_advanced_description">Använd din egen TMDB-API-nyckel eller din egen server i stället för den inbyggda tjänsten.</string>
     <string name="settings_metadata_key_label">Nyckel</string>
     <string name="settings_metadata_server_label">Server</string>
     <string name="settings_metadata_clear_advanced_title">Sluta använda din egen nyckel?</string>
-    <string name="settings_metadata_clear_advanced_message">Din TMDB API-nyckel och adressen till din egen server tas bort från den här enheten, och OwnTV går tillbaka till den inbyggda delade tjänsten med dess dagliga andel.</string>
-    <string name="settings_metadata_fair_share">Den inbyggda metadatatjänsten delas av alla som använder OwnTV, så varje enhet får sin egen andel varje dag. Om du gör slut på din andel pausas omslag och beskrivningar tills den fylls på igen — informationen från din egen spellista fungerar som vanligt. Att lägga till en egen TMDB API-nyckel eller server tar bort gränsen: det är gratis, och en personlig nyckel har praktiskt taget ingen gräns.</string>
-    <string name="settings_metadata_limit_reached">Din dagliga metadataandel är slut — lägg till en egen TMDB-nyckel under Inställningar → Metadata för att ta bort gränsen.</string>
+    <string name="settings_metadata_clear_advanced_message">Din TMDB-API-nyckel och adressen till din egen server tas bort från den här enheten. OwnTV återgår till den inbyggda tjänsten.</string>
+    <string name="settings_metadata_fair_share">TMDB kan inte nås direkt i det här nätverket, så OwnTV:s server vidarebefordrar förfrågningarna. Alla delar servern och därför har varje enhet en kvot per minut, timme och dag. När en kvot är slut pausas hämtningen av TMDB-information tills kvoten förnyas. Informationen från spellistorna är fortfarande tillgänglig. Raderna ”Populära”, ”Högst betyg” och ”Nytt på bio och tv” på startskärmen uppdateras igen så snart TMDB kan nås direkt.</string>
+    <string name="settings_metadata_limit_reached">Hämtningen av TMDB-information har pausats. Den här enheten har förbrukat sin kvot på OwnTV:s server. Informationen från spellistorna är fortfarande tillgänglig.</string>
     <string name="settings_metadata_language">Metadataspråk</string>
     <string name="settings_metadata_language_description">Språk för handling, genrer och titlar från TMDB. Fält som TMDB inte har översatt förblir på engelska. Detaljer cachas per språk, så att byta tillbaka går direkt.</string>
-    <string name="settings_metadata_server_description">Lämna båda tomma för att använda den inbyggda delade servern (ingen konfiguration behövs). Ange din egen TMDB API-nyckel för att anropa TMDB direkt eller webbadressen till en egen server för att använda din egen proxy/spegel. En webbadress prioriteras framför en nyckel.</string>
+    <string name="settings_metadata_server_description">Lämna båda tomma för att använda den inbyggda tjänsten (ingen konfiguration behövs). Ange din egen TMDB API-nyckel för att anropa TMDB direkt eller webbadressen till en egen server för att använda din egen proxy/spegel. En webbadress prioriteras framför en nyckel.</string>
     <string name="settings_metadata_key_from_phone">Hämta nyckeln från en annan enhet</string>
     <string name="settings_metadata_key_from_phone_desc">Öppna adressen i en webbläsare på valfri enhet – telefon, dator eller en annan tv – logga in på TMDB där och skicka över nyckeln. Inget att skriva med fjärrkontrollen.</string>
     <string name="settings_metadata_key_received">TMDB-nyckel mottagen</string>
@@ -176,7 +178,7 @@
     <string name="settings_metadata_provider_only">Endast leverantören</string>
     <string name="settings_metadata_provider_plus_tmdb">Leverantör + TMDB</string>
     <string name="settings_metadata_tmdb_only">Endast TMDB</string>
-    <string name="settings_tier_default">Standard (delad)</string>
+    <string name="settings_tier_default">Inbyggd tjänst</string>
     <string name="settings_tier_key">Din TMDB-nyckel</string>
     <string name="settings_tier_self_host">Egen server</string>
     <string name="settings_title">Inställningar</string>
@@ -730,6 +732,7 @@
     <string name="settings_sources_deleting">TAR BORT…</string>
     <string name="settings_sources_resync">Omsynkronisera</string>
     <string name="settings_sources_delete_title">Ta bort ”<xliff:g id="name">%1$s</xliff:g>”?</string>
+    <string name="settings_sources_place">Spellista <xliff:g id="position">%1$d</xliff:g> av <xliff:g id="total">%2$d</xliff:g>. När flera spellistor visas tillsammans följer de den här ordningen.</string>
     <string name="settings_sources_delete_message">Detta tar bort källan och alla dess kanaler, filmer och serier från varje profil. Deras favoriter, visningshistorik och sparade positioner försvinner också. Nedladdningar och inspelningar blir kvar.</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
@@ -1007,6 +1010,10 @@
     <string name="settings_move_category_new">＋ Ny kategori…</string>
     <string name="settings_move_category_keep">Behåll även i “<xliff:g id="name">%1$s</xliff:g>”</string>
     <string name="settings_move_category_action">Flytta</string>
+    <string name="settings_linked_folders">Länkade mappar</string>
+    <string name="settings_linked_folders_description">Allt i de markerade mapparna visas även i ”<xliff:g id="name">%1$s</xliff:g>”, även det som leverantören lägger till senare. Låsta mappar förblir låsta.</string>
+    <string name="settings_link_folder">Lägg till i egen kategori</string>
+    <string name="settings_link_folder_description">”<xliff:g id="name">%1$s</xliff:g>” ligger kvar på samma plats. Allt i mappen visas även i den kategori du väljer, även det som leverantören lägger till senare.</string>
     <string name="settings_dns_description">Använd en anpassad DNS-server för domänuppslagningar</string>
     <string name="settings_dns_toggle_description">Använd anpassad DNS för OwnTV och ExoPlayer. mpv använder systemets DNS.</string>
     <string name="settings_dns_use_custom">Använd anpassad DNS</string>

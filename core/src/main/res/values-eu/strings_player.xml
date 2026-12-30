@@ -66,6 +66,7 @@
     <string name="player_subtitle_folder_auto_description">Azpititulu propiorik ez duen film edo atal batek bere izenarekin bat datorren hemengo fitxategi bakarra jasotzen du. Hainbat bat badatoz, ez da bat ere kargatzen.</string>
     <string name="player_no_tracks">Ez dago pistarik eskuragarri.</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · irudia</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · teletestua</string>
     <string name="player_av_sync">A/B sinkronizazioa</string>
     <string name="player_av_sync_remember">Gogoratu atzerapen hau</string>
     <string name="player_av_sync_tunneled">Tunela aktibo dagoenean ez da <xliff:g id="delay">%1$s</xliff:g> audio-atzerapena aplikatzen.</string>

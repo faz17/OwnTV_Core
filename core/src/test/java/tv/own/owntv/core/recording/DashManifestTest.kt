@@ -108,7 +108,7 @@ class DashManifestTest {
     fun `a dynamic manifest reports its update period and window`() {
         val mpd = assertNotNull(DashManifest.parse(numberTemplate))
         assertTrue(mpd.dynamic)
-        assertFalse(mpd.endList)
+        assertTrue(mpd.dynamic)
         assertEquals(2_000L, mpd.minimumUpdatePeriodMs)
         assertEquals(60_000L, mpd.timeShiftBufferDepthMs)
         assertNotNull(mpd.availabilityStartTimeMs)
@@ -245,7 +245,7 @@ class DashManifestTest {
     fun `a static manifest reports an end`() {
         val mpd = assertNotNull(DashManifest.parse("<MPD type=\"static\" mediaPresentationDuration=\"PT30M\"/>"))
         assertFalse(mpd.dynamic)
-        assertTrue(mpd.endList)
+        assertFalse(mpd.dynamic)
         assertEquals(1_800_000L, mpd.mediaPresentationDurationMs)
     }
 

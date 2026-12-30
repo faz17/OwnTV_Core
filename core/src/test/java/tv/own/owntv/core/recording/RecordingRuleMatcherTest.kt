@@ -2,6 +2,7 @@ package tv.own.owntv.core.recording
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
@@ -31,47 +32,46 @@ class RecordingRuleMatcherTest {
 
     @Test
     fun `a quality or repeat tag describes the showing, not the programme`() {
-        assertTrue(RecordingRuleMatcher.sameProgramme("The News", "The News (HD)"))
-        assertTrue(RecordingRuleMatcher.sameProgramme("The News", "The News [Repeat]"))
+        assertEquals(RecordingRuleMatcher.fold("The News"), RecordingRuleMatcher.fold("The News (HD)"))
+        assertEquals(RecordingRuleMatcher.fold("The News"), RecordingRuleMatcher.fold("The News [Repeat]"))
         // Providers stack them.
-        assertTrue(RecordingRuleMatcher.sameProgramme("The News", "The News (HD) [S2 E4]"))
+        assertEquals(RecordingRuleMatcher.fold("The News"), RecordingRuleMatcher.fold("The News (HD) [S2 E4]"))
     }
 
     @Test
     fun `an episode suffix does not make each episode its own programme`() {
-        assertTrue(RecordingRuleMatcher.sameProgramme("The News", "The News - Episode 4"))
-        assertTrue(RecordingRuleMatcher.sameProgramme("The News", "The News: Part 2"))
-        assertTrue(RecordingRuleMatcher.sameProgramme("The News", "The News – Ep. 12"))
+        assertEquals(RecordingRuleMatcher.fold("The News"), RecordingRuleMatcher.fold("The News - Episode 4"))
+        assertEquals(RecordingRuleMatcher.fold("The News"), RecordingRuleMatcher.fold("The News: Part 2"))
+        assertEquals(RecordingRuleMatcher.fold("The News"), RecordingRuleMatcher.fold("The News – Ep. 12"))
     }
 
     @Test
     fun `an apostrophe is not a difference, whichever kind the feed used`() {
-        assertTrue(RecordingRuleMatcher.sameProgramme("Marvel's What If…?", "Marvels What If"))
+        assertEquals(RecordingRuleMatcher.fold("Marvel's What If…?"), RecordingRuleMatcher.fold("Marvels What If"))
         // Straight and curly, which one feed will happily mix inside a single week.
-        assertTrue(RecordingRuleMatcher.sameProgramme("Marvel's What If", "Marvel’s What If"))
+        assertEquals(RecordingRuleMatcher.fold("Marvel's What If"), RecordingRuleMatcher.fold("Marvel’s What If"))
     }
 
     @Test
     fun `other punctuation separates words rather than vanishing`() {
         // `Law & Order` must fold to "law order", not "laworder" — otherwise titles that differ only
         // by a joining word would start colliding.
-        assertFalse(RecordingRuleMatcher.sameProgramme("Law & Order", "Law and Order"))
-        assertTrue(RecordingRuleMatcher.sameProgramme("Law & Order", "Law - Order"))
+        assertNotEquals(RecordingRuleMatcher.fold("Law & Order"), RecordingRuleMatcher.fold("Law and Order"))
+        assertEquals(RecordingRuleMatcher.fold("Law & Order"), RecordingRuleMatcher.fold("Law - Order"))
     }
 
     @Test
     fun `matching is exact after folding, never fuzzy`() {
         // The whole reason: a rule that quietly starts recording Newsnight because the user asked for
         // The News is worse than one that misses a showing — the user finds out when the disk is full.
-        assertFalse(RecordingRuleMatcher.sameProgramme("The News", "Newsnight"))
-        assertFalse(RecordingRuleMatcher.sameProgramme("The News", "The News Quiz"))
-        assertFalse(RecordingRuleMatcher.sameProgramme("The News", "Breakfast News"))
+        assertNotEquals(RecordingRuleMatcher.fold("The News"), RecordingRuleMatcher.fold("Newsnight"))
+        assertNotEquals(RecordingRuleMatcher.fold("The News"), RecordingRuleMatcher.fold("The News Quiz"))
+        assertNotEquals(RecordingRuleMatcher.fold("The News"), RecordingRuleMatcher.fold("Breakfast News"))
     }
 
     @Test
     fun `a title that folds away to nothing matches nothing`() {
-        assertFalse(RecordingRuleMatcher.sameProgramme("", ""))
-        assertFalse(RecordingRuleMatcher.sameProgramme("   ", "   "))
+        assertEquals("", RecordingRuleMatcher.fold(""))
         // …and no rule can be built from one, so nothing is ever scheduled against it.
         assertEquals("", RecordingRuleMatcher.fold("  "))
     }

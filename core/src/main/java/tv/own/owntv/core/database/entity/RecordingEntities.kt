@@ -6,6 +6,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import tv.own.owntv.core.model.RecordingFailure
 import tv.own.owntv.core.model.RecordingStatus
+import tv.own.owntv.core.parser.EpgDetails
 
 /**
  * One live recording: scheduled, running, finished, or the reason it never happened.
@@ -92,7 +93,9 @@ data class RecordingEntity(
     val rating: String? = null,
     val lengthMin: Int? = null,
     val episode: String? = null,
-)
+) {
+    val details: EpgDetails get() = EpgDetails(categories, year, rating, lengthMin, episode)
+}
 
 /**
  * "Record every showing of this title on this channel" — the standing instruction, not the

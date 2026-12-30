@@ -146,10 +146,12 @@
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> geratzen dira</item>
     </plurals>
     <string name="settings_metadata_active_source">Iturburu aktiboa</string>
-    <string name="settings_metadata_shared_worker_description">OwnTV Worker · konfiguraziorik gabe</string>
+    <string name="settings_metadata_direct_description">Zuzenean TMDBtik · ez da konfiguratu behar</string>
+    <string name="settings_metadata_worker_description">Ezin da TMDBra zuzenean konektatu · OwnTVren zerbitzariaren bidez</string>
+    <string name="settings_metadata_built_in">Barnekoa</string>
     <string name="settings_metadata_connection">Konexioa</string>
     <string name="settings_metadata_remote_advanced">Lortu TMDB informazio aurreratua</string>
-    <string name="settings_metadata_remote_advanced_description">Erabili zure TMDB API gakoa edo auto-ostatatutako Worker bat partekatutako lehenetsiaren ordez.</string>
+    <string name="settings_metadata_remote_advanced_description">Erabili zure TMDB API gakoa edo zure zerbitzaria barneko zerbitzuaren ordez.</string>
     <string name="settings_open_subtitles_advanced">Aukera aurreratuak</string>
     <string name="settings_open_subtitles_advanced_description">Erabili zure aplikazioaren API gakoa edo auto-ostatatutako OpenSubtitles Worker bat.</string>
     <string name="settings_open_subtitles_setup_title">Konfiguratu OpenSubtitles</string>
@@ -166,12 +168,12 @@
     <string name="settings_metadata_key_label">Gakoa</string>
     <string name="settings_metadata_server_label">Zerbitzaria</string>
     <string name="settings_metadata_clear_advanced_title">Zure gakoa erabiltzeari utzi?</string>
-    <string name="settings_metadata_clear_advanced_message">Zure TMDB API gakoa eta auto-ostatatutako zerbitzariaren helbidea gailu honetatik ezabatuko dira, eta OwnTV barneko zerbitzu partekatura itzuliko da bere eguneko kuotarekin.</string>
-    <string name="settings_metadata_fair_share">Barneko zerbitzua OwnTV erabiltzen duten guztien artean partekatzen da. Minutuko, orduko edo eguneko kuota agortzen bada, TMDB xehetasunak pausatu egiten dira leiho hori berrezarri arte; erreprodukzio-zerrendako informazioak funtzionatzen jarraitzen du. Zure gakoak edo Workerrak kuota hau kentzen du.</string>
-    <string name="settings_metadata_limit_reached">Eguneko metadatuen kuota agortu da — gehitu zure TMDB gakoa Ezarpenak → Metadatuak atalean muga hau kentzeko.</string>
+    <string name="settings_metadata_clear_advanced_message">Zure TMDB API gakoa eta zure zerbitzariaren helbidea gailu honetatik ezabatuko dira. OwnTVk barneko zerbitzua erabiliko du berriro.</string>
+    <string name="settings_metadata_fair_share">Sare honetan ezin da TMDBra zuzenean konektatu. Horregatik, OwnTVren zerbitzariak birbidaltzen ditu eskaerak. Denek zerbitzari bera erabiltzen dutenez, gailu bakoitzak minutuko, orduko eta eguneko mugak ditu. Mugaren bat lortuz gero, kuota berritu arte ez dira TMDBko xehetasunak eskuratuko. Erreprodukzio-zerrendetako informazioa eskuragarri egongo da beti bezala. TMDBra zuzenean konektatu ahal izatean, hasierako pantailako «Ezagunak», «Baloratuenak» eta «Berritasunak zineman eta telebistan» errenkadak berriro eguneratuko dira.</string>
+    <string name="settings_metadata_limit_reached">TMDBko xehetasunak eskuratzea eten da. Gailu honek OwnTVren zerbitzariko kuota agortu du. Erreprodukzio-zerrendetako informazioa eskuragarri dago oraindik.</string>
     <string name="settings_metadata_language">Metadatuen hizkuntza</string>
     <string name="settings_metadata_language_description">TMDBren sinopsien, generoen eta izenburuen hizkuntza. TMDBk itzuli ez dituen eremuak ingelesez geratzen dira. Xehetasunak hizkuntzako gordetzen dira cachean, beraz atzera aldatzea berehalakoa da.</string>
-    <string name="settings_metadata_server_description">Utzi bietan hutsik barneko zerbitzari partekatua erabiltzeko (konfiguraziorik gabe). Idatzi zure TMDB API gakoa TMDBri zuzenean deitzeko, edo auto-ostatatutako zerbitzari baten URLa zure proxy/ispilua erabiltzeko. URLak lehentasuna du gakoaren aurretik.</string>
+    <string name="settings_metadata_server_description">Utzi bi eremuak hutsik barneko zerbitzua erabiltzeko (konfiguraziorik gabe). Idatzi zure TMDB API gakoa TMDBri zuzenean deitzeko, edo auto-ostatatutako zerbitzari baten URLa zure proxy/ispilua erabiltzeko. URLak lehentasuna du gakoaren aurretik.</string>
     <string name="settings_metadata_key_from_phone">Lortu gakoa beste gailu batetik</string>
     <string name="settings_metadata_key_from_phone_desc">Eskaneatu kodea telefono, tableta edo ordenagailu batekin, hasi saioa TMDBn bertan eta bidali gakoa. Ez dago ezer idazterik urrutiko agintearekin.</string>
     <string name="settings_metadata_key_received">TMDB gakoa jaso da</string>
@@ -189,7 +191,7 @@
     <string name="settings_metadata_provider_only">Hornitzailea soilik</string>
     <string name="settings_metadata_provider_plus_tmdb">Hornitzailea + TMDB</string>
     <string name="settings_metadata_tmdb_only">TMDB soilik</string>
-    <string name="settings_tier_default">Partekatutako zerbitzu lehenetsia</string>
+    <string name="settings_tier_default">Barneko zerbitzua</string>
     <string name="settings_tier_key">Zure TMDB gakoa</string>
     <string name="settings_tier_self_host">Auto-ostatatua</string>
     <string name="settings_title">Ezarpenak</string>
@@ -833,6 +835,7 @@
     <string name="settings_sources_deleting">EZABATZEN…</string>
     <string name="settings_sources_resync">Birsinkronizatu</string>
     <string name="settings_sources_delete_title">Ezabatu “<xliff:g id="name">%1$s</xliff:g>”?</string>
+    <string name="settings_sources_place">Erreprodukzio-zerrenda: <xliff:g id="position">%1$d</xliff:g>/<xliff:g id="total">%2$d</xliff:g>. Hainbat erreprodukzio-zerrenda batera erakustean, ordena horri jarraitzen zaio.</string>
     <string name="settings_sources_delete_message">Honek iturburua eta bere kanal, film eta telesail guztiak kentzen ditu profil guztietatik. Haien gogokoak, ikusitakoen historia eta gordetako posizioak ere ezabatuko dira. Deskargak eta grabazioak ez dira ezabatuko.</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
@@ -1110,6 +1113,10 @@
     <string name="settings_move_category_new">＋ Kategoria berria…</string>
     <string name="settings_move_category_keep">Mantendu “<xliff:g id="name">%1$s</xliff:g>” kategorian ere</string>
     <string name="settings_move_category_action">Mugitu</string>
+    <string name="settings_linked_folders">Lotutako karpetak</string>
+    <string name="settings_linked_folders_description">Markatutako karpetetako eduki guztia “<xliff:g id="name">%1$s</xliff:g>” kategorian ere agertuko da, hornitzaileak gero gehitzen duena barne. Blokeatutako karpetek blokeatuta jarraituko dute.</string>
+    <string name="settings_link_folder">Gehitu nire kategoria bati</string>
+    <string name="settings_link_folder_description">“<xliff:g id="name">%1$s</xliff:g>” karpeta bere lekuan geratuko da. Eduki guztia aukeratzen duzun kategorian ere agertuko da, hornitzaileak gero gehitzen duena barne.</string>
     <string name="settings_dns_description">Erabili DNS zerbitzari pertsonalizatu bat domeinu-bilaketetarako</string>
     <string name="settings_dns_toggle_description">Erabili DNS pertsonalizatua OwnTV eta ExoPlayer aplikazioetan. mpv-k sistemaren DNSa erabiltzen du.</string>
     <string name="settings_dns_use_custom">Erabili DNS pertsonalizatua</string>

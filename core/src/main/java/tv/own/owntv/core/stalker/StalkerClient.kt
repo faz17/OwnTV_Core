@@ -6,13 +6,13 @@ import android.util.JsonToken
 import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import tv.own.owntv.core.content.EpisodeStills
+import tv.own.owntv.core.network.HttpClient
+import tv.own.owntv.core.network.cancelledWithCaller
 import java.io.FilterInputStream
 import java.io.IOException
 import java.io.File
@@ -770,13 +770,9 @@ open class StalkerClient(okHttpClient: OkHttpClient) {
         val raw = js["cmd"]?.takeIf { it.isNotBlank() }
             ?: throw StalkerAuthException("Portal create_link returned no cmd — token may have expired")
         val resolved = stripCmdPrefix(raw)
-        Log.i(TAG, "create_link inCmd=${redactForLog(cmd)} rawOut=${redactForLog(raw)} resolved=${redactForLog(resolved)}")
+        Log.i(TAG, "create_link inCmd=${HttpClient.redactUrl(cmd)} rawOut=${HttpClient.redactUrl(raw)} resolved=${HttpClient.redactUrl(resolved)}")
         return resolved
     }
-
-    /** Mask token-ish query params so the resolved URL can be logged for debugging without leaking creds. */
-    private fun redactForLog(s: String): String =
-        s.replace(Regex("(?i)(token|password|pass)=[^&]*"), "$1=***")
 
     private fun readChannelPage(reader: JsonReader): Page<Channel> {
         var total = 0
@@ -835,13 +831,9 @@ open class StalkerClient(okHttpClient: OkHttpClient) {
         url: String, mac: String, token: String?, userAgent: String?, dest: File,
     ): Long = withContext(Dispatchers.IO) {
         val call = client.newCall(portalRequest(url, mac, token, userAgent))
-        val coroutineContext = currentCoroutineContext()
         val startedAt = SystemClock.elapsedRealtime()
         val safeUrl = url.substringBefore('?')
-        val cancellationHook = coroutineContext[Job]?.invokeOnCompletion { cause ->
-            if (cause is CancellationException) call.cancel()
-        }
-        try {
+        call.cancelledWithCaller {
             call.execute().use { response ->
                 if (!response.isSuccessful) throw httpFailure(response.code, safeUrl)
                 dest.parentFile?.mkdirs()
@@ -863,8 +855,6 @@ open class StalkerClient(okHttpClient: OkHttpClient) {
                 Log.i(TAG, "guide download url=$safeUrl bytes=$written ms=${SystemClock.elapsedRealtime() - startedAt}")
                 written
             }
-        } finally {
-            cancellationHook?.dispose()
         }
     }
 
@@ -891,16 +881,12 @@ open class StalkerClient(okHttpClient: OkHttpClient) {
     ): T = withContext(Dispatchers.IO) {
         val httpRequest = portalRequest(url, mac, token, userAgent)
 
-        val coroutineContext = currentCoroutineContext()
         val startedAt = SystemClock.elapsedRealtime()
         val safeUrl = url.substringBefore('?')
         val action = url.substringAfter("action=", "").substringBefore('&')
         val call = client.newCall(httpRequest)
-        val cancellationHook = coroutineContext[Job]?.invokeOnCompletion { cause ->
-            if (cause is CancellationException) call.cancel()
-        }
         Log.d(TAG, "GET start url=$safeUrl action=$action")
-        try {
+        call.cancelledWithCaller {
             call.execute().use { response ->
                 if (!response.isSuccessful) throw httpFailure(response.code, safeUrl, response.header("Retry-After"))
                 onLanded(response.request.url.newBuilder().query(null).build().toString())
@@ -911,8 +897,6 @@ open class StalkerClient(okHttpClient: OkHttpClient) {
                     }
                 }
             }
-        } finally {
-            cancellationHook?.dispose()
         }
     }
 
@@ -935,7 +919,7 @@ open class StalkerClient(okHttpClient: OkHttpClient) {
             reader.isLenient = true // some portals prefix/pad the JSON
             if (reader.peek() != JsonToken.BEGIN_OBJECT) {
                 val got = reader.peek()
-                Log.w(TAG, "portal response is not JSON (got $got): ${redactForLog(peeking.head())}")
+                Log.w(TAG, "portal response is not JSON (got $got): ${HttpClient.redactUrl(peeking.head())}")
                 if (isRefusal(peeking.head())) throw StalkerRefusedException("Portal refused the request (Authorization failed)")
                 throw IOException("Portal response is not JSON (got $got)")
             }

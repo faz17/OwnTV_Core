@@ -233,6 +233,8 @@ internal class HlsSource(
             }
             firstCycle = false
             val restarted = checkProgress(main) or (separateSound && checkProgress(sound))
+            // Nothing came for as long as the list was watched, and nobody knows what was missed.
+            if (restarted) sink.gap()
             if (!restarted) delay(main.playlist.pollIntervalMs)
             refresh()
         }

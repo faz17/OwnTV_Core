@@ -146,10 +146,12 @@
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> maradt</item>
     </plurals>
     <string name="settings_metadata_active_source">Aktív forrás</string>
-    <string name="settings_metadata_shared_worker_description">OwnTV Worker · nincs teendő</string>
+    <string name="settings_metadata_direct_description">Közvetlenül a TMDB-ről · nincs szükség beállításra</string>
+    <string name="settings_metadata_worker_description">A TMDB közvetlenül nem érhető el · kapcsolat az OwnTV kiszolgálóján át</string>
+    <string name="settings_metadata_built_in">Beépített</string>
     <string name="settings_metadata_connection">Kapcsolat</string>
     <string name="settings_metadata_remote_advanced">Speciális TMDB-beállítások</string>
-    <string name="settings_metadata_remote_advanced_description">Használd a saját TMDB API-kulcsodat vagy saját üzemeltetésű Workeredet a közös alapértelmezett helyett.</string>
+    <string name="settings_metadata_remote_advanced_description">A beépített szolgáltatás helyett használd a saját TMDB API-kulcsodat vagy a saját kiszolgálódat.</string>
     <string name="settings_open_subtitles_advanced">Speciális beállítások</string>
     <string name="settings_open_subtitles_advanced_description">Használd a saját alkalmazás-API-kulcsodat vagy saját üzemeltetésű OpenSubtitles Workeredet.</string>
     <string name="settings_open_subtitles_setup_title">Az OpenSubtitles beállítása</string>
@@ -166,12 +168,12 @@
     <string name="settings_metadata_key_label">Kulcs</string>
     <string name="settings_metadata_server_label">Kiszolgáló</string>
     <string name="settings_metadata_clear_advanced_title">Ne használjuk tovább a saját kulcsodat?</string>
-    <string name="settings_metadata_clear_advanced_message">A TMDB API-kulcsod és a saját üzemeltetésű kiszolgálód címe törlődik erről az eszközről, és az OwnTV visszatér a beépített közös szolgáltatáshoz és annak napi keretéhez.</string>
-    <string name="settings_metadata_fair_share">A beépített szolgáltatáson mindenki osztozik, aki OwnTV-t használ. Ha bármelyik perces, órás vagy napi keret elfogy, a TMDB-részletek szünetelnek, amíg az adott időszak vissza nem áll; a lejátszási lista adatai továbbra is működnek. A saját kulcsod vagy Workered megszünteti ezt a korlátot.</string>
-    <string name="settings_metadata_limit_reached">A napi metaadat-kereted elfogyott — add meg a saját TMDB-kulcsodat a Beállítások → Metaadatok alatt a korlát megszüntetéséhez.</string>
+    <string name="settings_metadata_clear_advanced_message">A TMDB API-kulcsod és a saját kiszolgálód címe törlődik erről az eszközről. Az OwnTV visszatér a beépített szolgáltatáshoz.</string>
+    <string name="settings_metadata_fair_share">Ezen a hálózaton a TMDB közvetlenül nem érhető el, ezért az OwnTV kiszolgálója továbbítja a kéréseket. A kiszolgálót mindenki közösen használja, ezért minden eszköznek percenkénti, óránkénti és napi kerete van. Ha valamelyik keret elfogy, a megújulásáig szünetel a TMDB-adatok lekérése. A lejátszási listák adatai továbbra is elérhetők. Amint a TMDB közvetlenül elérhető, a kezdőképernyő „Népszerű”, „Legjobbra értékelt” és „Újdonságok a mozikban és a tévében” sorai újra frissülnek.</string>
+    <string name="settings_metadata_limit_reached">A TMDB-adatok lekérése szünetel, mert az eszköz felhasználta a keretét az OwnTV kiszolgálóján. A lejátszási listák adatai továbbra is elérhetők.</string>
     <string name="settings_metadata_language">Metaadatok nyelve</string>
     <string name="settings_metadata_language_description">A TMDB-ből érkező tartalomleírások, műfajok és címek nyelve. Amit a TMDB nem fordított le, angolul marad. A részletek nyelvenként gyorsítótárazódnak, így a visszaváltás azonnali.</string>
-    <string name="settings_metadata_server_description">Hagyd mindkettőt üresen a beépített közös kiszolgáló használatához (nincs teendő). Adj meg saját TMDB API-kulcsot a TMDB közvetlen eléréséhez, vagy egy saját üzemeltetésű kiszolgáló URL-jét a saját proxyd/tükröd használatához. Az URL elsőbbséget élvez a kulccsal szemben.</string>
+    <string name="settings_metadata_server_description">Hagyd mindkettőt üresen a beépített szolgáltatás használatához (nincs teendő). Adj meg saját TMDB API-kulcsot a TMDB közvetlen eléréséhez, vagy egy saját üzemeltetésű kiszolgáló URL-jét a saját proxyd/tükröd használatához. Az URL elsőbbséget élvez a kulccsal szemben.</string>
     <string name="settings_metadata_key_from_phone">Kulcs lekérése másik eszközről</string>
     <string name="settings_metadata_key_from_phone_desc">Nyisd meg a címet bármelyik eszköz böngészőjében – telefonon, számítógépen vagy egy másik tévén –, jelentkezz be ott a TMDB-be, és küldd át a kulcsot. Semmit sem kell a távirányítóval begépelni.</string>
     <string name="settings_metadata_key_received">TMDB-kulcs megérkezett</string>
@@ -189,7 +191,7 @@
     <string name="settings_metadata_provider_only">Csak a szolgáltató</string>
     <string name="settings_metadata_provider_plus_tmdb">Szolgáltató + TMDB</string>
     <string name="settings_metadata_tmdb_only">Csak TMDB</string>
-    <string name="settings_tier_default">Alapértelmezett közös szolgáltatás</string>
+    <string name="settings_tier_default">Beépített szolgáltatás</string>
     <string name="settings_tier_key">A saját TMDB-kulcsod</string>
     <string name="settings_tier_self_host">Saját üzemeltetésű</string>
     <string name="settings_title">Beállítások</string>
@@ -769,6 +771,7 @@
     <string name="settings_sources_deleting">TÖRLÉS…</string>
     <string name="settings_sources_resync">Újraszinkronizálás</string>
     <string name="settings_sources_delete_title">Törlöd ezt: „<xliff:g id="name">%1$s</xliff:g>”?</string>
+    <string name="settings_sources_place">Lejátszási lista: <xliff:g id="position">%1$d</xliff:g>/<xliff:g id="total">%2$d</xliff:g>. Ha több lejátszási lista jelenik meg együtt, ezt a sorrendet követik.</string>
     <string name="settings_sources_delete_message">Ez eltávolítja a forrást és annak összes csatornáját, filmjét és sorozatát minden profilból. A hozzájuk tartozó kedvencek, megtekintési előzmények és folytatási pontok is törlődnek. A letöltések és a felvételek megmaradnak.</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
@@ -1046,6 +1049,10 @@
     <string name="settings_move_category_new">＋ Új kategória…</string>
     <string name="settings_move_category_keep">Maradjon a(z) „<xliff:g id="name">%1$s</xliff:g>” kategóriában is</string>
     <string name="settings_move_category_action">Áthelyezés</string>
+    <string name="settings_linked_folders">Kapcsolt mappák</string>
+    <string name="settings_linked_folders_description">A bejelölt mappák teljes tartalma a(z) „<xliff:g id="name">%1$s</xliff:g>” kategóriában is megjelenik, beleértve azt is, amit a szolgáltató később ad hozzá. A zárolt mappák zárolva maradnak.</string>
+    <string name="settings_link_folder">Hozzáadás saját kategóriához</string>
+    <string name="settings_link_folder_description">A(z) „<xliff:g id="name">%1$s</xliff:g>” mappa a helyén marad. Teljes tartalma a kiválasztott kategóriában is megjelenik, beleértve azt is, amit a szolgáltató később ad hozzá.</string>
     <string name="settings_dns_description">Egyéni DNS-kiszolgáló használata a domainek feloldásához</string>
     <string name="settings_dns_toggle_description">Egyéni DNS használata az OwnTV és az ExoPlayer számára. Az mpv a rendszer DNS-ét használja.</string>
     <string name="settings_dns_use_custom">Egyéni DNS használata</string>

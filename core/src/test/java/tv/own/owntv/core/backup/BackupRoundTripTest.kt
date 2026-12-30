@@ -2,7 +2,12 @@ package tv.own.owntv.core.backup
 
 import java.io.File
 import java.util.zip.ZipFile
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
@@ -27,9 +32,14 @@ import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.database.entity.ProfileEntity
 import tv.own.owntv.core.database.entity.ProfileSourceCrossRef
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.database.entity.SubtitleCacheEntity
+import tv.own.owntv.core.database.entity.SubtitleSelectionEntity
 import tv.own.owntv.core.database.entity.WatchHistoryEntity
 import tv.own.owntv.core.database.jvmTestDatabase
+import tv.own.owntv.core.database.transaction
 import tv.own.owntv.core.epg.EpgSourceStore
+import tv.own.owntv.core.files.FilePlace
+import tv.own.owntv.core.files.FilePlaceKind
 import tv.own.owntv.core.i18n.LocaleStore
 import tv.own.owntv.core.metadata.MetadataOverrideStore
 import tv.own.owntv.core.model.MediaType
@@ -37,7 +47,13 @@ import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.player.ForceMpvStore
 import tv.own.owntv.core.player.VodEngineStore
 import tv.own.owntv.core.profile.ProfileAvatarStore
+import tv.own.owntv.core.settings.EpgAutoRefresh
+import tv.own.owntv.core.settings.EpgRefresh
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.core.settings.StartupChannelRef
+import tv.own.owntv.core.settings.StartupMode
+import tv.own.owntv.core.settings.dataStore
+import tv.own.owntv.core.settings.positionStore
 import tv.own.owntv.core.subtitles.OpenSubtitlesAuthStore
 
 /** Whole backups, written and restored through the real manager, database and settings store. */
@@ -51,6 +67,7 @@ class BackupRoundTripTest {
     private lateinit var feeds: EpgSourceStore
     private lateinit var userData: UserDataResolver
     private lateinit var backup: BackupManager
+    private lateinit var customize: CustomizationStore
     private lateinit var folder: File
 
     @Before
@@ -63,8 +80,9 @@ class BackupRoundTripTest {
             context, db.channelDao(), db.movieDao(), db.seriesDao(), db.profileDao(), db.favoriteDao(), db.historyDao(),
             db.progressDao(), db.contentOrderDao(), db.customCategoryDao(), db.seriesSortOrderDao(), db.tombstoneDao(), db,
         )
+        customize = CustomizationStore(context, CategoryLockView(settings, CategoryUnlockSession(), db.categoryDao(), db.profileDao()))
         backup = BackupManager(
-            db.profileDao(), db.sourceDao(), settings, CustomizationStore(context, CategoryLockView(settings, CategoryUnlockSession(), db.categoryDao())),
+            db.profileDao(), db.sourceDao(), settings, customize,
             userData,
             feeds, ForceMpvStore(context, db.playbackQuirkDao()), VodEngineStore(context, db.playbackQuirkDao()), db,
             MetadataOverrideStore(context), db.metadataDao(), OpenSubtitlesAuthStore(context),
@@ -184,6 +202,28 @@ class BackupRoundTripTest {
     }
 
     @Test
+    fun `the playlist order and the folders a category follows come back, on new playlist numbers`() = runBlocking {
+        seed(*(1L..3L).map { source(it, "P$it", SourceType.M3U, "http://h/$it") }.toTypedArray())
+        db.sourceDao().move(3, up = true, among = listOf(1, 2, 3))
+        customize.importAll(emptyMap())
+        val mine = customize.createCustomCategory(1, MediaType.LIVE, "Mine").id
+        listOf("1:news", "3:sport").forEach { customize.setFolderLinked(1, MediaType.LIVE, mine, it, true) }
+        val file = File(backup.export(folder).getOrThrow())
+
+        forgetEverything()
+        customize.importAll(emptyMap())
+        seed(source(1, "Already here", SourceType.M3U, "http://other/1"))
+        backup.import(file).getOrThrow()
+
+        val named = sources().associate { it.name to it.id }
+        assertEquals(listOf("P1", "P3", "P2"), db.sourceDao().observeForProfile(1).first().map { it.name }.filter { it in named && it != "Already here" })
+        val back = customize.observe(1, MediaType.LIVE).first().customCategories.single()
+        assertEquals("Mine", back.name)
+        assertEquals(setOf("${named["P1"]}:news", "${named["P3"]}:sport"), back.folders)
+        assertTrue("the numbers did change", named["P1"] != 1L)
+    }
+
+    @Test
     fun `an older file restores its addresses as they are and its playlists by age`() = runBlocking {
         fun entry(id: Int, url: String, createdAt: Long) =
             """{"id":$id,"name":"L$id","type":"M3U","url":"$url","username":null,"password":null,"createdAt":$createdAt}"""
@@ -211,6 +251,117 @@ class BackupRoundTripTest {
         assertFalse("F1" in left)
         userData.dropPending(2)
         assertTrue(context.pendingStore.data.first().asMap().isEmpty())
+    }
+
+    @Test
+    fun `rows of a profile this device does not have are skipped, also without playlists ticked`() = runBlocking {
+        db.profileDao().insert(ProfileEntity(id = 2, name = "Someone else", avatarColor = 0))
+        val file = File(folder, "stranger.json").apply {
+            writeText(
+                """{"version":31,"profiles":[{"id":2,"name":"Gone","avatarColor":0,"avatarId":0,"isKids":false,"createdAt":1}],
+                "userData":[{"t":"MOVIE","src":1,"rid":"r","name":"Stranger's film","p":2,"kind":"fav","at":1}]}""",
+            )
+        }
+        backup.import(file, setOf(BackupManager.Section.FAVORITES)).getOrThrow()
+        assertFalse("Stranger's film" in waiting())
+    }
+
+    @Test
+    fun `a playlist dropped while the waiting records are being resolved stays dropped`() = runBlocking {
+        userData.importAll(JSONArray().put(JSONObject("""{"t":"MOVIE","src":9,"rid":"r","name":"Dropped film","p":1,"kind":"fav","at":1}""")))
+        val holding = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val writer = launch(Dispatchers.IO) { db.transaction { holding.complete(Unit); release.await() } }
+        holding.await()
+        val resolve = launch(Dispatchers.IO) { userData.resolvePending() }
+        delay(500) // it has read the list and waits for the database
+        val drop = launch(Dispatchers.IO) { userData.dropPending(9) }
+        delay(500)
+        release.complete(Unit)
+        joinAll(writer, resolve, drop)
+        assertFalse("Dropped film" in waiting())
+    }
+
+    @Test
+    fun `a local subtitle of the same name but other content is restored beside the one here`() = runBlocking {
+        seed(source(1, "List", SourceType.M3U, "http://h/1"))
+        val dir = File(context.filesDir, "subtitles").apply { mkdirs() }
+        val here = File(dir, "here.srt").apply { writeText("first film") }
+        val id = db.subtitleDao().insertCache(
+            SubtitleCacheEntity(
+                source = "LOCAL", openSubFileId = null, language = null, languageName = null, releaseName = null,
+                format = "srt", fileName = "English.srt", cachedPath = here.absolutePath, lastUsedAt = 1,
+            ),
+        )
+        db.subtitleDao().upsertSelection(SubtitleSelectionEntity(1, "movie:1:a", cacheId = id, updatedAt = 1))
+        val file = File(backup.export(folder).getOrThrow())
+        here.writeText("another film")
+
+        backup.import(file).getOrThrow()
+
+        val copies = db.subtitleDao().localsByFileName("English.srt").map { File(it.cachedPath).readText() }
+        assertEquals(listOf("another film", "first film"), copies.sorted())
+    }
+
+    @Test
+    fun `a deleted profile leaves no setting behind under its number`() = runBlocking {
+        suspend fun fill(id: Long) {
+            settings.setActiveProfile(id)
+            // A new instance, so it cannot still hold the profile that was active before.
+            val now = SettingsRepository(context, LocaleStore(context.getSharedPreferences("locale", 0), null))
+            now.setLastLiveCategory("FAV")
+            now.setStartupMode(id, StartupMode.SPECIFIC_CHANNEL)
+            now.setStartupChannel(id, StartupChannelRef(1, "r", "One", 5))
+            now.setHideNewCategoriesDefault(id, true)
+            now.setDownloadsAllowed(id, false)
+            listOf(MediaType.LIVE, MediaType.MOVIE, MediaType.SERIES).forEach { now.setHistoryEnabled(id, it, false) }
+            now.updateHomeConfig(id) { it }
+            now.updateSportsConfig(id) { it }
+            now.updateFilePlaces { it.plus(FilePlace(FilePlaceKind.DEVICE, "/films", "Films")) }
+            now.setUiZoomPercent(110)
+            now.addRecentSearch("news")
+            now.setPreferredAudioLang("de")
+            now.setPreferredSubLang("de")
+            now.setCustomizePin(id, "1111")
+            now.setSettingsLockPin(id, "2222")
+            now.setSettingsLockMenus(id, true)
+            customize.createCustomCategory(id, MediaType.LIVE, "Mine")
+        }
+        fill(7)
+        fill(17)
+
+        settings.forgetProfile(7)
+        customize.clearProfile(7)
+
+        val keys = (context.dataStore.data.first().asMap().keys + context.positionStore.data.first().asMap().keys)
+            .map { it.name } + customize.exportAll().keys.map { it.substringBeforeLast('_') }
+        assertEquals(emptyList<String>(), keys.filter { it.endsWith("_7") })
+        assertTrue(keys.any { it.endsWith("_17") })
+    }
+
+    @Test
+    fun `guide choices for a guide the file does not carry are not restored onto another one`() = runBlocking {
+        val mine = feeds.add("Mine", "http://guides.example/mine.xml", null)
+        val file = File(folder, "guides.json").apply {
+            writeText(
+                """{"version":31,"profiles":[{"id":1,"name":"Me","avatarColor":0,"avatarId":0,"isKids":false,"createdAt":1}],
+                "sources":[],"epgSources":"[]","epgUseLogos":{"${mine.id}":true},"epgAutoRefresh":{"${mine.id}":"STARTUP"}}""",
+            )
+        }
+        backup.import(file).getOrThrow()
+        assertFalse(mine.id in settings.epgUseLogos.first())
+        assertFalse(mine.id in settings.epgAutoRefresh.first())
+    }
+
+    @Test
+    fun `removing a guide forgets its refresh and logo choices`() = runBlocking {
+        val store = EpgSourceStore(context, settings::forgetEpgSource)
+        val feed = store.add("Guide", "http://guides.example/a.xml", null)
+        settings.setEpgUseLogos(feed.id, true)
+        settings.setEpgAutoRefresh(feed.id, EpgRefresh(EpgAutoRefresh.MANUAL))
+        store.remove(feed.id)
+        assertFalse(feed.id in settings.epgUseLogos.first())
+        assertFalse(feed.id in settings.epgAutoRefresh.first())
     }
 
     /** What another device hands over in a local sync: its profile "Ann" with a PIN, a playlist and one item of each kind. */

@@ -3,6 +3,7 @@ package tv.own.owntv.core.recording
 import tv.own.owntv.core.database.entity.RecordingEntity
 import tv.own.owntv.core.live.CatchupWindow
 import tv.own.owntv.core.model.RecordingStatus
+import java.util.Calendar
 
 /**
  * When a recording should actually run, and which ones get in each other's way.
@@ -62,41 +63,34 @@ object RecordingSchedule {
         return start..stop
     }
 
-    /**
-     * The window for a **manual** recording — a channel and two clock times the user picked, with no
-     * guide behind them (#2). An end at or before the start means the next day ("23:00 to 01:00"), so
-     * the longest is a whole day. A window already under way starts now; one already over is null.
-     */
-    fun manualWindow(startMs: Long, stopMs: Long, now: Long): LongRange? {
-        val stop = if (stopMs <= startMs) stopMs + DAY_MS else stopMs
-        if (stop - startMs > DAY_MS || stop <= now) return null
-        return maxOf(startMs, now)..stop
+    /** What the clock reads [minutes] after midnight, [dayOffset] days from [nowMs]'s day, also when the clocks change. */
+    fun clockTime(nowMs: Long, dayOffset: Int, minutes: Int): Long = Calendar.getInstance().apply {
+        timeInMillis = nowMs
+        add(Calendar.DAY_OF_YEAR, dayOffset)
+        set(Calendar.HOUR_OF_DAY, minutes / 60)
+        set(Calendar.MINUTE, minutes % 60)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }.timeInMillis
+
+    /** [manualWindow] from the clock times typed for one day; an end at or before the start is read off the next day's clock. */
+    fun manualTimes(nowMs: Long, dayOffset: Int, startMinutes: Int, stopMinutes: Int): Pair<Long, Long> {
+        val start = clockTime(nowMs, dayOffset, startMinutes)
+        if (stopMinutes <= startMinutes) return start to clockTime(nowMs, dayOffset + 1, stopMinutes)
+        val stop = clockTime(nowMs, dayOffset, stopMinutes)
+        // A start in the hour the clocks skip lands an hour later, at or behind the stop.
+        return start to if (stop > start) stop else start + (stopMinutes - startMinutes) * MINUTE_MS
     }
 
     /**
-     * Do these two windows contend for the same connection? The usual half-open test: one starts
-     * before the other ends, and ends after it starts. Touching at a single instant is not a clash —
-     * the 21:00 programme's recording starting exactly as the 20:00 one's stops is the normal case.
+     * The window for a **manual** recording — a channel and two clock times the user picked, with no
+     * guide behind them (#2). An end at or before the start means the next day ("23:00 to 01:00"), so
+     * the longest is a whole day (25 hours when the clocks go back). A window already under way starts now; one already over is null.
      */
-    fun overlaps(aStart: Long, aStop: Long, bStart: Long, bStop: Long): Boolean =
-        aStart < bStop && aStop > bStart
-
-    /**
-     * Which of [candidates] would contend with a recording over [startMs]..[stopMs] on the same
-     * playlist. Shown to the user **before** they commit to anything, because a live programme
-     * cannot wait its turn: "start when the other finishes" means "start half-way through".
-     */
-    fun clashesAmong(
-        candidates: List<RecordingEntity>,
-        sourceId: Long,
-        startMs: Long,
-        stopMs: Long,
-        excludeId: Long = 0,
-    ): List<RecordingEntity> = candidates.filter { other ->
-        other.id != excludeId &&
-            other.sourceId == sourceId &&
-            (other.status == RecordingStatus.SCHEDULED || other.status == RecordingStatus.RECORDING) &&
-            overlaps(startMs, stopMs, other.startMs, other.stopMs)
+    fun manualWindow(startMs: Long, stopMs: Long, now: Long): LongRange? {
+        val stop = if (stopMs <= startMs) stopMs + DAY_MS else stopMs
+        if (stop - startMs > DAY_MS + 60 * MINUTE_MS || stop <= now) return null
+        return maxOf(startMs, now)..stop
     }
 
     /**

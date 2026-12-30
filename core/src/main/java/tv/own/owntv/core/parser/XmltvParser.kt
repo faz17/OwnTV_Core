@@ -23,6 +23,10 @@ object XmltvParser {
     private const val STREAM_LOG_ITEM_STEP = 10_000
     private const val TAIL_BYTES = 1024
     private val ROOT_END = Regex("</tv\\s*>|<tv\\b[^>]*/>", RegexOption.IGNORE_CASE)
+    private val ENTRY_END = Regex(
+        "(</(programme|channel)\\s*>|<(programme|channel)\\b[^<>]*/>)\\s*(<!--[\\s\\S]*?-->\\s*)*\\z",
+        RegexOption.IGNORE_CASE,
+    )
 
     /** `FD 37 7A 58 5A 00`, the start of every XZ file. */
     private val XZ_MAGIC = byteArrayOf(0xFD.toByte(), 0x37, 0x7A, 0x58, 0x5A, 0x00)
@@ -34,8 +38,9 @@ object XmltvParser {
      * How a feed ended and what it held. [complete] is false when the closing `</tv>` never came: a server
      * that gives up halfway often ends its answer cleanly, and nothing else tells that apart from a whole
      * feed. [programmes] counts every `<programme>`, [programmesWanted] those the channel filter let through.
+     * [endsBetweenEntries]: the text was read to its end and stops after a whole entry, not inside one.
      */
-    data class Feed(val complete: Boolean, val programmes: Int, val programmesWanted: Int)
+    data class Feed(val complete: Boolean, val programmes: Int, val programmesWanted: Int, val endsBetweenEntries: Boolean)
 
     /**
      * Parse an XMLTV stream. [onChannel] gets (id, displayName, iconUrl — the feed's `<icon src>`
@@ -72,6 +77,7 @@ object XmltvParser {
 
         var event = parser.eventType
         var rootClosed = false
+        var gaveUp = false
         while (event != XmlPullParser.END_DOCUMENT) {
             ctx.ensureActive()
             if (event == XmlPullParser.END_TAG && parser.name.equals("tv", ignoreCase = true)) rootClosed = true
@@ -113,6 +119,7 @@ object XmltvParser {
                 Log.w(TAG, "parse read failed channels=$channels programmes=$programmes: ${e.message}")
                 throw e
             } catch (_: Exception) {
+                gaveUp = true
                 break // malformed past recovery → stop, keep what we have
             }
         }
@@ -129,6 +136,7 @@ object XmltvParser {
             complete = rootClosed || stream.endsWithRoot(),
             programmes = programmes + metrics.programmesDropped + metrics.skippedProgrammes,
             programmesWanted = programmes + metrics.programmesDropped,
+            endsBetweenEntries = !gaveUp && stream.endsAfterEntry(),
         )
     }
 
@@ -154,13 +162,18 @@ object XmltvParser {
         }
 
         /** Whether a closing root tag is among the last bytes (a comment may follow it), in any encoding. */
-        fun endsWithRoot(): Boolean {
+        fun endsWithRoot(): Boolean = ROOT_END.containsMatchIn(text())
+
+        /** Whether the last thing read is the end of a `<programme>` or `<channel>`. */
+        fun endsAfterEntry(): Boolean = ENTRY_END.containsMatchIn(text())
+
+        private fun text(): CharSequence {
             val text = StringBuilder(TAIL_BYTES)
             for (i in maxOf(0L, total - TAIL_BYTES) until total) {
                 val c = tail[(i % TAIL_BYTES).toInt()].toInt()
                 if (c != 0) text.append(c.toChar()) // UTF-16 feeds: every other byte is 0
             }
-            return ROOT_END.containsMatchIn(text)
+            return text
         }
     }
 

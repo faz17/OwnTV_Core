@@ -40,9 +40,9 @@ class TimeshiftSessionTest {
         now.set(1_060_000L) // a minute later
         piece(byteArrayOf(3), 2_000)
 
-        assertEquals(1_000_000L, session.wallStartOf(0))
-        assertEquals(1_002_000L, session.wallStartOf(1))
-        assertEquals(1_060_000L, session.wallStartOf(2))
+        assertEquals(1_000_000L, session.oldestWallMs())
+        assertEquals(0L, session.pieceAt(1_001_999L))
+        assertEquals(1L, session.pieceAt(1_002_000L))
         assertEquals(listOf(1_004_000L until 1_060_000L), session.gaps())
         assertEquals(1L, session.pieceAt(1_003_000L))
         assertEquals(0L, session.pieceAt(0L)) // before the oldest: the oldest
@@ -125,6 +125,6 @@ class TimeshiftSessionTest {
         t.join(2_000)
         assertEquals(-1L, result.get())
         assertTrue(!File(dir, "s").exists())
-        assertNull(session.livePieceIndex())
+        assertNull(session.pieceAt(Long.MAX_VALUE))
     }
 }

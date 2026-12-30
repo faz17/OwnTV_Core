@@ -146,19 +146,21 @@
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> বাকি</item>
     </plurals>
     <string name="settings_metadata_active_source">সক্রিয় সোর্স</string>
-    <string name="settings_metadata_shared_worker_description">OwnTV Worker · সেটআপ ছাড়াই</string>
+    <string name="settings_metadata_direct_description">সরাসরি TMDB থেকে · সেটআপের প্রয়োজন নেই</string>
+    <string name="settings_metadata_worker_description">সরাসরি TMDB-তে সংযোগ করা যাচ্ছে না · OwnTV-এর সার্ভার ব্যবহার করা হচ্ছে</string>
+    <string name="settings_metadata_built_in">অন্তর্নির্মিত</string>
     <string name="settings_metadata_connection">সংযোগ</string>
     <string name="settings_metadata_remote_advanced">উন্নত TMDB তথ্য নিন</string>
-    <string name="settings_metadata_remote_advanced_description">শেয়ার করা ডিফল্টের বদলে নিজের TMDB API কী বা নিজে হোস্ট করা Worker ব্যবহার করুন।</string>
+    <string name="settings_metadata_remote_advanced_description">অন্তর্নির্মিত পরিষেবার বদলে নিজের TMDB API কী বা নিজের সার্ভার ব্যবহার করুন।</string>
     <string name="settings_metadata_key_label">কী</string>
     <string name="settings_metadata_server_label">সার্ভার</string>
     <string name="settings_metadata_clear_advanced_title">নিজের কী ব্যবহার বন্ধ করবেন?</string>
-    <string name="settings_metadata_clear_advanced_message">আপনার TMDB API কী এবং আপনার সার্ভারের ঠিকানা এই ডিভাইস থেকে মুছে ফেলা হবে, এবং OwnTV দৈনিক ভাগসহ অন্তর্নির্মিত শেয়ার্ড পরিষেবায় ফিরে যাবে।</string>
-    <string name="settings_metadata_fair_share">অন্তর্নির্মিত মেটাডেটা পরিষেবাটি OwnTV ব্যবহারকারী সবাই ভাগ করে নেন, তাই প্রতিটি ডিভাইস প্রতিদিন নিজের ভাগ পায়। ভাগ শেষ হয়ে গেলে পোস্টার ও বিবরণ আবার ভরা পর্যন্ত থেমে থাকে — আপনার নিজের প্লেলিস্টের তথ্য স্বাভাবিকভাবেই চলতে থাকে। নিজের TMDB API কী বা সার্ভার যোগ করলে এই সীমা উঠে যায়: এটি বিনামূল্যে, আর ব্যক্তিগত কী-তে কার্যত কোনো সীমা নেই।</string>
-    <string name="settings_metadata_limit_reached">আজকের মেটাডেটার ভাগ শেষ — এই সীমা তুলতে সেটিংস → মেটাডেটা-তে নিজের TMDB কী যোগ করুন।</string>
+    <string name="settings_metadata_clear_advanced_message">এই ডিভাইস থেকে আপনার TMDB API কী ও আপনার সার্ভারের ঠিকানা মুছে ফেলা হবে। OwnTV আবার অন্তর্নির্মিত পরিষেবা ব্যবহার করবে।</string>
+    <string name="settings_metadata_fair_share">এই নেটওয়ার্কে সরাসরি TMDB-তে সংযোগ করা যাচ্ছে না, তাই OwnTV-এর সার্ভার অনুরোধগুলো পাঠিয়ে দেয়। সবাই একই সার্ভার ব্যবহার করেন বলে প্রতিটি ডিভাইসের জন্য প্রতি মিনিটে, প্রতি ঘণ্টায় ও প্রতিদিন ব্যবহারের সীমা আছে। কোনো সীমায় পৌঁছালে কোটা নবায়ন না হওয়া পর্যন্ত TMDB থেকে বিস্তারিত তথ্য আনা বন্ধ থাকে। প্লেলিস্টের তথ্য পাওয়া যায় আগের মতোই। সরাসরি TMDB-তে সংযোগ করা গেলেই হোম স্ক্রিনের “জনপ্রিয়”, “সর্বোচ্চ রেটিংপ্রাপ্ত” ও “সিনেমা হলে ও টিভিতে নতুন” সারিগুলো আবার আপডেট হবে।</string>
+    <string name="settings_metadata_limit_reached">OwnTV-এর সার্ভারে এই ডিভাইসের কোটা শেষ হয়ে যাওয়ায় TMDB থেকে বিস্তারিত তথ্য আনা আপাতত বন্ধ আছে। প্লেলিস্টের তথ্য আগের মতোই পাওয়া যাচ্ছে।</string>
     <string name="settings_metadata_language">মেটাডেটার ভাষা</string>
     <string name="settings_metadata_language_description">TMDB থেকে আসা কাহিনি, ধরন ও শিরোনামের ভাষা। TMDB যেসব ক্ষেত্র অনুবাদ করেনি সেগুলি ইংরেজিতেই থাকবে। বিবরণ প্রতিটি ভাষার জন্য আলাদা ক্যাশ হয়, তাই ফিরে যাওয়া তাৎক্ষণিক।</string>
-    <string name="settings_metadata_server_description">বিল্ট-ইন শেয়ার করা সার্ভার ব্যবহার করতে দুটিই ফাঁকা রাখুন (সেটআপের প্রয়োজন নেই)। সরাসরি TMDB-তে কল করতে নিজের TMDB API কী লিখুন, অথবা নিজের প্রক্সি/মিরর ব্যবহার করতে স্ব-হোস্ট করা সার্ভারের URL লিখুন। কী-এর চেয়ে URL অগ্রাধিকার পাবে।</string>
+    <string name="settings_metadata_server_description">অন্তর্নির্মিত পরিষেবা ব্যবহার করতে দুটিই ফাঁকা রাখুন (সেটআপের প্রয়োজন নেই)। সরাসরি TMDB-তে কল করতে নিজের TMDB API কী লিখুন, অথবা নিজের প্রক্সি/মিরর ব্যবহার করতে স্ব-হোস্ট করা সার্ভারের URL লিখুন। কী-এর চেয়ে URL অগ্রাধিকার পাবে।</string>
     <string name="settings_metadata_key_from_phone">অন্য ডিভাইস থেকে কী নিন</string>
     <string name="settings_metadata_key_from_phone_desc">যেকোনো ডিভাইসের — ফোন, কম্পিউটার বা অন্য টিভি — ব্রাউজারে ঠিকানা খুলুন, সেখানে TMDB-তে সাইন ইন করে কী পাঠান। রিমোটে কিছু লিখতে হবে না।</string>
     <string name="settings_metadata_key_received">TMDB কী পাওয়া গেছে</string>
@@ -176,7 +178,7 @@
     <string name="settings_metadata_provider_only">শুধু প্রদানকারী</string>
     <string name="settings_metadata_provider_plus_tmdb">প্রদানকারী + TMDB</string>
     <string name="settings_metadata_tmdb_only">শুধু TMDB</string>
-    <string name="settings_tier_default">ডিফল্ট (শেয়ার করা)</string>
+    <string name="settings_tier_default">অন্তর্নির্মিত পরিষেবা</string>
     <string name="settings_tier_key">আপনার TMDB কী</string>
     <string name="settings_tier_self_host">স্ব-হোস্ট করা</string>
     <string name="settings_title">সেটিংস</string>
@@ -730,6 +732,7 @@
     <string name="settings_sources_deleting">মুছে ফেলা হচ্ছে…</string>
     <string name="settings_sources_resync">পুনরায় সিঙ্ক করুন</string>
     <string name="settings_sources_delete_title">“<xliff:g id="name">%1$s</xliff:g>” মুছবেন?</string>
+    <string name="settings_sources_place">মোট <xliff:g id="total">%2$d</xliff:g>টির মধ্যে <xliff:g id="position">%1$d</xliff:g> নম্বর প্লেলিস্ট। একসঙ্গে একাধিক প্লেলিস্ট দেখালে সেগুলো এই ক্রমেই দেখা যায়।</string>
     <string name="settings_sources_delete_message">এতে উৎসটি এবং এর সব চ্যানেল, সিনেমা ও সিরিজ প্রতিটি প্রোফাইল থেকে সরানো হবে। এগুলোর পছন্দের তালিকা, দেখার ইতিহাস ও যেখানে থেমেছিলেন সেই অবস্থানও মুছে যাবে। ডাউনলোড ও রেকর্ডিং থেকে যাবে।</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
@@ -1007,6 +1010,10 @@
     <string name="settings_move_category_new">＋ নতুন বিভাগ…</string>
     <string name="settings_move_category_keep">“<xliff:g id="name">%1$s</xliff:g>”-এও রাখুন</string>
     <string name="settings_move_category_action">সরান</string>
+    <string name="settings_linked_folders">লিঙ্ক করা ফোল্ডার</string>
+    <string name="settings_linked_folders_description">টিক দেওয়া ফোল্ডারগুলোর সব কনটেন্ট “<xliff:g id="name">%1$s</xliff:g>” বিভাগেও দেখা যায়। আপনার প্রোভাইডার পরে যা যোগ করেন তাও দেখা যায়। লক করা ফোল্ডার লকই থাকে।</string>
+    <string name="settings_link_folder">নিজের বিভাগে যোগ করুন</string>
+    <string name="settings_link_folder_description">“<xliff:g id="name">%1$s</xliff:g>” ফোল্ডারটি নিজের জায়গায় থাকে। এর সব কনটেন্ট আপনার বেছে নেওয়া বিভাগেও দেখা যায়। আপনার প্রোভাইডার পরে যা যোগ করেন তাও দেখা যায়।</string>
     <string name="settings_dns_description">ডোমেইন লুকআপের জন্য একটি কাস্টম DNS সার্ভার ব্যবহার করুন</string>
     <string name="settings_dns_toggle_description">OwnTV ও ExoPlayer-এর জন্য কাস্টম DNS ব্যবহার করুন। mpv সিস্টেমের DNS ব্যবহার করে।</string>
     <string name="settings_dns_use_custom">কাস্টম DNS ব্যবহার করুন</string>

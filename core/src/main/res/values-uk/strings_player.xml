@@ -69,6 +69,7 @@
     <string name="player_subtitle_folder_auto_description">Фільм чи серія без власних субтитрів отримує єдиний файл звідси, що збігається з назвою. Якщо збігаються кілька, жоден не завантажується.</string>
     <string name="player_no_tracks">Доріжок немає.</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · зображення</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · телетекст</string>
     <string name="player_av_sync">Синхронізація аудіо/відео</string>
     <string name="player_av_sync_remember">Запам’ятати цю затримку</string>
     <string name="player_av_sync_tunneled">У тунельному режимі затримка звуку <xliff:g id="delay">%1$s</xliff:g> не застосовується.</string>

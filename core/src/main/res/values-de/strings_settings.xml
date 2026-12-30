@@ -146,19 +146,21 @@
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> übrig</item>
     </plurals>
     <string name="settings_metadata_active_source">Aktive Quelle</string>
-    <string name="settings_metadata_shared_worker_description">OwnTV Worker · keine Einrichtung</string>
+    <string name="settings_metadata_direct_description">Direkt von TMDB · keine Einrichtung nötig</string>
+    <string name="settings_metadata_worker_description">TMDB ist nicht direkt erreichbar · Verbindung über den OwnTV-Server</string>
+    <string name="settings_metadata_built_in">Integriert</string>
     <string name="settings_metadata_connection">Verbindung</string>
     <string name="settings_metadata_remote_advanced">Erweiterte TMDB-Daten abrufen</string>
-    <string name="settings_metadata_remote_advanced_description">Verwende deinen eigenen TMDB-API-Schlüssel oder einen selbst gehosteten Worker statt der gemeinsamen Standardeinstellung.</string>
+    <string name="settings_metadata_remote_advanced_description">Verwende statt des integrierten Dienstes deinen eigenen TMDB-API-Schlüssel oder deinen eigenen Server.</string>
     <string name="settings_metadata_key_label">Schlüssel</string>
     <string name="settings_metadata_server_label">Server</string>
     <string name="settings_metadata_clear_advanced_title">Eigenen Schlüssel nicht mehr verwenden?</string>
-    <string name="settings_metadata_clear_advanced_message">Ihr TMDB-API-Schlüssel und die Adresse Ihres eigenen Servers werden von diesem Gerät gelöscht, und OwnTV kehrt zum integrierten gemeinsamen Dienst mit seinem Tagesanteil zurück.</string>
-    <string name="settings_metadata_fair_share">Der integrierte Metadatendienst wird von allen OwnTV-Nutzern gemeinsam genutzt, daher erhält jedes Gerät täglich seinen eigenen Anteil. Wenn Ihr Anteil aufgebraucht ist, pausieren Poster und Beschreibungen, bis er wieder aufgefüllt wird — die Informationen aus Ihrer eigenen Playlist funktionieren weiterhin normal. Ein eigener TMDB-API-Schlüssel oder Server hebt diese Beschränkung auf: Er ist kostenlos, und ein persönlicher Schlüssel hat praktisch kein Limit.</string>
-    <string name="settings_metadata_limit_reached">Tagesanteil an Metadaten aufgebraucht — fügen Sie unter Einstellungen → Metadaten Ihren eigenen TMDB-Schlüssel hinzu, um diese Beschränkung aufzuheben.</string>
+    <string name="settings_metadata_clear_advanced_message">Dein TMDB-API-Schlüssel und die Adresse deines eigenen Servers werden von diesem Gerät gelöscht. OwnTV verwendet dann wieder den integrierten Dienst.</string>
+    <string name="settings_metadata_fair_share">In diesem Netzwerk ist TMDB nicht direkt erreichbar. Deshalb leitet der OwnTV-Server die Anfragen weiter. Da alle diesen Server nutzen, gilt für jedes Gerät ein Limit pro Minute, Stunde und Tag. Ist ein Limit erreicht, werden TMDB-Details erst im nächsten Zeitraum wieder abgerufen. Die Angaben aus deinen Wiedergabelisten bleiben verfügbar. Sobald TMDB wieder direkt erreichbar ist, werden die Reihen „Beliebt“, „Am besten bewertet“ und „Neu im Kino und im TV“ auf dem Startbildschirm wieder aktualisiert.</string>
+    <string name="settings_metadata_limit_reached">Abruf von TMDB-Details pausiert. Das Kontingent dieses Geräts auf dem OwnTV-Server ist aufgebraucht. Angaben aus deinen Wiedergabelisten bleiben verfügbar.</string>
     <string name="settings_metadata_language">Metadatensprache</string>
     <string name="settings_metadata_language_description">Sprache für Handlungen, Genres und Titel von TMDB. Felder, die TMDB nicht übersetzt hat, bleiben auf Englisch. Details werden pro Sprache zwischengespeichert, das Zurückwechseln erfolgt daher sofort.</string>
-    <string name="settings_metadata_server_description">Lassen Sie beide Felder leer, um den integrierten gemeinsamen Server zu verwenden (keine Einrichtung erforderlich). Geben Sie Ihren eigenen TMDB-API-Schlüssel ein, um TMDB direkt aufzurufen, oder die URL eines selbst gehosteten Servers, um Ihren eigenen Proxy/Spiegelserver zu verwenden. Eine URL hat Vorrang vor einem Schlüssel.</string>
+    <string name="settings_metadata_server_description">Lass beide Felder leer, um den integrierten Dienst ohne Einrichtung zu nutzen. Gib deinen eigenen TMDB-API-Schlüssel ein, um TMDB direkt aufzurufen, oder die URL deines eigenen Servers, um deinen Proxy oder Spiegelserver zu nutzen. Die URL hat Vorrang vor dem Schlüssel.</string>
     <string name="settings_metadata_key_from_phone">Schlüssel von einem anderen Gerät holen</string>
     <string name="settings_metadata_key_from_phone_desc">Öffnen Sie die Adresse im Browser eines beliebigen Geräts – Smartphone, Computer oder ein anderer Fernseher –, melden Sie sich dort bei TMDB an und senden Sie den Schlüssel herüber. Nichts mit der Fernbedienung zu tippen.</string>
     <string name="settings_metadata_key_received">TMDB-Schlüssel empfangen</string>
@@ -176,7 +178,7 @@
     <string name="settings_metadata_provider_only">Nur Anbieter</string>
     <string name="settings_metadata_provider_plus_tmdb">Anbieter + TMDB</string>
     <string name="settings_metadata_tmdb_only">Nur TMDB</string>
-    <string name="settings_tier_default">Standard (gemeinsam)</string>
+    <string name="settings_tier_default">Integrierter Dienst</string>
     <string name="settings_tier_key">Ihr TMDB-Schlüssel</string>
     <string name="settings_tier_self_host">Selbst gehostet</string>
     <string name="settings_title">Einstellungen</string>
@@ -730,6 +732,7 @@
     <string name="settings_sources_deleting">WIRD GELÖSCHT…</string>
     <string name="settings_sources_resync">Erneut synchronisieren</string>
     <string name="settings_sources_delete_title">„<xliff:g id="name">%1$s</xliff:g>“ löschen?</string>
+    <string name="settings_sources_place">Wiedergabeliste <xliff:g id="position">%1$d</xliff:g> von <xliff:g id="total">%2$d</xliff:g>. Werden mehrere Wiedergabelisten zusammen angezeigt, gilt diese Reihenfolge.</string>
     <string name="settings_sources_delete_message">Dadurch werden die Quelle sowie alle zugehörigen Sender, Filme und Serien aus jedem Profil entfernt. Auch ihre Favoriten, ihr Wiedergabeverlauf und die gemerkten Positionen werden gelöscht. Downloads und Aufnahmen bleiben.</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
@@ -1007,6 +1010,10 @@
     <string name="settings_move_category_new">＋ Neue Kategorie…</string>
     <string name="settings_move_category_keep">Auch in „<xliff:g id="name">%1$s</xliff:g>“ behalten</string>
     <string name="settings_move_category_action">Verschieben</string>
+    <string name="settings_linked_folders">Verknüpfte Ordner</string>
+    <string name="settings_linked_folders_description">Alle Inhalte der markierten Ordner erscheinen auch in „<xliff:g id="name">%1$s</xliff:g>“, auch alles, was dein Anbieter später hinzufügt. Gesperrte Ordner bleiben gesperrt.</string>
+    <string name="settings_link_folder">Zu eigener Kategorie hinzufügen</string>
+    <string name="settings_link_folder_description">„<xliff:g id="name">%1$s</xliff:g>“ bleibt an seinem Platz. Alle Inhalte des Ordners erscheinen auch in der gewählten Kategorie, auch alles, was dein Anbieter später hinzufügt.</string>
     <string name="settings_dns_description">Einen benutzerdefinierten DNS-Server für Domainabfragen verwenden</string>
     <string name="settings_dns_toggle_description">Eigenen DNS-Server für OwnTV und ExoPlayer verwenden. mpv nutzt den DNS-Server des Systems.</string>
     <string name="settings_dns_use_custom">Benutzerdefiniertes DNS verwenden</string>

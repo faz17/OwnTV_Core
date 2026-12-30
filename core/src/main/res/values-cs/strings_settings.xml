@@ -148,19 +148,21 @@
         <item quantity="other">zbývá <xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g></item>
     </plurals>
     <string name="settings_metadata_active_source">Aktivní zdroj</string>
-    <string name="settings_metadata_shared_worker_description">OwnTV Worker · bez nastavování</string>
+    <string name="settings_metadata_direct_description">Přímo z TMDB · bez nastavení</string>
+    <string name="settings_metadata_worker_description">TMDB není přímo dostupná · připojení přes server OwnTV</string>
+    <string name="settings_metadata_built_in">Vestavěná</string>
     <string name="settings_metadata_connection">Připojení</string>
     <string name="settings_metadata_remote_advanced">Získat pokročilé údaje TMDB</string>
-    <string name="settings_metadata_remote_advanced_description">Použijte vlastní klíč TMDB API nebo vlastní Worker místo společného výchozího.</string>
+    <string name="settings_metadata_remote_advanced_description">Místo vestavěné služby použijte vlastní klíč API TMDB nebo vlastní server.</string>
     <string name="settings_metadata_key_label">Klíč</string>
     <string name="settings_metadata_server_label">Server</string>
     <string name="settings_metadata_clear_advanced_title">Přestat používat vlastní klíč?</string>
-    <string name="settings_metadata_clear_advanced_message">Váš klíč API TMDB a adresa vlastního serveru budou z tohoto zařízení smazány a OwnTV se vrátí k vestavěné sdílené službě s jejím denním podílem.</string>
-    <string name="settings_metadata_fair_share">Vestavěnou službu metadat sdílejí všichni uživatelé OwnTV, takže každé zařízení dostává každý den vlastní podíl. Pokud svůj podíl vyčerpáte, plakáty a popisy se pozastaví, dokud se podíl neobnoví — informace z vaší vlastní playlistu fungují dál normálně. Přidání vlastního klíče API TMDB nebo serveru toto omezení odstraní: je zdarma a osobní klíč prakticky žádný limit nemá.</string>
-    <string name="settings_metadata_limit_reached">Denní podíl metadat je vyčerpán — přidejte v Nastavení → Metadata vlastní klíč TMDB a toto omezení zmizí.</string>
+    <string name="settings_metadata_clear_advanced_message">Z tohoto zařízení se smaže váš klíč API TMDB a adresa vlastního serveru. OwnTV se vrátí k vestavěné službě.</string>
+    <string name="settings_metadata_fair_share">V této síti se nelze připojit přímo k TMDB, proto požadavky předává server OwnTV. Server sdílejí všichni, takže každé zařízení má limit na minutu, hodinu a den. Po vyčerpání limitu se načítání podrobností z TMDB pozastaví až do jeho obnovení. Informace z playlistů zůstávají dostupné. Řádky „Oblíbené“, „Nejlépe hodnocené“ a „Novinky v kinech a v TV“ na domovské obrazovce se začnou znovu aktualizovat, jakmile bude TMDB přímo dostupná.</string>
+    <string name="settings_metadata_limit_reached">Načítání podrobností z TMDB je pozastaveno. Toto zařízení vyčerpalo svůj limit na serveru OwnTV. Informace z playlistů jsou stále dostupné.</string>
     <string name="settings_metadata_language">Jazyk metadat</string>
     <string name="settings_metadata_language_description">Jazyk popisů, žánrů a názvů z TMDB. Pole, která TMDB nepřeložilo, zůstanou anglicky. Podrobnosti se ukládají do mezipaměti pro každý jazyk, takže přepnutí zpět je okamžité.</string>
-    <string name="settings_metadata_server_description">Chcete-li použít integrovaný sdílený server bez dalšího nastavení, ponechte obě pole prázdná. Chcete-li volat TMDB přímo, zadejte vlastní klíč API TMDB. Případně zadejte URL vlastního serveru a používejte vlastní proxy či zrcadlo. URL má přednost před klíčem.</string>
+    <string name="settings_metadata_server_description">Chcete-li použít vestavěnou službu bez dalšího nastavení, ponechte obě pole prázdná. Chcete-li volat TMDB přímo, zadejte vlastní klíč API TMDB. Případně zadejte URL vlastního serveru a používejte vlastní proxy či zrcadlo. URL má přednost před klíčem.</string>
     <string name="settings_metadata_key_from_phone">Získat klíč z jiného zařízení</string>
     <string name="settings_metadata_key_from_phone_desc">Otevřete adresu v prohlížeči libovolného zařízení — telefonu, počítače nebo jiné televize —, přihlaste se tam k TMDB a pošlete klíč. Nic se nepíše ovladačem.</string>
     <string name="settings_metadata_key_received">Klíč TMDB přijat</string>
@@ -178,7 +180,7 @@
     <string name="settings_metadata_provider_only">Pouze poskytovatel</string>
     <string name="settings_metadata_provider_plus_tmdb">Poskytovatel + TMDB</string>
     <string name="settings_metadata_tmdb_only">Pouze TMDB</string>
-    <string name="settings_tier_default">Výchozí (sdílené)</string>
+    <string name="settings_tier_default">Vestavěná služba</string>
     <string name="settings_tier_key">Váš klíč TMDB</string>
     <string name="settings_tier_self_host">Vlastní server</string>
     <string name="settings_title">Nastavení</string>
@@ -740,6 +742,7 @@
     <string name="settings_sources_deleting">ODSTRAŇOVÁNÍ…</string>
     <string name="settings_sources_resync">Opět synchronizovat</string>
     <string name="settings_sources_delete_title">Odstranit „<xliff:g id="name">%1$s</xliff:g>“?</string>
+    <string name="settings_sources_place">Playlist <xliff:g id="position">%1$d</xliff:g> z <xliff:g id="total">%2$d</xliff:g>. Když se zobrazí více playlistů najednou, řadí se v tomto pořadí.</string>
     <string name="settings_sources_delete_message">Tímto se ze všech profilů odstraní zdroj a všechny jeho kanály, filmy a seriály. Zmizí i jejich položky v oblíbených, historie sledování a uložené pozice. Stažené soubory a nahrávky zůstanou.</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
@@ -1043,6 +1046,10 @@
     <string name="settings_move_category_new">＋ Nová kategorie…</string>
     <string name="settings_move_category_keep">Ponechat i v kategorii „<xliff:g id="name">%1$s</xliff:g>“</string>
     <string name="settings_move_category_action">Přesunout</string>
+    <string name="settings_linked_folders">Propojené složky</string>
+    <string name="settings_linked_folders_description">Veškerý obsah zaškrtnutých složek se zobrazí i v kategorii „<xliff:g id="name">%1$s</xliff:g>“, včetně toho, co poskytovatel přidá později. Zamčené složky zůstanou zamčené.</string>
+    <string name="settings_link_folder">Přidat do vlastní kategorie</string>
+    <string name="settings_link_folder_description">Složka „<xliff:g id="name">%1$s</xliff:g>“ zůstane na svém místě. Veškerý její obsah se zobrazí i ve vybrané kategorii, včetně toho, co poskytovatel přidá později.</string>
     <string name="settings_dns_description">Používat k vyhledávání domén vlastní server DNS</string>
     <string name="settings_dns_toggle_description">Použít vlastní DNS pro OwnTV a ExoPlayer. mpv používá systémové DNS.</string>
     <string name="settings_dns_use_custom">Používat vlastní DNS</string>

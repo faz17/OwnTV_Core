@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
 import tv.own.owntv.core.database.dao.ChannelDao
@@ -68,6 +70,9 @@ class UserDataResolver(
     private val tombstoneDao: TombstoneDao,
     private val db: tv.own.owntv.core.database.OwnTVDatabase,
 ) {
+
+    /** Guards every change of the waiting list. Never held by two of these calls at once: not reentrant. */
+    private val pendingLock = Mutex()
 
     // --- deletions (v36) -------------------------------------------------------------------------
     //
@@ -349,7 +354,7 @@ class UserDataResolver(
     }
 
     /** Appends records to the pending set (de-duplicated by content), so they heal on a later resolve. */
-    private suspend fun addPending(extra: JSONArray) {
+    private suspend fun addPending(extra: JSONArray): Unit = pendingLock.withLock {
         context.pendingStore.edit { prefs ->
             val existing = prefs[PENDING_KEY]?.let { runCatching { JSONArray(it) }.getOrNull() } ?: JSONArray()
             val seen = HashSet<String>()
@@ -363,7 +368,7 @@ class UserDataResolver(
     }
 
     /** Forgets what still waits for an item of [sourceId], once that playlist is deleted: it can never arrive. */
-    suspend fun dropPending(sourceId: Long) {
+    suspend fun dropPending(sourceId: Long): Unit = pendingLock.withLock {
         context.pendingStore.edit { prefs ->
             val waiting = prefs[PENDING_KEY]?.let { runCatching { JSONArray(it) }.getOrNull() } ?: return@edit
             val kept = JSONArray()
@@ -414,16 +419,16 @@ class UserDataResolver(
      * sync and after a show's episodes load; resolved records are inserted (idempotently — the user
      * data tables have unique (profile, type, item) indices) and removed from the pending set.
      */
-    suspend fun resolvePending(): Int {
-        val raw = context.pendingStore.data.first()[PENDING_KEY] ?: return 0
-        val entries = runCatching { JSONArray(raw) }.getOrNull() ?: return 0
-        if (entries.length() == 0) return 0
+    suspend fun resolvePending(): Int = pendingLock.withLock {
+        val raw = context.pendingStore.data.first()[PENDING_KEY] ?: return@withLock 0
+        val entries = runCatching { JSONArray(raw) }.getOrNull() ?: return@withLock 0
+        if (entries.length() == 0) return@withLock 0
 
         val (remaining, refused) = resolveAllChunked(entries)
         context.pendingStore.edit { prefs ->
             if (remaining.length() == 0) prefs.remove(PENDING_KEY) else prefs[PENDING_KEY] = remaining.toString()
         }
-        return refused
+        refused
     }
 
     /**

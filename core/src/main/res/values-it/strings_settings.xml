@@ -147,19 +147,21 @@
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> rimanenti</item>
     </plurals>
     <string name="settings_metadata_active_source">Sorgente attiva</string>
-    <string name="settings_metadata_shared_worker_description">OwnTV Worker · nessuna configurazione</string>
+    <string name="settings_metadata_direct_description">Direttamente da TMDB · nessuna configurazione</string>
+    <string name="settings_metadata_worker_description">Accesso diretto a TMDB non disponibile · in uso il server di OwnTV</string>
+    <string name="settings_metadata_built_in">Integrato</string>
     <string name="settings_metadata_connection">Connessione</string>
     <string name="settings_metadata_remote_advanced">Ottieni informazioni TMDB avanzate</string>
-    <string name="settings_metadata_remote_advanced_description">Usa la tua chiave API TMDB o un Worker self-hosted invece del servizio condiviso predefinito.</string>
+    <string name="settings_metadata_remote_advanced_description">Usa la tua chiave API TMDB o il tuo server al posto del servizio integrato.</string>
     <string name="settings_metadata_key_label">Chiave</string>
     <string name="settings_metadata_server_label">Server</string>
     <string name="settings_metadata_clear_advanced_title">Smettere di usare la tua chiave?</string>
-    <string name="settings_metadata_clear_advanced_message">La tua chiave API TMDB e l’indirizzo del tuo server verranno eliminati da questo dispositivo e OwnTV tornerà al servizio condiviso integrato con la sua quota giornaliera.</string>
-    <string name="settings_metadata_fair_share">Il servizio di metadati integrato è condiviso da tutti gli utenti di OwnTV, quindi ogni dispositivo riceve ogni giorno la propria quota. Se esaurisci la tua quota, locandine e descrizioni si interrompono finché non viene rinnovata: le informazioni della tua playlist continuano a funzionare normalmente. Aggiungere una tua chiave API TMDB o un tuo server elimina il limite: è gratuito e una chiave personale non ha praticamente alcun limite.</string>
-    <string name="settings_metadata_limit_reached">Quota giornaliera di metadati esaurita: aggiungi la tua chiave TMDB in Impostazioni → Metadati per eliminare questo limite.</string>
+    <string name="settings_metadata_clear_advanced_message">La tua chiave API TMDB e l’indirizzo del tuo server verranno eliminati da questo dispositivo. OwnTV tornerà a usare il servizio integrato.</string>
+    <string name="settings_metadata_fair_share">Su questa rete non è possibile raggiungere direttamente TMDB, quindi le richieste passano dal server di OwnTV. Poiché tutti usano lo stesso server, ogni dispositivo ha un limite al minuto, all’ora e al giorno. Se si raggiunge un limite, il recupero dei dettagli di TMDB viene sospeso fino al rinnovo della quota. Le informazioni delle playlist restano disponibili. Le righe “Popolari”, “I più apprezzati” e “Novità al cinema e in TV” della schermata Home torneranno ad aggiornarsi quando sarà ripristinato l’accesso diretto a TMDB.</string>
+    <string name="settings_metadata_limit_reached">Recupero dei dettagli di TMDB sospeso. Questo dispositivo ha esaurito la sua quota sul server di OwnTV. Le informazioni delle playlist restano disponibili.</string>
     <string name="settings_metadata_language">Lingua dei metadati</string>
     <string name="settings_metadata_language_description">Lingua di trame, generi e titoli da TMDB. I campi che TMDB non ha tradotto restano in inglese. I dettagli vengono memorizzati nella cache per lingua, quindi tornare indietro è immediato.</string>
-    <string name="settings_metadata_server_description">Lascia entrambi i campi vuoti per usare il server condiviso integrato (senza configurazione). Inserisci la tua chiave API TMDB per contattare direttamente TMDB oppure l\'URL di un server autogestito per usare un proxy/mirror personale. L\'URL ha la priorità sulla chiave.</string>
+    <string name="settings_metadata_server_description">Lascia entrambi i campi vuoti per usare il servizio integrato (senza configurazione). Inserisci la tua chiave API TMDB per contattare direttamente TMDB oppure l\'URL di un server autogestito per usare un proxy/mirror personale. L\'URL ha la priorità sulla chiave.</string>
     <string name="settings_metadata_key_from_phone">Ottieni la chiave da un altro dispositivo</string>
     <string name="settings_metadata_key_from_phone_desc">Apri l’indirizzo nel browser di qualsiasi dispositivo — telefono, computer o un’altra TV —, accedi a TMDB e invia la chiave. Niente da digitare con il telecomando.</string>
     <string name="settings_metadata_key_received">Chiave TMDB ricevuta</string>
@@ -177,7 +179,7 @@
     <string name="settings_metadata_provider_only">Solo fornitore</string>
     <string name="settings_metadata_provider_plus_tmdb">Fornitore + TMDB</string>
     <string name="settings_metadata_tmdb_only">Solo TMDB</string>
-    <string name="settings_tier_default">Predefinita (condivisa)</string>
+    <string name="settings_tier_default">Servizio integrato</string>
     <string name="settings_tier_key">La tua chiave TMDB</string>
     <string name="settings_tier_self_host">Autogestito</string>
     <string name="settings_title">Impostazioni</string>
@@ -735,6 +737,7 @@
     <string name="settings_sources_deleting">ELIMINAZIONE…</string>
     <string name="settings_sources_resync">Risincronizza</string>
     <string name="settings_sources_delete_title">Eliminare “<xliff:g id="name">%1$s</xliff:g>”?</string>
+    <string name="settings_sources_place">Playlist <xliff:g id="position">%1$d</xliff:g> di <xliff:g id="total">%2$d</xliff:g>. Quando più playlist sono visualizzate insieme, seguono questo ordine.</string>
     <string name="settings_sources_delete_message">Questa operazione rimuove la fonte e tutti i relativi canali, film e serie da ogni profilo. Vengono eliminati anche i relativi preferiti, la cronologia di visione e i punti di ripresa. Download e registrazioni restano.</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
@@ -1025,6 +1028,10 @@
     <string name="settings_move_category_new">＋ Nuova categoria…</string>
     <string name="settings_move_category_keep">Mantieni anche in “<xliff:g id="name">%1$s</xliff:g>”</string>
     <string name="settings_move_category_action">Sposta</string>
+    <string name="settings_linked_folders">Cartelle collegate</string>
+    <string name="settings_linked_folders_description">Tutto il contenuto delle cartelle selezionate compare anche in “<xliff:g id="name">%1$s</xliff:g>”, compreso ciò che il fornitore aggiungerà in seguito. Le cartelle bloccate restano bloccate.</string>
+    <string name="settings_link_folder">Aggiungi a una mia categoria</string>
+    <string name="settings_link_folder_description">“<xliff:g id="name">%1$s</xliff:g>” resta al suo posto. Tutto il suo contenuto compare anche nella categoria che scegli, compreso ciò che il fornitore aggiungerà in seguito.</string>
     <string name="settings_dns_description">Usa un server DNS personalizzato per le ricerche dei domini</string>
     <string name="settings_dns_toggle_description">Usa un DNS personalizzato per OwnTV ed ExoPlayer. mpv usa il DNS di sistema.</string>
     <string name="settings_dns_use_custom">Usa DNS personalizzato</string>

@@ -51,10 +51,6 @@ interface SubtitleDao {
     @Query("SELECT * FROM subtitle_cache WHERE id = :id LIMIT 1")
     suspend fun cacheById(id: Long): SubtitleCacheEntity?
 
-    /** Local-file dedupe: re-importing the same file reuses the managed copy. */
-    @Query("SELECT * FROM subtitle_cache WHERE source = 'LOCAL' AND fileName = :fileName LIMIT 1")
-    suspend fun findLocalByFileName(fileName: String): SubtitleCacheEntity?
-
     /** Every local copy made from a file of this name — two different files may share one. */
     @Query("SELECT * FROM subtitle_cache WHERE source = 'LOCAL' AND fileName = :fileName")
     suspend fun localsByFileName(fileName: String): List<SubtitleCacheEntity>

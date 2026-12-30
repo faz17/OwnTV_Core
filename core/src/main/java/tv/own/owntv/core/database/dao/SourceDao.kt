@@ -8,6 +8,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+import tv.own.owntv.core.content.movedPlaylist
 import tv.own.owntv.core.database.entity.ProfileSourceCrossRef
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.HlsSupport
@@ -90,6 +91,22 @@ interface SourceDao {
 
     @Query("UPDATE sources SET sortOrder = :place WHERE id = :id")
     suspend fun setSortOrder(id: Long, place: Int)
+
+    /**
+     * Moves a playlist one place up or down in the list of [among], the playlists on screen; the ones a
+     * profile does not have keep their places. Every place is written anew, so equal numbers cannot stick.
+     * False at either end.
+     */
+    @Transaction
+    suspend fun move(id: Long, up: Boolean, among: List<Long>): Boolean {
+        val before = getAllOnce()
+        val all = before.map { it.id }
+        val moved = movedPlaylist(all.filter { it in among }, id, up)?.iterator() ?: return false
+        val places = before.associate { it.id to it.sortOrder }
+        all.map { if (it in among) moved.next() else it }
+            .forEachIndexed { place, one -> if (places[one] != place) setSortOrder(one, place) }
+        return true
+    }
 
     @Update
     suspend fun update(source: SourceEntity)

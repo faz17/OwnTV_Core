@@ -607,7 +607,7 @@ class EpgRepository(
                 "parseMs=${parsedAt - startedAt - writeMs} writeMs=$writeMs pruneMs=$pruneMs " +
                 "analyzeMs=${totalMs - (parsedAt - startedAt) - pruneMs} totalMs=$totalMs"
         }
-        if (!complete) throw IncompleteGuideException(processedCount, interruption)
+        if (!complete) throw IncompleteGuideException(processedCount, interruption, feed?.endsBetweenEntries == true)
         writtenCount
     }
 
@@ -737,9 +737,12 @@ class EpgRepository(
      * closing tag ([unclosed]), which a server that gave up halfway and a feed that never writes the tag
      * have in common. The message is a stable comparison key, as above.
      */
-    class IncompleteGuideException(val programmes: Int, cause: Exception?) :
+    class IncompleteGuideException(val programmes: Int, cause: Exception?, endsBetweenEntries: Boolean = false) :
         java.io.IOException(cause?.message ?: "Guide ended before its closing tag", cause) {
         val unclosed: Boolean get() = cause == null
+
+        /** Nothing is wrong with what came but the missing closing tag: no break, and no entry cut off. */
+        val onlyUnclosed: Boolean = cause == null && endsBetweenEntries && programmes > 0
     }
 
     /**

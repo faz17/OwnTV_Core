@@ -83,7 +83,7 @@ interface TrendingDao {
     private fun validateReplacement(state: TrendingSnapshotEntity, items: List<TrendingItemEntity>) {
         require(state.itemCount == items.size)
         require(state.lastAttemptStatus == TrendingAttemptStatus.SUCCESS)
-        require(items.size <= MAX_TRENDING_ITEMS)
+        require(items.size <= if (state.feed == TRENDING_FEED) MAX_TRENDING_ITEMS else 2 * MAX_ITEMS_PER_MEDIA_TYPE)
         require(items.map { it.position } == items.indices.toList())
         require(items.all { it.sourceId == state.sourceId && it.feed == state.feed && it.generationId == state.generationId })
         require(items.all { it.mediaType == MediaType.MOVIE || it.mediaType == MediaType.SERIES })

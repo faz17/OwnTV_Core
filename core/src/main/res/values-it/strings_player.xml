@@ -66,6 +66,7 @@
     <string name="player_subtitle_folder_auto_description">Un film o un episodio senza sottotitoli propri riceve l\'unico file di qui che corrisponde al suo nome. Se ne corrispondono diversi, non ne viene caricato nessuno.</string>
     <string name="player_no_tracks">Nessuna traccia disponibile.</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · immagine</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · televideo</string>
     <string name="player_av_sync">Sincronizzazione A/V</string>
     <string name="player_av_sync_remember">Ricorda questo ritardo</string>
     <string name="player_av_sync_tunneled">Il ritardo audio di <xliff:g id="delay">%1$s</xliff:g> non viene applicato con il tunneling attivo.</string>
@@ -115,6 +116,7 @@
     <string name="player_error_file_corrupt">Il file di questo video è danneggiato o non valido e non può essere riprodotto.</string>
     <string name="player_error_multiple_videos">Non è stato possibile riprodurre più video. La fonte potrebbe non essere disponibile oppure i file potrebbero essere danneggiati.</string>
     <string name="player_error_decoder_busy">Il decoder video di questo televisore è occupato. Riprova tra poco.</string>
+    <string name="player_error_decoder_busy_mobile">Il decoder video di questo dispositivo è occupato. Riprova tra poco.</string>
     <string name="player_error_no_internet">Nessuna connessione a Internet. Controlla la rete e riprova.</string>
     <string name="player_error_stream_unavailable">Impossibile riprodurre questo flusso. La fonte potrebbe essere offline o utilizzare un formato non supportato. <xliff:g id="hint">%1$s</xliff:g></string>
     <string name="player_error_account_in_use">Questo account è già in riproduzione su un altro dispositivo o app. Interrompila lì, poi premi Riprova.</string>

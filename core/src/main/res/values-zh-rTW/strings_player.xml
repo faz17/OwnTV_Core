@@ -66,6 +66,7 @@
     <string name="player_subtitle_folder_auto_description">沒有自帶字幕的電影或劇集會載入此處與其名稱相符的唯一檔案。若有多個檔案相符，則不會載入任何檔案。</string>
     <string name="player_no_tracks">沒有可用的軌道。</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · 圖像型</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · 電傳視訊</string>
     <string name="player_av_sync">音訊／視訊同步</string>
     <string name="player_av_sync_remember">記住此延遲</string>
     <string name="player_av_sync_tunneled">啟用通道播放時，音訊延遲 <xliff:g id="delay">%1$s</xliff:g> 不會生效。</string>
@@ -115,6 +116,7 @@
     <string name="player_error_file_corrupt">此影片的檔案格式有誤或已損毀，因此無法播放。</string>
     <string name="player_error_multiple_videos">多個視訊均無法播放。來源可能無法使用，或檔案已損毀。</string>
     <string name="player_error_decoder_busy">此電視的視訊解碼器忙碌中。請稍後再試。</string>
+    <string name="player_error_decoder_busy_mobile">此裝置的視訊解碼器忙碌中。請稍後再試。</string>
     <string name="player_error_no_internet">沒有網際網路連線。請檢查網路後再試一次。</string>
     <string name="player_error_stream_unavailable">無法播放此串流。來源可能離線，或使用不支援的格式。<xliff:g id="hint">%1$s</xliff:g></string>
     <string name="player_error_account_in_use">此帳戶已在其他裝置或應用程式上播放。請在那裡停止播放，然後按「重試」。</string>

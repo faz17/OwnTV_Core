@@ -66,6 +66,7 @@
     <string name="player_subtitle_folder_auto_description">没有自带字幕的电影或剧集会加载此处与其名称匹配的唯一文件。若有多个文件匹配，则不加载任何文件。</string>
     <string name="player_no_tracks">没有可用轨道。</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · 图像</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · 图文电视</string>
     <string name="player_av_sync">音视频同步</string>
     <string name="player_av_sync_remember">记住此延迟</string>
     <string name="player_av_sync_tunneled">启用隧道播放时，音频延迟 <xliff:g id="delay">%1$s</xliff:g> 不生效。</string>
@@ -115,6 +116,7 @@
     <string name="player_error_file_corrupt">此视频文件格式异常或已损坏，无法播放。</string>
     <string name="player_error_multiple_videos">多个视频播放失败。源可能不可用，或文件已损坏。</string>
     <string name="player_error_decoder_busy">此电视的视频解码器正忙。请稍后重试。</string>
+    <string name="player_error_decoder_busy_mobile">此设备的视频解码器正忙。请稍后重试。</string>
     <string name="player_error_no_internet">无互联网连接。请检查网络并重试。</string>
     <string name="player_error_stream_unavailable">无法播放此流媒体。源可能已离线，或使用了不受支持的格式。<xliff:g id="hint">%1$s</xliff:g></string>
     <string name="player_error_account_in_use">此账户已在其他设备或应用上播放。请在那里停止播放，然后按“重试”。</string>

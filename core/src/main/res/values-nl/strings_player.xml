@@ -66,6 +66,7 @@
     <string name="player_subtitle_folder_auto_description">Een film of aflevering zonder eigen ondertitel krijgt het ene bestand hier dat bij de naam past. Passen er meerdere, dan wordt er geen geladen.</string>
     <string name="player_no_tracks">Geen sporen beschikbaar.</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · afbeelding</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · teletekst</string>
     <string name="player_av_sync">A/V-synchronisatie</string>
     <string name="player_av_sync_remember">Deze vertraging onthouden</string>
     <string name="player_av_sync_tunneled">De audiovertraging van <xliff:g id="delay">%1$s</xliff:g> geldt niet tijdens tunneling.</string>
@@ -115,6 +116,7 @@
     <string name="player_error_file_corrupt">Het bestand van deze video is ongeldig of beschadigd en kan niet worden afgespeeld.</string>
     <string name="player_error_multiple_videos">Meerdere video\'s konden niet worden afgespeeld. De bron is mogelijk niet beschikbaar of de bestanden zijn beschadigd.</string>
     <string name="player_error_decoder_busy">De videodecoder van deze tv is bezet. Probeer het zo nogmaals.</string>
+    <string name="player_error_decoder_busy_mobile">De videodecoder van dit apparaat is bezet. Probeer het zo nogmaals.</string>
     <string name="player_error_no_internet">Geen internetverbinding. Controleer je netwerk en probeer het opnieuw.</string>
     <string name="player_error_stream_unavailable">Kan deze stream niet afspelen. De bron is mogelijk offline of gebruikt een niet-ondersteunde indeling. <xliff:g id="hint">%1$s</xliff:g></string>
     <string name="player_error_account_in_use">Dit account speelt al af op een ander apparaat of in een andere app. Stop het daar en druk dan op Opnieuw proberen.</string>

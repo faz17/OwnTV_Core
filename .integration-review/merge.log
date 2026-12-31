@@ -1,0 +1,20 @@
+Auto-merging core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt
+Auto-merging core/src/main/java/tv/own/owntv/core/brand/AppIconSwitcher.kt
+Auto-merging core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt
+Auto-merging core/src/main/java/tv/own/owntv/core/profile/ProfileManager.kt
+Auto-merging core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt
+CONFLICT (content): Merge conflict in core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt
+Auto-merging core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt
+CONFLICT (content): Merge conflict in core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt
+Auto-merging core/src/main/res/values-it/strings.xml
+Auto-merging core/src/main/res/values-it/strings_settings.xml
+Auto-merging core/src/main/res/values/strings.xml
+Auto-merging core/src/main/res/values/strings_settings.xml
+Auto-merging core/src/test/java/tv/own/owntv/core/settings/SettingsBackupCoverageTest.kt
+Auto-merging player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt
+Auto-merging player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt
+CONFLICT (content): Merge conflict in player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt
+Auto-merging player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt
+Auto-merging tools/i18n/safe_literals.txt
+CONFLICT (content): Merge conflict in tools/i18n/safe_literals.txt
+Automatic merge failed; fix conflicts and then commit the result.

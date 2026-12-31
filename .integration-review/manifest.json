@@ -1,0 +1,80 @@
+{
+  "official": "a849365e3a5e0df92b14df2252aabf49d16848f7",
+  "customized": "5384ae2faa8ceccf6eefd78538329c4ef34c75f9",
+  "base": "d248530438ec4809928b3272c78b6c80c653e9a5",
+  "merge_exit": 1,
+  "conflicts": [
+    {
+      "path": "core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt",
+      "stages": {
+        "1": {
+          "mode": "100644",
+          "sha": "8a877079663114ec3bc60cbb0945ca15bdaab1d1"
+        },
+        "2": {
+          "mode": "100644",
+          "sha": "a010f1600b570be2a6ebb1b10394bd1d608bb228"
+        },
+        "3": {
+          "mode": "100644",
+          "sha": "349f03c2640789a6767ea65d82eb1520ce242ffd"
+        }
+      },
+      "report": "conflicts/000.txt"
+    },
+    {
+      "path": "core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt",
+      "stages": {
+        "1": {
+          "mode": "100644",
+          "sha": "e1b1a826d4fea7018924de4424937ff462f7f6e0"
+        },
+        "2": {
+          "mode": "100644",
+          "sha": "4e3ad6d11071395090ec370d221a4ea54be733fc"
+        },
+        "3": {
+          "mode": "100644",
+          "sha": "7694a81bac29e0e95f90e23fb2578e2dc2cd7028"
+        }
+      },
+      "report": "conflicts/001.txt"
+    },
+    {
+      "path": "player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt",
+      "stages": {
+        "1": {
+          "mode": "100644",
+          "sha": "edc3560de22e8266095c8c65e61cfc885cb5a0e2"
+        },
+        "2": {
+          "mode": "100644",
+          "sha": "c639989fb7437e4819fc1a3112a7c8a958777c9a"
+        },
+        "3": {
+          "mode": "100644",
+          "sha": "b982d56123912e70a8bca0bed82ca2504f3d185b"
+        }
+      },
+      "report": "conflicts/002.txt"
+    },
+    {
+      "path": "tools/i18n/safe_literals.txt",
+      "stages": {
+        "1": {
+          "mode": "100644",
+          "sha": "1795d16ee8fe7f4df7dca1dbe63315c97884144d"
+        },
+        "2": {
+          "mode": "100644",
+          "sha": "6063c89f1d660fc133e053071618e1d13cbf1c3d"
+        },
+        "3": {
+          "mode": "100644",
+          "sha": "090960b5387b049ba0ca27e815cb2639ed0f3471"
+        }
+      },
+      "report": "conflicts/003.txt"
+    }
+  ]
+}

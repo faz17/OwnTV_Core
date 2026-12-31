@@ -14,7 +14,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Checkout integrated Core
-        run: git checkout --detach 3064de62fac0fb19aa54eacc6d5a8dcd17c52790
+        run: git checkout --detach bfa26e2aceae5e5abdd6efe0768c05dbd6cebb1b
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

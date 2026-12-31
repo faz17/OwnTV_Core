@@ -317,7 +317,7 @@ class LiveTuneController(
         val token = ++tuneToken
         current = channel
         if (forceRetune) {
-            exoChannelId = null
+            exoChannel = null
             previewedChannelId = null
         }
         if (hidden) {

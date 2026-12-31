@@ -32,8 +32,9 @@ jobs:
           git fetch origin main feature/dispatcharr-source-switch
           git remote add upstream "https://github.com/ahXN00/${GITHUB_REPOSITORY#*/}.git"
           git fetch --no-tags upstream main
-          official="$(git rev-parse upstream/main)"
-          customized="$(git rev-parse origin/feature/dispatcharr-source-switch)"
+          official="a849365e3a5e0df92b14df2252aabf49d16848f7"
+          git fetch origin integration/core-dec30
+          customized="5384ae2faa8ceccf6eefd78538329c4ef34c75f9"
           base="$(git merge-base "$customized" "$official")"
           report="$(mktemp -d)"
           export report official customized base
@@ -77,7 +78,7 @@ jobs:
           PY
           if git rev-parse -q --verify MERGE_HEAD >/dev/null; then git merge --abort; fi
           git checkout --detach origin/main
-          branch="integration/upstream-review-20261218"
+          branch="integration/upstream-review-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           git switch -c "$branch"
           mkdir -p .integration-review
           cp -a "$report/." .integration-review/

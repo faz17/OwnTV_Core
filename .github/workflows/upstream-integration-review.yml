@@ -13,43 +13,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Apply Core resolutions
-        run: |
-          set -euo pipefail
-          cp -a resolutions "$RUNNER_TEMP/resolutions"
-          git config user.name "OwnTV integration"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin feature/dispatcharr-source-switch integration/core-dec30
-          git checkout --detach 5384ae2faa8ceccf6eefd78538329c4ef34c75f9
-          git merge --no-ff --no-commit a849365e3a5e0df92b14df2252aabf49d16848f7 || true
-          git rev-parse --verify MERGE_HEAD
-          git diff --name-only --diff-filter=U | sort > "$RUNNER_TEMP/actual"
-          cat > "$RUNNER_TEMP/expected" <<'EOF'
-          core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt
-          core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt
-          player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt
-          tools/i18n/safe_literals.txt
-          EOF
-          sort -o "$RUNNER_TEMP/expected" "$RUNNER_TEMP/expected"
-          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
-          cp "$RUNNER_TEMP/resolutions/0.txt" 'core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt'
-          git add 'core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt'
-          cp "$RUNNER_TEMP/resolutions/1.txt" 'core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt'
-          git add 'core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt'
-          cp "$RUNNER_TEMP/resolutions/2.txt" 'player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt'
-          git add 'player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt'
-          cp "$RUNNER_TEMP/resolutions/3.txt" 'tools/i18n/safe_literals.txt'
-          git add 'tools/i18n/safe_literals.txt'
-          test -z "$(git ls-files -u)"
-          git restore --source=5384ae2faa8ceccf6eefd78538329c4ef34c75f9 --staged --worktree -- .github/workflows
-          git commit -m "Merge updated Core with Dispatcharr customizations"
-          git push origin HEAD:refs/heads/integration/core-dec31-candidate
-      - uses: actions/setup-java@v4
+      - name: Checkout integrated Core
+        run: git checkout --detach 3064de62fac0fb19aa54eacc6d5a8dcd17c52790
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
-      - uses: android-actions/setup-android@v3
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+      - uses: gradle/actions/setup-gradle@v6
       - name: Test merged Core
         run: |
           chmod +x gradlew

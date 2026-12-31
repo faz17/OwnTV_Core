@@ -1,88 +1,56 @@
 name: Review upstream integration conflicts
-
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/upstream-integration-review.yml'
-
+    paths: ['.github/workflows/upstream-integration-review.yml']
 permissions:
   contents: write
-
-concurrency:
-  group: upstream-integration-review
-  cancel-in-progress: false
-
 jobs:
-  review:
+  integrate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
           fetch-depth: 0
-      - name: Prepare exact three-way merge report
-        shell: bash
+      - name: Apply Core resolutions
         run: |
           set -euo pipefail
-          git config user.name "faz17 upstream integration review"
+          cp -a resolutions "$RUNNER_TEMP/resolutions"
+          git config user.name "OwnTV integration"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin main feature/dispatcharr-source-switch
-          git remote add upstream "https://github.com/ahXN00/${GITHUB_REPOSITORY#*/}.git"
-          git fetch --no-tags upstream main
-          official="a849365e3a5e0df92b14df2252aabf49d16848f7"
-          git fetch origin integration/core-dec30
-          customized="5384ae2faa8ceccf6eefd78538329c4ef34c75f9"
-          base="$(git merge-base "$customized" "$official")"
-          report="$(mktemp -d)"
-          export report official customized base
-          git checkout --detach "$customized"
-          git config merge.conflictStyle diff3
-          set +e
-          git merge --no-ff --no-commit "$official" > "$report/merge.log" 2>&1
-          rc=$?
-          set -e
-          export rc
-          git diff --name-only --diff-filter=U -z > "$report/conflicts.bin"
-          git ls-files -u -z > "$report/stages.bin"
-          python3 - <<'PY'
-          import json, os, pathlib, shutil, subprocess
-          r=pathlib.Path(os.environ["report"])
-          files=[os.fsdecode(p) for p in (r/"conflicts.bin").read_bytes().split(b"\0") if p]
-          stages={}
-          for item in (r/"stages.bin").read_bytes().split(b"\0"):
-              if not item:
-                  continue
-              header, path=item.split(b"\t",1)
-              mode,sha,stage=header.decode().split()
-              stages.setdefault(os.fsdecode(path),{})[stage]={"mode":mode,"sha":sha}
-          manifest={"official":os.environ["official"],"customized":os.environ["customized"],"base":os.environ["base"],"merge_exit":int(os.environ["rc"]),"conflicts":[]}
-          for n,path in enumerate(files):
-              item={"path":path,"stages":stages.get(path,{}),"report":f"conflicts/{n:03}.txt"}
-              manifest["conflicts"].append(item)
-              dest=r/item["report"]
-              dest.parent.mkdir(parents=True,exist_ok=True)
-              source=pathlib.Path(path)
-              if source.is_file() and not source.is_symlink():
-                  shutil.copyfile(source,dest)
-              else:
-                  dest.write_text("No regular working-tree file; inspect stage blobs.\n")
-          (r/"manifest.json").write_text(json.dumps(manifest,indent=2,ensure_ascii=True)+"\n")
-          (r/"conflicts.bin").unlink()
-          (r/"stages.bin").unlink()
-          print(json.dumps(manifest,indent=2))
-          if manifest["merge_exit"] and not files:
-              raise SystemExit("Merge failed for a reason other than file conflicts")
-          PY
-          if git rev-parse -q --verify MERGE_HEAD >/dev/null; then git merge --abort; fi
-          git checkout --detach origin/main
-          branch="integration/upstream-review-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          git switch -c "$branch"
-          mkdir -p .integration-review
-          cp -a "$report/." .integration-review/
-          git add .integration-review
-          git commit -m "Record upstream integration conflict report"
-          git push origin "HEAD:refs/heads/$branch"
-          echo "Review branch: $branch" >> "$GITHUB_STEP_SUMMARY"
+          git fetch origin feature/dispatcharr-source-switch integration/core-dec30
+          git checkout --detach 5384ae2faa8ceccf6eefd78538329c4ef34c75f9
+          git merge --no-ff --no-commit a849365e3a5e0df92b14df2252aabf49d16848f7 || true
+          git rev-parse --verify MERGE_HEAD
+          git diff --name-only --diff-filter=U | sort > "$RUNNER_TEMP/actual"
+          cat > "$RUNNER_TEMP/expected" <<'EOF'
+          core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt
+          core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt
+          player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt
+          tools/i18n/safe_literals.txt
+          EOF
+          sort -o "$RUNNER_TEMP/expected" "$RUNNER_TEMP/expected"
+          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
+          cp "$RUNNER_TEMP/resolutions/0.txt" 'core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt'
+          git add 'core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt'
+          cp "$RUNNER_TEMP/resolutions/1.txt" 'core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt'
+          git add 'core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt'
+          cp "$RUNNER_TEMP/resolutions/2.txt" 'player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt'
+          git add 'player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt'
+          cp "$RUNNER_TEMP/resolutions/3.txt" 'tools/i18n/safe_literals.txt'
+          git add 'tools/i18n/safe_literals.txt'
+          test -z "$(git ls-files -u)"
+          git restore --source=5384ae2faa8ceccf6eefd78538329c4ef34c75f9 --staged --worktree -- .github/workflows
+          git commit -m "Merge updated Core with Dispatcharr customizations"
+          git push origin HEAD:refs/heads/integration/core-dec31-candidate
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test merged Core
+        run: |
+          chmod +x gradlew
+          ./gradlew :core:testDebugUnitTest :player-core:testDebugUnitTest --no-daemon

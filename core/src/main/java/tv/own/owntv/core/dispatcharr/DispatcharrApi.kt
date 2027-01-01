@@ -18,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap
  *
  * The caller supplies an authenticated admin API key at runtime. This class never
  * saves credentials, changes OwnTV's playback URL, or changes a playlist's stream
- * assignments. Storage and user-facing configuration are separate tasks.
+ * assignments except through an explicit priority request. Storage and user-facing configuration are separate tasks.
  */
 class DispatcharrApi(
     private val http: OkHttpClient,
@@ -137,6 +137,32 @@ class DispatcharrApi(
             active.providerAccountName?.takeIf { it.isNotBlank() } ?: active.name
         }
     }
+
+    /** Persist priority on the server without switching the currently playing stream. */
+    suspend fun preferSource(playingUrl: String, selectedStreamId: Int? = null): ChannelSources =
+        withContext(Dispatchers.IO) {
+            val sources = sourcesFor(playingUrl)
+            val selected = selectedStreamId ?: sources.activeStreamId
+                ?: throw IOException("No active Dispatcharr stream")
+            val ids = sources.streams.map { it.id }
+            require(selected in ids && ids.distinct().size == ids.size)
+            val ordered = listOf(selected) + ids.filter { it != selected }
+            if (ordered != ids) {
+                try {
+                    requestJson(
+                        "/api/channels/channels/${sources.channelId}/",
+                        JSONObject().put("id", sources.channelId).put("streams", JSONArray(ordered)),
+                        stage = ApiStage.STREAMS, method = "PATCH",
+                    )
+                } finally {
+                    sourceCache.remove(playingUrl)
+                }
+            }
+            val confirmed = sourcesFor(playingUrl)
+            if (confirmed.streams.map { it.id } != ordered)
+                throw IOException("Dispatcharr did not confirm the requested stream order")
+            confirmed
+        }
 
     /** Reuse the catalogue already loaded by the source picker. Does not claim a fresh active ID. */
     suspend fun sourceCatalogue(playingUrl: String): ChannelSources = withContext(Dispatchers.IO) {
@@ -487,6 +513,7 @@ class DispatcharrApi(
         val builder = Request.Builder().url(origin + path).header("X-API-Key", apiKey)
         val request = when {
             method == "DELETE" -> builder.delete().build()
+            method == "PATCH" -> builder.patch(requireNotNull(payload).toString().toRequestBody("application/json".toMediaType())).build()
             payload == null -> builder.get().build()
             else -> builder.post(payload.toString().toRequestBody("application/json".toMediaType())).build()
         }

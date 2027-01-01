@@ -7,22 +7,27 @@ on:
 permissions:
   contents: write
 jobs:
-  integrate:
+  reproduce:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: official
+            repository: ahXN00/OwnTV_Core
+            ref: b1a96a0b3ffd66b1ce5368b787b34fb323461834
+          - variant: custom
+            repository: faz17/OwnTV_Core
+            ref: ea351bdfca56bfda23b7661ba8d0ddd0c71c2128
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-      - name: Merge official Core 1.0.74 into customized Core
-        run: |
-          git config user.name "OwnTV integration"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin integration/core-dec31-candidate
-          git fetch https://github.com/ahXN00/OwnTV_Core.git refs/tags/core-1.0.74
-          git checkout --detach 43f137a35a2a083c182462e112d08202fc9a4fe5
-          git merge --no-ff --no-commit b1a96a0b3ffd66b1ce5368b787b34fb323461834
-          git restore --source=43f137a35a2a083c182462e112d08202fc9a4fe5 --staged --worktree .github/workflows
-          git commit -m "Integrate official Core 1.0.74 preserving Dispatcharr"
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.ref }}
+          path: source
+      - uses: actions/checkout@v4
+        with:
+          path: diagnostics
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -31,13 +36,40 @@ jobs:
         with:
           packages: 'platform-tools'
       - uses: gradle/actions/setup-gradle@v6
-      - name: Validate merged Core
+      - name: Reproduce failing test three times
+        working-directory: source
         run: |
-          python3 tools/i18n/check_hardcoded_strings.py prune-safe
-          python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap
-          git add tools/i18n
-          if ! git diff --cached --quiet; then git commit -m "Refresh merged literal inventory"; fi
+          set -o pipefail
           chmod +x gradlew
-          ./gradlew :core:testDebugUnitTest :player-core:testDebugUnitTest --no-daemon
-      - name: Publish validated Core candidate
-        run: git push origin HEAD:refs/heads/integration/core-jan01-validated
+          rc=0
+          for n in 1 2 3; do
+            ./gradlew :player-core:testDebugUnitTest --tests '*LiveEngineReloadTest.aStreamThatEndsBeforeItPlaysFailsAtOnce' --rerun-tasks --no-daemon --console=plain 2>&1 | tee "$RUNNER_TEMP/test-$n.log" || rc=1
+            mkdir -p "$RUNNER_TEMP/results-$n"
+            cp player-core/build/test-results/testDebugUnitTest/TEST-*.xml "$RUNNER_TEMP/results-$n/" || true
+          done
+          exit "$rc"
+      - name: Record actual test failures
+        if: always()
+        working-directory: diagnostics
+        run: |
+          mkdir -p .integration-diagnostics
+          for f in "$RUNNER_TEMP"/test-*.log; do
+            if test -f "$f"; then tail -n 150 "$f" > ".integration-diagnostics/$(basename "$f")"; fi
+          done
+          python3 - <<'PY'
+          import glob, os, xml.etree.ElementTree as ET
+          from pathlib import Path
+          lines=[]
+          for file in glob.glob(os.environ["RUNNER_TEMP"]+"/results-*/TEST-*.xml"):
+              root=ET.parse(file).getroot()
+              lines.append(file+" tests="+root.get("tests","")+" failures="+root.get("failures",""))
+              for node in root.iter("failure"):
+                  lines.append(node.get("message",""))
+                  lines.append((node.text or "")[:12000])
+          Path(".integration-diagnostics/results.txt").write_text("\n".join(lines))
+          PY
+          git config user.name "OwnTV integration"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .integration-diagnostics
+          git commit -m "Record upstream versus custom player test results"
+          git push origin HEAD:refs/heads/integration/player-test-${GITHUB_RUN_ID}-${{ matrix.variant }}

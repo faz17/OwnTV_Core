@@ -1,0 +1,8 @@
+Auto-merging core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt
+Auto-merging core/src/main/java/tv/own/owntv/core/profile/ProfileManager.kt
+Auto-merging core/src/main/res/values-it/strings_settings.xml
+Auto-merging core/src/main/res/values/strings_settings.xml
+Auto-merging player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt
+Auto-merging player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt
+Auto-merging tools/i18n/safe_literals.txt
+Automatic merge went well; stopped before committing as requested

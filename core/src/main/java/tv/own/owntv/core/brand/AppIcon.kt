@@ -43,7 +43,11 @@ enum class AppIcon(
     fun isCard(small: Boolean): Boolean = small || this != PIXEL
 
     companion object {
-        val DEFAULT = EGGSHELL
+        /** Host applications can choose a different manifest default before starting Koin. */
+        @Volatile var DEFAULT = EGGSHELL
+            private set
+
+        fun configureDefault(icon: AppIcon) { DEFAULT = icon }
 
         fun fromStored(value: String?): AppIcon = entries.firstOrNull { it.name == value } ?: DEFAULT
     }

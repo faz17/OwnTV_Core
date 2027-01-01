@@ -25,9 +25,10 @@ data class RemoteDevice(
  * The client half of local sync — the piece the companion server never had, because until now the
  * thing at the other end was always a web browser.
  *
- * It speaks the endpoints [tv.own.owntv.core.companion.CompanionHttpServer] already serves, with no
- * second protocol: `/sync/hello` to identify, `/sync/pair` to exchange a PIN for a lasting secret,
- * `GET /backup.own` to fetch the other device's export and `POST /backup` to hand over this one's.
+ * It speaks the endpoints [tv.own.owntv.core.companion.CompanionHttpServer] already serves:
+ * `/sync/hello` to identify, `/sync/pair` to exchange a PIN for a lasting secret,
+ * `GET /backup.own` to fetch the other device's export and binary `POST /sync/backup` to hand
+ * over this one's. Older receivers retain compatibility through the former Base64 `POST /backup`.
  * Both apps use it, so the phone can drive the television and the television the phone.
  *
  * Deliberately `HttpURLConnection` rather than the app's OkHttp: this talks to a plain-HTTP address
@@ -94,11 +95,9 @@ class LocalSyncClient {
         }
 
     /**
-     * Uploads [file] to the other device.
-     *
-     * Base64 in a data-URL, because the endpoint is the same one the browser upload page posts to and
-     * that path is text-only by design (see `CompanionController.onBackupUploaded`). It costs a third
-     * more bytes on a LAN transfer, which is a fair price for not forking the protocol.
+     * Uploads the sealed container as raw bytes. This avoids Base64 expansion and uses the dedicated
+     * local-sync body limit. A 404 means the receiver is an older OwnTV build, so the previous
+     * data-URL route remains as a compatibility fallback.
      */
     suspend fun send(
         address: String,
@@ -108,8 +107,22 @@ class LocalSyncClient {
     ): Result<Unit> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val encoded = Base64.encodeToString(file.readBytes(), Base64.NO_WRAP)
-                post(url(address, port, "/backup"), credential, "data:application/octet-stream;base64,$encoded", "text/plain")
+                try {
+                    postFile(
+                        url(address, port, tv.own.owntv.core.companion.CompanionHttpProtocol.LOCAL_SYNC_BACKUP_PATH),
+                        credential,
+                        file,
+                    )
+                } catch (e: LocalSyncHttpException) {
+                    if (e.code != HttpURLConnection.HTTP_NOT_FOUND) throw e
+                    val encoded = Base64.encodeToString(file.readBytes(), Base64.NO_WRAP)
+                    post(
+                        url(address, port, "/backup"),
+                        credential,
+                        "data:application/octet-stream;base64,$encoded",
+                        "text/plain",
+                    )
+                }
                 Unit
             }
         }
@@ -124,6 +137,23 @@ class LocalSyncClient {
         requestMethod = "GET"
         connectOrThrow(this)
         inputStream.use { it.readBytes() }.also { disconnect() }
+    }
+
+    private fun postFile(url: URL, credential: String, file: File) {
+        val connection = open(url, credential)
+        try {
+            connection.requestMethod = "POST"
+            connection.doOutput = true
+            connection.setRequestProperty("Content-Type", "application/octet-stream")
+            connection.setFixedLengthStreamingMode(file.length())
+            file.inputStream().use { input ->
+                connection.outputStream.use { output -> input.copyTo(output) }
+            }
+            connectOrThrow(connection)
+            connection.inputStream.use { it.readBytes() }
+        } finally {
+            connection.disconnect()
+        }
     }
 
     private fun post(
@@ -165,8 +195,8 @@ class LocalSyncClient {
         const val TAG = "LocalSyncClient"
         const val CONNECT_TIMEOUT_MS = 8_000
 
-        /** A whole catalogue's worth of favorites over Wi-Fi, on a television's radio. */
-        const val READ_TIMEOUT_MS = 60_000
+        /** A large sealed backup can take longer on a busy 2.4 GHz Wi-Fi link. */
+        const val READ_TIMEOUT_MS = 120_000
     }
 }
 

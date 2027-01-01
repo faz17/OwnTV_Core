@@ -17,9 +17,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
+import org.json.JSONArray
 import tv.own.owntv.core.CoreBuildInfo
 import tv.own.owntv.core.goback.GoBack
 import java.io.File
@@ -105,22 +107,41 @@ class UpdateManager(
         _state.value = State.Checking
         scope.launch {
             runCatching {
+                val includePreviews = settings.updateIncludePrereleases.first()
+                val endpoint = if (includePreviews) "https://api.github.com/repos/${CoreBuildInfo.releaseRepo}/releases?per_page=100"
+                    else "https://api.github.com/repos/${CoreBuildInfo.releaseRepo}/releases/latest"
+                val request = Request.Builder()
+                    .url(endpoint)
+                    .header("Accept", "application/vnd.github+json")
+                    .header("User-Agent", "OwnTV")
+                    .build()
                 run {
-                    val o = release("latest")
-                    val version = o.optString("tag_name").removePrefix("v").takeIf { it.isNotBlank() }
-                        ?: throw InvalidReleaseResponseException()
-                    val notes = o.optString("body").take(16_000)
-                    // Releases carry one APK per ABI flavor (arm = generic, x86_64 suffixed). Never
-                    // silently install an APK for the wrong ABI.
-                    val wantX86 = wantsX86()
-                    val apkUrl = assetsOf(o)
-                        .firstOrNull { it.name.endsWith(".apk") && it.name.contains("x86_64", ignoreCase = true) == wantX86 }
-                        ?.url
-                        ?: throw NoCompatibleApkException()
-                    val info = UpdateInfo(version, notes, apkUrl)
+                    val body = latestReleaseBody(request)
+                    if (body.isBlank()) throw InvalidReleaseResponseException()
+                    val releases = runCatching {
+                        if (includePreviews) JSONArray(body) else JSONArray().put(JSONObject(body))
+                    }.getOrElse { throw InvalidReleaseResponseException() }
+                    val wantX86 = android.os.Build.SUPPORTED_ABIS.firstOrNull() == "x86_64"
+                    val candidates = (0 until releases.length()).mapNotNull { releases.optJSONObject(it) }
+                        .filter { !it.optBoolean("draft") && (includePreviews || !it.optBoolean("prerelease")) }
+                        .mapNotNull { release ->
+                            val version = release.optString("tag_name").removePrefix("v")
+                            val order = ReleaseVersion.parse(version) ?: return@mapNotNull null
+                            val assets = release.optJSONArray("assets") ?: return@mapNotNull null
+                            val apkUrl = (0 until assets.length()).asSequence()
+                                .mapNotNull { assets.optJSONObject(it) }
+                                .mapNotNull { asset ->
+                                    val name = asset.optString("name")
+                                    val url = asset.optString("browser_download_url")
+                                    if (!name.endsWith(".apk") || url.isBlank()) return@mapNotNull null
+                                    val isX86 = name.contains("x86_64", ignoreCase = true)
+                                    if (isX86 == wantX86) url else null
+                                }.firstOrNull() ?: return@mapNotNull null
+                            order to UpdateInfo(version, release.optString("body").take(16_000), apkUrl)
+                        }
+                    val info = candidates.maxByOrNull { it.first }?.second ?: throw NoCompatibleApkException()
                     settings.recordUpdateCheck(System.currentTimeMillis())
-                    // The version the user went back from cannot be installed again, and was left for a reason.
-                    if (isNewer(version, currentVersion) && version != GoBack.leftVersion(context)) _state.value = State.Available(info)
+                    if (isNewer(info.version, currentVersion) && info.version != GoBack.leftVersion(context)) _state.value = State.Available(info)
                     else _state.value = State.UpToDate
                 }
             }.onFailure { error ->
@@ -335,16 +356,10 @@ class UpdateManager(
         if (_state.value !is State.Downloading) _state.value = State.Idle
     }
 
-    /** Numeric segment-wise compare: "1.10.0" > "1.9.3"; non-numeric junk compares as 0. */
     private fun isNewer(remote: String, local: String): Boolean {
-        val r = remote.split('.').map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
-        val l = local.split('.').map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
-        for (i in 0 until maxOf(r.size, l.size)) {
-            val a = r.getOrElse(i) { 0 }
-            val b = l.getOrElse(i) { 0 }
-            if (a != b) return a > b
-        }
-        return false
+        val candidate = ReleaseVersion.parse(remote) ?: return false
+        val installed = ReleaseVersion.parse(local) ?: return false
+        return candidate > installed
     }
 
     private class InstallException(cause: Throwable) : IOException(cause)

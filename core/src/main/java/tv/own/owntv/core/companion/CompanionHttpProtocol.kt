@@ -19,6 +19,12 @@ internal object CompanionHttpProtocol {
     /** PIN posts and source forms — a few hundred bytes in practice. */
     const val FORM_BODY_LIMIT = 64 * 1024
 
+    /** Binary upload from a paired device during manual local sync. */
+    const val LOCAL_SYNC_BACKUP_PATH = "/sync/backup"
+
+    /** A full local-sync container may include profile assets as well as settings and user data. */
+    const val LOCAL_SYNC_UPLOAD_BODY_LIMIT = 32 * 1024 * 1024
+
     /** Where a paired device posts its container during an automatic sync (see LocalAutoSyncServer). */
     const val AUTO_SYNC_IMPORT_PATH = "/sync/auto/import"
 
@@ -51,6 +57,7 @@ internal object CompanionHttpProtocol {
     fun maxBodyBytes(path: String): Int = when {
         // `/m3u` joins the upload group: the M3U panel can carry a whole playlist file inline, and a
         // real playlist is far past the 64 KB a form field needs.
+        path == LOCAL_SYNC_BACKUP_PATH -> LOCAL_SYNC_UPLOAD_BODY_LIMIT
         path == "/backup" || path == "/background" || path == "/m3u" -> UPLOAD_BODY_LIMIT
         // An automatic sync's container, raw: a whole library's favourites and history.
         path == AUTO_SYNC_IMPORT_PATH -> UPLOAD_BODY_LIMIT

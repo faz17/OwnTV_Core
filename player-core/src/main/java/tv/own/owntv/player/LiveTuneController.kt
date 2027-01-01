@@ -700,7 +700,7 @@ class LiveTuneController(
     /** What is on screen on the wall clock, while playing from a copy. */
     fun timeshiftWatchingWallMs(): Long? {
         val session = ts ?: return null
-        return session.readingFromWallMs?.plus(engines.positionMs(_liveOnExo.value))
+        return session.wallAt(engines.positionMs(_liveOnExo.value))
     }
 
     /**

@@ -1,0 +1,93 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Calculating task graph as no cached configuration is available for tasks: :player-core:testDebugUnitTest --tests *LiveEngineReloadTest.aStreamThatEndsBeforeItPlaysFailsAtOnce
+> Task :player-core:generateDebugUnitTestAssets UP-TO-DATE
+> Task :player-core:preBuild UP-TO-DATE
+> Task :core:generateDebugAssets UP-TO-DATE
+> Task :player-core:preDebugBuild UP-TO-DATE
+> Task :player-core:generateDebugResources
+> Task :player-core:processDebugNavigationResources
+> Task :player-core:preDebugUnitTestBuild UP-TO-DATE
+> Task :player-core:javaPreCompileDebug
+> Task :player-core:mapDebugSourceSetPaths
+> Task :player-core:mapDebugUnitTestSourceSetPaths
+> Task :player-core:writeDebugAarMetadata
+> Task :player-core:generateDebugUnitTestResources
+> Task :player-core:extractDeepLinksDebug
+> Task :player-core:javaPreCompileDebugUnitTest
+> Task :player-core:generateDebugAssets UP-TO-DATE
+> Task :player-core:mergeDebugAssets
+> Task :player-core:packageDebugResources
+> Task :player-core:compileDebugLibraryResources
+> Task :core:verifyI18nLiterals
+> Task :core:preBuild
+> Task :core:preDebugBuild
+> Task :core:generateDebugBuildConfig
+> Task :core:processDebugNavigationResources
+> Task :core:generateDebugResources
+> Task :player-core:processDebugManifest
+> Task :core:mapDebugSourceSetPaths
+> Task :core:javaPreCompileDebug
+> Task :core:writeDebugAarMetadata
+> Task :core:extractDeepLinksDebug
+> Task :player-core:checkDebugUnitTestAarMetadata
+> Task :core:mergeDebugAssets
+> Task :core:processDebugManifest
+> Task :player-core:parseDebugLocalResources
+> Task :player-core:mergeDebugUnitTestAssets
+> Task :player-core:generateDebugRFile
+> Task :player-core:mergeDebugUnitTestManifest
+> Task :player-core:processDebugUnitTestManifest
+> Task :core:packageDebugResources
+> Task :core:parseDebugLocalResources
+> Task :core:compileDebugLibraryResources
+> Task :core:generateDebugRFile
+> Task :player-core:mergeDebugUnitTestResources
+> Task :player-core:processDebugUnitTestResources
+> Task :player-core:packageDebugUnitTestForUnitTest
+> Task :core:kspDebugKotlin
+> Task :core:compileDebugKotlin
+w: file:///home/runner/work/OwnTV_Core/OwnTV_Core/source/core/src/main/java/tv/own/owntv/core/sync/work/LocalAutoSyncStarter.kt:98:21 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/OwnTV_Core/OwnTV_Core/source/core/src/main/java/tv/own/owntv/core/trending/TrendingRepository.kt:158:10 Unnecessary safe call on a receiver of non-null type 'Pair<TrendingFeedPage?, TrendingFeedPage?>'.
+
+> Task :core:compressDebugJavaRes
+> Task :core:compileDebugJavaWithJavac
+> Task :core:bundleLibCompileToJarDebug
+> Task :core:bundleLibRuntimeToJarDebug
+> Task :player-core:compileDebugKotlin
+> Task :player-core:compressDebugJavaRes
+> Task :player-core:compileDebugJavaWithJavac
+> Task :player-core:bundleLibRuntimeToJarDebug
+> Task :player-core:bundleLibCompileToJarDebug
+
+> Task :player-core:compileDebugUnitTestKotlin
+w: file:///home/runner/work/OwnTV_Core/OwnTV_Core/source/player-core/src/test/java/tv/own/owntv/player/LiveTuneControllerTimeshiftTest.kt:277:49 Expression is unused.
+w: file:///home/runner/work/OwnTV_Core/OwnTV_Core/source/player-core/src/test/java/tv/own/owntv/player/MpvHarness.kt:266:52 This class is not recommended for use in Kotlin. Use 'kotlin.collections.List' instead.
+w: file:///home/runner/work/OwnTV_Core/OwnTV_Core/source/player-core/src/test/java/tv/own/owntv/player/RemoteFileGoneTest.kt:35:69 Expression is unused.
+w: file:///home/runner/work/OwnTV_Core/OwnTV_Core/source/player-core/src/test/java/tv/own/owntv/player/ResponseDeadlineTest.kt:36:64 Expression is unused.
+w: file:///home/runner/work/OwnTV_Core/OwnTV_Core/source/player-core/src/test/java/tv/own/owntv/player/ResponseDeadlineTest.kt:70:68 Expression is unused.
+w: file:///home/runner/work/OwnTV_Core/OwnTV_Core/source/player-core/src/test/java/tv/own/owntv/player/ResponseDeadlineTest.kt:75:68 Expression is unused.
+w: file:///home/runner/work/OwnTV_Core/OwnTV_Core/source/player-core/src/test/java/tv/own/owntv/player/ResponseDeadlineTest.kt:99:72 Expression is unused.
+w: file:///home/runner/work/OwnTV_Core/OwnTV_Core/source/player-core/src/test/java/tv/own/owntv/player/ResponseDeadlineTest.kt:104:68 Expression is unused.
+
+> Task :player-core:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :player-core:compressDebugUnitTestJavaRes
+> Task :player-core:extractDebugUnitTestJavaRes
+> Task :player-core:generateDebugUnitTestConfig
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.robolectric.nativeruntime.DefaultNativeRuntimeLoader in an unnamed module
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::arrayBaseOffset has been called by androidx.datastore.preferences.protobuf.UnsafeUtil
+WARNING: Please consider reporting this to the maintainers of class androidx.datastore.preferences.protobuf.UnsafeUtil
+WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
+> Task :player-core:testDebugUnitTest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798841739215.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/OwnTV_Core/OwnTV_Core/source/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 3m 20s
+52 actionable tasks: 52 executed
+Configuration cache entry stored.

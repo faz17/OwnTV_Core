@@ -66,6 +66,7 @@
     <string name="player_subtitle_folder_auto_description">En film eller et afsnit uden egen undertekst får den ene fil herfra, der matcher navnet. Hvis flere matcher, indlæses ingen.</string>
     <string name="player_no_tracks">Ingen tilgængelige spor.</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · billede</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · tekst-tv</string>
     <string name="player_av_sync">A/V-synkronisering</string>
     <string name="player_av_sync_remember">Husk denne forsinkelse</string>
     <string name="player_av_sync_tunneled">Lydforsinkelsen på <xliff:g id="delay">%1$s</xliff:g> bruges ikke, når tunneling er aktiv.</string>

@@ -8,8 +8,12 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
+import tv.own.owntv.core.customize.SectionCustomizations
+import tv.own.owntv.core.live.epgKeyOf
 import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.EpgDao
 import tv.own.owntv.core.database.dao.RecordingDao
@@ -25,6 +29,7 @@ import tv.own.owntv.core.live.StreamPurpose
 import tv.own.owntv.core.live.connectionBudget
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.live.OpenStreamRegistry
+import tv.own.owntv.core.live.OpenStreams
 import tv.own.owntv.core.model.RecordingFailure
 import tv.own.owntv.core.model.RecordingStatus
 import tv.own.owntv.core.settings.SettingsRepository
@@ -56,6 +61,7 @@ class RecordingManager(
     private val scheduler: RecordingScheduler,
     private val channelDao: ChannelDao,
     private val epgDao: EpgDao,
+    private val liveSettings: suspend (Long) -> SectionCustomizations,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -107,6 +113,18 @@ class RecordingManager(
         )
     }
 
+    fun recordingBlocksPreview(sourceId: Long, source: SourceEntity?, singleSession: Boolean): Boolean =
+        streams.openOn(sourceId).blocksPreview(source, singleSession)
+
+    /** The worker must wait for the pane to stop before it opens the provider connection. */
+    fun registerPreview(stopIfBusy: (Long) -> Unit): () -> Unit {
+        val callback: (Long) -> Unit = { id ->
+            kotlinx.coroutines.runBlocking(Dispatchers.Main.immediate) { stopIfBusy(id) }
+        }
+        streams.beforeRecording = callback
+        return { if (streams.beforeRecording === callback) streams.beforeRecording = null }
+    }
+
     /**
      * Would one more recording on this playlist be allowed right now? The apps ask before they offer
      * the button, so a refusal is a sentence rather than a failure.
@@ -141,15 +159,15 @@ class RecordingManager(
         // Already recording or already recorded: leave it alone. Re-scheduling a finished recording
         // from the guide would otherwise wipe the row pointing at the file on disk. A failed one is
         // tried again — that is what Retry on it asks for.
-        if (existing != null && existing.status != RecordingStatus.MISSED &&
-            existing.status != RecordingStatus.CANCELLED && existing.status != RecordingStatus.FAILED
-        ) {
+        if (existing != null && !RecordingRules.canSchedule(existing.status)) {
             return@withContext existing
         }
-        val target = newTarget(recording.channelName, recording.title, recording.startMs)
-        val row = recording.copy(
+        val enriched = recording.withProgrammeDetails(epgDao) {
+            channelDao.getById(recording.channelId)?.let { epgKeyOf(it, liveSettings(recording.profileId)) }
+        }
+        val row = enriched.copy(
             id = existing?.id ?: 0,
-            filePath = target,
+            filePath = newTarget(recording.channelName, recording.title, recording.startMs),
             status = RecordingStatus.SCHEDULED,
             failure = RecordingFailure.NONE,
             bytes = 0,
@@ -372,7 +390,10 @@ class RecordingManager(
             plan.move.forEach { (row, programme) -> move(row, programme, channel) }
             for ((row, programme) in plan.extend) {
                 val stop = windowFor(programme.startMs, programme.stopMs).last
-                recordingDao.extendRunning(row.id, programme.stopMs, stop, System.currentTimeMillis())
+                recordingDao.extendRunning(
+                    row.id, programme.stopMs, stop, programme.categories, programme.year, programme.rating,
+                    programme.lengthMin, programme.episode, System.currentTimeMillis(),
+                )
             }
             for (programme in plan.add) {
                 val window = windowFor(programme.startMs, programme.stopMs)
@@ -392,6 +413,7 @@ class RecordingManager(
                         programmeStopMs = programme.stopMs,
                         startMs = window.first,
                         stopMs = window.last,
+                        episode = programme.episode,
                         ruleId = rule.id,
                     ),
                 )
@@ -407,7 +429,7 @@ class RecordingManager(
             ?: row.filePath
         val moved = row.copy(
             title = programme.title,
-            description = programme.description,
+            description = programme.description ?: row.description,
             programmeStartMs = programme.startMs,
             programmeStopMs = programme.stopMs,
             startMs = window.first,
@@ -421,6 +443,11 @@ class RecordingManager(
             id = moved.id,
             title = moved.title,
             description = moved.description,
+            categories = programme.categories,
+            year = programme.year,
+            rating = programme.rating,
+            lengthMin = programme.lengthMin,
+            episode = programme.episode,
             programmeStartMs = moved.programmeStartMs,
             programmeStopMs = moved.programmeStopMs,
             startMs = moved.startMs,
@@ -437,6 +464,13 @@ class RecordingManager(
         android.util.Log.i(TAG, "recording ${row.id} moved with the guide by ${(moved.programmeStartMs - row.programmeStartMs) / 60_000} min")
         RecordingSchedule.wakeAtFor(moved, now)?.let { scheduler.arm(moved.id, it) }
         kick()
+    }
+
+    /** Wait for the provider connections to close before retrying playback. */
+    suspend fun stopForPlayback(ids: Collection<Long>) {
+        ids.mapNotNull { id ->
+            recordingDao.getById(id)?.takeIf { it.status == RecordingStatus.RECORDING }?.let { stop(it) }
+        }.joinAll()
     }
 
     /**
@@ -607,6 +641,34 @@ class RecordingManager(
  * times are still going to change.
  */
 private const val RULE_HORIZON_MS = 14L * 24 * 60 * 60 * 1000
+
+/** Short guide entries omit facts. A missing or unreadable guide must still leave the timer usable. */
+internal suspend fun RecordingEntity.withProgrammeDetails(epgDao: EpgDao, guideKey: suspend () -> String?): RecordingEntity {
+    if (!description.isNullOrBlank() && categories != null && year != null && rating != null &&
+        lengthMin != null && episode != null
+    ) return this
+    return runCatching {
+        val key = guideKey() ?: return this
+        val programme = epgDao.programmesForChannel(key, programmeStartMs, programmeStopMs).firstOrNull {
+            kotlin.math.abs(it.startMs - programmeStartMs) <= 60_000L && it.title.equals(title, ignoreCase = true)
+        } ?: return this
+        copy(
+            description = description?.takeIf { it.isNotBlank() } ?: programme.description,
+            categories = categories ?: programme.categories,
+            year = year ?: programme.year,
+            rating = rating ?: programme.rating,
+            lengthMin = lengthMin ?: programme.lengthMin,
+            episode = episode ?: programme.episode,
+        )
+    }.getOrElse {
+        if (it is CancellationException) throw it
+        this
+    }
+}
+
+internal fun OpenStreams.blocksPreview(source: SourceEntity?, singleSession: Boolean): Boolean =
+    recording > 0 && source?.ignoreConnectionLimit != true &&
+        (singleSession || connectionBudget(source, this, StreamPurpose.WATCHING) is StreamGrant.Refused)
 
 private const val TAG = "RecordingManager"
 

@@ -183,8 +183,8 @@ object StorageAccess {
     }
 
     /**
-     * Give a folder back when it stops being the download folder, so the app does not sit on a pile
-     * of grants the user can see in system settings and did not ask to keep.
+     * Give a folder back when it was picked and could not be adopted, so the app does not sit on
+     * grants the user can see in system settings and did not ask to keep.
      */
     fun releaseTree(context: Context, stored: String?) {
         if (!MediaTarget.isDocument(stored)) return

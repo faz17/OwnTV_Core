@@ -157,8 +157,8 @@ class DashFailureModesTest {
 
     @Test
     fun `a static manifest reports that it has ended`() {
-        assertTrue(manifest(listOf(representation("v")), dynamic = false).endList)
-        assertFalse(manifest(listOf(representation("v"))).endList)
+        assertFalse(manifest(listOf(representation("v")), dynamic = false).dynamic)
+        assertTrue(manifest(listOf(representation("v"))).dynamic)
     }
 
     // ---- refusals ----

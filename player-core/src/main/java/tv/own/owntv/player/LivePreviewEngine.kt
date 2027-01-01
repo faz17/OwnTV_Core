@@ -7,6 +7,7 @@ import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.common.TrackSelectionParameters
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
@@ -933,8 +934,9 @@ class LivePreviewEngine(
                     )
                 }
                 // Audio output health. Runs in EVERY surround mode including "Surround" — a user who asked
-                // for 5.1 did not ask for silence — and cannot be turned off. On a hit the session latches
-                // to stereo (which every engine reads) and this channel is rebuilt on a stereo-only sink.
+                // for 5.1 did not ask for silence — and cannot be turned off. On a hit the session usually latches
+                // to stereo (which every engine reads) and this channel is rebuilt on a stereo-only sink; the cases
+                // that do otherwise are decided below.
                 // A muted preview deselects the audio track (applyMute), so nothing plays out by design: that is
                 // not "no sound". Measured: a preview left on for ~10s rebuilt its player as the user opened it
                 // full screen. Unmuting re-selects the track, whose format change re-arms the watchdog.
@@ -1011,10 +1013,15 @@ class LivePreviewEngine(
                 if (!tunneledNow && pictureExpected() && tune.everRendered && hasVideo) {
                     val dropped = (currentDroppedFrames(p) - dropsBaseline).coerceAtLeast(0).toLong()
                     // 4K only, where the decoder has next to no speed to spare; the hold works on the sound.
-                    if (sawUhd && !audioTrackDisabled && surfaceMoveWatch.poll(now, dropped)) {
+                    val step = if (sawUhd && !audioTrackDisabled) surfaceMoveWatch.poll(now, dropped) else SurfaceMoveWatch.Step.NONE
+                    if (step != SurfaceMoveWatch.Step.NONE) dropWatch.reset() // the frames lost so far are answered
+                    if (step == SurfaceMoveWatch.Step.HOLD) {
                         LiveDiagnosticsLog.event("progressWatchdog: still dropping frames after the surface change (frames=$frames dropped=$dropped) — holding the sound briefly")
                         audioDelayClock.hold(SurfaceMoveWatch.HOLD_MS)
-                        dropWatch.reset() // the frames lost so far are answered; count the picture after the hold
+                    } else if (step == SurfaceMoveWatch.Step.FRESH_DECODER) {
+                        LiveDiagnosticsLog.event("progressWatchdog: holding the sound did not help (frames=$frames dropped=$dropped) — new decoder and surface")
+                        rebuildDecoderAndSurface()
+                        return
                     }
                     if (dropWatch.poll(frames.toLong(), dropped)) {
                         if (slideshowHandOff?.invoke() != false) {
@@ -1151,6 +1158,7 @@ class LivePreviewEngine(
      * retry is a channel error, a failed reconnect is a lost connection).
      */
     private fun reprepare(p: ExoPlayer, url: String) {
+        tune.edgeMovedAtMs = 0L
         p.setMediaSource(mediaSourceFor(url))
         p.prepare()
         p.playWhenReady = tune.pausedAtMs == 0L // a reconnect does not end the user's pause
@@ -1355,7 +1363,7 @@ class LivePreviewEngine(
                         _error.value = null; _errorInfo.value = null
                     }
                 _state.value = State.PLAYING; _buffering.value = false
-                tune.hasPlayed = true; deadlineArmed = true; slowServerSteps.set(0); mainHandler.removeCallbacks(stallWatchdog)
+                tune.hasPlayed = true; noteLiveDelay(); deadlineArmed = true; slowServerSteps.set(0); mainHandler.removeCallbacks(stallWatchdog)
                 updateAudioOnlyClassification()
                 if (activeIsHls && !tune.playlistLogged) { tune.playlistLogged = true; logHlsPlaylist("ready") }
                     // Recovery is measured, not assumed: arm the ladder reset and let it fire only if this
@@ -1430,6 +1438,12 @@ class LivePreviewEngine(
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) { _isPlaying.value = isPlaying }
+
+        override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+            if (liveWindow() == null) return
+            tune.edgeMovedAtMs = android.os.SystemClock.elapsedRealtime()
+            noteLiveDelay()
+        }
 
         override fun onRenderedFirstFrame() {
             tune.firstFrameRendered = true
@@ -2129,6 +2143,66 @@ class LivePreviewEngine(
     /** How far into the current stream playback is, in ms; 0 with nothing loaded. A saved copy's clock. */
     fun livePositionMs(): Long = player?.currentPosition?.coerceAtLeast(0L) ?: 0L
 
+    // --- Behind live ---------------------------------------------------------------------------
+
+    private val timelineWindow = Timeline.Window()
+
+    /** The live window of an HLS or DASH channel; null for plain MPEG-TS, which has no known live edge even
+     *  though Media3 calls its window live. */
+    private fun liveWindow(): Timeline.Window? {
+        val p = player ?: return null
+        if (activeRoute == StreamRoute.PROGRESSIVE) return null
+        val timeline = p.currentTimeline
+        if (timeline.isEmpty) return null
+        return timeline.getWindow(p.currentMediaItemIndex, timelineWindow)
+            .takeIf { it.isLive && !it.isPlaceholder && it.defaultPositionMs != C.TIME_UNSET }
+    }
+
+    /**
+     * How far the picture is behind where the channel would start now. The window only moves when the
+     * playlist is read again, so the time since then is added: without it the figure would jump up by a
+     * segment and run down again.
+     */
+    private fun liveDelayMs(): Long? {
+        val p = player ?: return null
+        if (currentUrl == null || !tune.hasPlayed || tune.gaveUp || tune.edgeMovedAtMs == 0L) return null
+        val window = liveWindow() ?: return null
+        return window.defaultPositionMs - p.currentPosition + android.os.SystemClock.elapsedRealtime() - tune.edgeMovedAtMs
+    }
+
+    private fun noteLiveDelay() {
+        val p = player ?: return
+        if (p.playbackState != Player.STATE_READY) return
+        tune.behindLive.sample(liveDelayMs() ?: return, p.playWhenReady, android.os.SystemClock.elapsedRealtime())
+    }
+
+    /** How far this HLS or DASH channel is behind live beyond its normal delay; null when it is not, or nobody can tell. */
+    fun behindLiveMs(): Long? = tune.behindLive.behindMs(liveDelayMs(), android.os.SystemClock.elapsedRealtime())
+
+    /** Play from the live edge: a jump inside the live window, or the stream opened again where there is none. */
+    fun goToLiveEdge() {
+        val p = player ?: return
+        if (currentUrl == null) return
+        if (liveDelayMs() == null || p.playbackState == Player.STATE_IDLE || p.playbackState == Player.STATE_ENDED) {
+            LiveDiagnosticsLog.event("go to live — opening the stream again")
+            retry()
+            return
+        }
+        LiveDiagnosticsLog.event("go to live — jumping in the live window")
+        tune.pausedAtMs = 0L
+        p.seekToDefaultPosition()
+        p.play()
+    }
+
+    internal fun waitForCopy() {
+        stop()
+        _error.value = null
+        _errorInfo.value = null
+        // Nothing plays, but the channel is on its way back: the loading ring stays up.
+        _state.value = State.LOADING
+        _buffering.value = true
+    }
+
     /** Stop playback and free the decoder/connection (e.g. before mpv takes over for fullscreen). Keeps the
      *  ExoPlayer instance alive for the next preview. */
     fun stop() {
@@ -2278,6 +2352,8 @@ class LivePreviewEngine(
                 if (tune !== forTune) return@Runnable // a newer tune, even of the same address: not its reconnect
                 if (currentUrl != url) { tune.reconnectPending = false; return@Runnable } // superseded (zapped / stopped)
                 tune.reconnectPending = false
+                // The player was rebuilt while this waited: whoever rebuilt it opens the channel on the new one.
+                if (player !== p) return@Runnable
                 // Media3 kept retrying during the delay and got the stream back by itself. Re-preparing now
                 // would tear down a stream that is already playing or already refilling — measured: a
                 // recovered channel was restarted 11s later, and a response already 450 KB in was thrown
@@ -2782,7 +2858,8 @@ class LivePreviewEngine(
     private fun reopenLater(p: ExoPlayer, url: String, messageUrl: String? = url, delayMs: Long = 0L) {
         val forTune = tune
         mainHandler.postDelayed({
-            if (tune !== forTune || currentUrl != url) return@postDelayed
+            // A player rebuilt meanwhile is opened by whoever rebuilt it.
+            if (tune !== forTune || currentUrl != url || player !== p) return@postDelayed
             reopen(p, url, messageUrl)
         }, delayMs)
     }
@@ -3651,7 +3728,7 @@ class LivePreviewEngine(
         // hide the cull anyway (the EOF still forces a re-prepare).
         //
         // The byte cap does the same job for high-bitrate streams: on a ~25 Mbps UHD TS, TARGET_BUFFER_BYTES
-        // is reached at under MIN_BUFFER_MS of media, so loading resumes on every drain — effectively a
+        // is reached at under the buffer's time floor, so loading resumes on every drain — effectively a
         // continuous read. It also bounds what a 4K channel pins on the app heap.
         //
         // The start thresholds stay tiny (1s to first play, 2s after a rebuffer): they, not the buffer
@@ -3996,13 +4073,8 @@ class LivePreviewEngine(
         internal const val SESSION_RELEASE_MS = 2_000L
 
         // --- LoadControl (see [build]) ----------------------------------------------------------
-        /** Resume reading the socket once the buffer drains to this. */
-        private const val MIN_BUFFER_MS = 8_000
-        /** Stop reading at this. Only [MAX_BUFFER_MS] − [MIN_BUFFER_MS] above the resume point, so a raw-TS
-         *  socket is never parked long enough for a provider to cull it. */
-        private const val MAX_BUFFER_MS = 10_000
-        /** Binds below [MIN_BUFFER_MS] on a UHD stream (≈7s at 25 Mbps) → a continuous read there, and a
-         *  hard bound on what a 4K channel pins on the app heap. */
+        /** The default byte cap. On a UHD stream (≈7s at 25 Mbps) it binds before the buffer's time floor, so
+         *  the socket is read continuously there; also a hard bound on what a 4K channel pins on the app heap. */
         private const val TARGET_BUFFER_BYTES = 24 * 1024 * 1024
         /** TV-class/low-RAM devices: still above ExoPlayer's ~13 MB video default. */
         private const val LOW_RAM_TARGET_BYTES = 16 * 1024 * 1024
@@ -4203,6 +4275,10 @@ internal data class TuneState(
     var pausedAtMs: Long = 0L,
     /** elapsedRealtime of the last play() call. Its first frame is timed by [FirstFrameGate]. */
     @field:Volatile var playStartedMs: Long = 0L,
+
+    /** When the playlist or manifest last moved the live edge on; 0 before it has. See [LivePreviewEngine.behindLiveMs]. */
+    var edgeMovedAtMs: Long = 0L,
+    val behindLive: BehindLive = BehindLive(),
 )
 
 /**

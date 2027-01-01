@@ -66,6 +66,7 @@
     <string name="player_subtitle_folder_auto_description">Un film o un episodio senza sottotitoli propri riceve l\'unico file di qui che corrisponde al suo nome. Se ne corrispondono diversi, non ne viene caricato nessuno.</string>
     <string name="player_no_tracks">Nessuna traccia disponibile.</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · immagine</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · televideo</string>
     <string name="player_av_sync">Sincronizzazione A/V</string>
     <string name="player_av_sync_remember">Ricorda questo ritardo</string>
     <string name="player_av_sync_tunneled">Il ritardo audio di <xliff:g id="delay">%1$s</xliff:g> non viene applicato con il tunneling attivo.</string>

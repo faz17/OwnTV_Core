@@ -36,7 +36,7 @@ class CategoryRelockOwnPageTest {
 
     private fun TestScope.unlockedCategory(): CategoryRelock {
         session.unlock(PROFILE, MediaType.MOVIE, KEY)
-        val customize = CustomizationStore(app, CategoryLockView(settings, session, db.categoryDao()))
+        val customize = CustomizationStore(app, CategoryLockView(settings, session, db.categoryDao(), db.profileDao()))
         return CategoryRelock(backgroundScope, settings, customize, session)
     }
 

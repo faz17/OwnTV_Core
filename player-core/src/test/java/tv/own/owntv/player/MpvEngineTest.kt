@@ -1,6 +1,10 @@
 package tv.own.owntv.player
 
 import dev.jdtech.mpv.MPVLib.MpvEndFileReason
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -16,7 +20,7 @@ import tv.own.owntv.core.files.LocalFileKind
 
 /**
  * The mpv engine driven end to end through [MpvCore]: what [OwnTVPlayer] does with mpv's END_FILE —
- * the stop credits that tell our own stops from failures, the live reconnect budget, and the film
+ * telling our own stops from failures, the live reconnect budget, and the film
  * paths (mid-stream reload, hand-over to ExoPlayer).
  */
 @RunWith(RobolectricTestRunner::class)
@@ -69,16 +73,6 @@ class MpvEngineTest {
         }
     }
 
-    @Test
-    fun rejectedReplacementLeavesNoStopCredit() {
-        h.playLive(A)
-        h.opened()
-        h.core.rejectLoad = true
-        h.playLive(B)
-        val field = OwnTVPlayer::class.java.getDeclaredField("pendingStopEndFiles").apply { isAccessible = true }
-        assertEquals(0, (field.get(h.player) as PendingStopCredits).peek())
-    }
-
     // --- frame rate -------------------------------------------------------------------------------
 
     @Test
@@ -104,13 +98,13 @@ class MpvEngineTest {
     // --- END_FILE classification ------------------------------------------------------------------
 
     @Test
-    fun zapEndFileIsAbsorbedByItsStopCredit() {
+    fun zapEndFileOfTheReplacedChannelIsIgnored() {
         h.playLive(A)
         h.opened()
         h.playLive(B)
         assertEquals(listOf(A, B), h.core.loads)
-        // The old channel's END_FILE arrives after the new loadfile, even reading as an error: the
-        // credit the loadfile took absorbs it.
+        // The old channel's END_FILE arrives after the new loadfile, even reading as an error: it
+        // names the old entry.
         h.core.taggedEnd(1)
         h.opened()
         h.advance(QUIET_MS)
@@ -119,7 +113,7 @@ class MpvEngineTest {
     }
 
     @Test
-    fun stopReasonWithNoCreditIsNotAFailure() {
+    fun aStopReasonIsNotAFailure() {
         h.playLive(A)
         h.opened()
         h.core.endFile(MpvEndFileReason.STOP)
@@ -233,6 +227,20 @@ class MpvEngineTest {
         failToOpen()
         assertEquals(listOf(A, A, A, A_HLS, A_HLS, A_HLS), h.core.loads.take(6))
         assertFalse("${h.core.loads}", A in h.core.loads.drop(4))
+    }
+
+    /** A position of the channel just left, arriving before the new one has opened, is not the new one playing. */
+    @Test
+    fun aLatePositionBeforeAChannelHasOpenedDoesNotCountItAsPlayed() {
+        h.playLive(A)
+        h.opened()
+        h.playLive(B)
+        h.core.property("time-pos", 2L)
+        h.settle()
+        assertFalse(h.player.playbackStarted.value)
+        failToOpen()
+        failToOpen()
+        assertEquals(listOf(A, B, B, B.removeSuffix(".ts") + ".m3u8"), h.core.loads)
     }
 
     // --- films ----------------------------------------------------------------------------------------
@@ -375,7 +383,7 @@ class MpvEngineTest {
     }
 
     @Test
-    fun filmCutMidStreamReloadsOnceThenShowsLostConnection() {
+    fun filmCutMidStreamReloadsOnceThenShowsNetworkProblem() {
         h.playFilm(F1)
         h.opened(positionSecs = 600, durationSecs = 6_000)
         h.core.endFile(MpvEndFileReason.EOF)
@@ -385,7 +393,7 @@ class MpvEngineTest {
         h.core.endFile(MpvEndFileReason.EOF)
         h.advance(OwnTVPlayer.DECODER_RELEASE_MS + 100)
         assertEquals(listOf(F1, F1), h.core.loads)
-        assertEquals(PlaybackFailure.LostConnection, h.player.error.value)
+        assertEquals(PlaybackFailure.Network, h.player.error.value)
     }
 
     @Test
@@ -492,6 +500,73 @@ class MpvEngineTest {
         h.playFilm(F1)
         h.opened(positionSecs = 0, durationSecs = 5400)
         assertEquals(5_400_000L, h.player.duration.value)
+    }
+
+    @Test
+    fun aRewindThatEndsGoesOnOrGoesLiveWithAutoPlayOnAndOff() {
+        try {
+            for (autoPlay in listOf(true, false)) for ((next, live) in listOf(C2 to false, A to true)) {
+                runBlocking { h.settings.setAutoPlayNext(autoPlay) }
+                h.settle()
+                var asked = 0
+                h.player.onRewindEnded = {
+                    asked++
+                    h.player.play(next, isLive = live, isArchive = !live)
+                    true
+                }
+                h.player.play(C1, isArchive = true, rewindStartMs = 1_700_000_000_000L)
+                h.settle()
+                h.opened(positionSecs = 360, durationSecs = 360)
+                h.core.endFile(MpvEndFileReason.EOF)
+                h.advance(OwnTVPlayer.DECODER_RELEASE_MS + 100)
+                assertEquals("auto play $autoPlay, live $live", 1, asked)
+                assertEquals(next, h.cores.flatMap { it.loads }.last())
+                assertNull(h.player.error.value)
+            }
+        } finally {
+            runBlocking { h.settings.setAutoPlayNext(true) }
+        }
+    }
+
+    @Test
+    fun aLinkStillBeingFetchedWhenStoppedDoesNotSwallowTheNextArchivesEnd() = runBlocking {
+        val link = CompletableDeferred<String>()
+        var ended = 0
+        val watch = launch(Dispatchers.Unconfined) { h.player.archiveEnded.collect { ended++ } }
+        h.player.playEpisodes(listOf(PlaylistItem("", MediaMeta(title = "1"), resolveUrl = { link.await() })), startIndex = 0)
+        h.settle()
+        h.player.stop()
+        h.player.play(C1, isArchive = true)
+        h.settle()
+        h.opened(positionSecs = 360, durationSecs = 360)
+        h.core.endFile(MpvEndFileReason.EOF)
+        h.advance(OwnTVPlayer.DECODER_RELEASE_MS + 100)
+        assertEquals(1, ended)
+        watch.cancel()
+    }
+
+    /** The sink took the surround sound and plays none of it: the picture moves, the audio clock does not. */
+    @Test
+    fun aCatchUpWhoseSoundStandsStillStartsOverInStereo() {
+        AudioOutputPolicy.clearLatch()
+        try {
+            h.player.play(C1, isArchive = true)
+            h.settle()
+            h.core.props["aid"] = 1
+            h.core.props["audio-pts"] = "5.0"
+            h.opened(positionSecs = 0)
+            for (second in 1L..15L) {
+                h.core.props["time-pos"] = second
+                h.core.property("time-pos", second)
+                h.advance(1_000)
+                if (h.core.loads.size > 1) break
+            }
+            assertEquals(listOf(C1, C1), h.core.loads)
+            assertEquals("the archive opens at its beginning", "none", h.core.props["start"])
+            assertTrue(AudioOutputPolicy.stereoLatched)
+        } finally {
+            AudioOutputPolicy.clearLatch()
+        }
     }
 
     @Test
@@ -702,6 +777,19 @@ class MpvEngineTest {
         assertFalse("still paused when ExoPlayer has it", h.player.playRequested)
     }
 
+    /** The give-up alarm can ring when the retry on hand has heard nothing yet. */
+    @Test
+    fun givingUpOnAChannelTheProviderRefusedSaysTheAccountIsInUse() {
+        h.playLive(A)
+        failToOpen("ffmpeg: https: HTTP error 458 ")
+        h.player.abandonLive("no picture within 30s of tuning")
+        assertEquals(PlaybackFailure.AccountInUse, h.player.error.value)
+
+        h.playLive(B)
+        h.player.abandonLive("no picture within 30s of tuning")
+        assertEquals("the next channel starts clean", PlaybackFailure.Channel, h.player.error.value)
+    }
+
     @Test
     fun aStoppedPlayerHasNothingToRetry() {
         h.playLive(A)
@@ -774,6 +862,49 @@ class MpvEngineTest {
         h.settle()
         assertEquals(true, h.core.props["pause"])
         assertFalse(h.player.playRequested)
+    }
+
+    // --- behind live --------------------------------------------------------------------------------
+
+    /** A live channel that opened with [normalSecs] of cache, has settled, and then fell to [behindSecs]. */
+    private fun fallenBehind(normalSecs: Long, behindSecs: Long) {
+        h.playLive(A)
+        h.opened(positionSecs = 1)
+        h.core.property("demuxer-cache-duration", normalSecs)
+        for (at in 2L..11L) { h.advance(2_100); h.core.property("time-pos", at) }
+        h.core.property("demuxer-cache-duration", normalSecs - 1)
+        h.settle()
+        assertNull(h.player.behindLiveMs())
+        h.core.property("demuxer-cache-duration", behindSecs)
+        h.settle()
+    }
+
+    @Test
+    fun behindLiveCountsFromTheDelayTheChannelOpenedWith() {
+        fallenBehind(normalSecs = 20, behindSecs = 45)
+        assertEquals(25_000L, h.player.behindLiveMs())
+        h.playFilm(F1)
+        h.opened()
+        assertNull("a film is never behind live", h.player.behindLiveMs())
+    }
+
+    @Test
+    fun goToLiveJumpsInsideTheCache() {
+        fallenBehind(normalSecs = 20, behindSecs = 45)
+        h.core.props["demuxer-cache-state"] = """{"seekable-ranges":[{"start":0.0,"end":56.0}]}"""
+        h.player.goToLiveEdge()
+        h.settle()
+        assertTrue("${h.core.commands}", listOf("seek", "36.000", "absolute+keyframes") in h.core.commands)
+        assertEquals("not opened again", 1, h.core.loads.size)
+    }
+
+    @Test
+    fun goToLiveOpensTheChannelAgainWhenTheCacheCannotBeSearched() {
+        fallenBehind(normalSecs = 20, behindSecs = 45)
+        h.player.goToLiveEdge()
+        h.settle()
+        assertEquals(listOf(A, A), h.core.loads)
+        assertFalse(h.core.commands.any { it.first() == "seek" })
     }
 
     private companion object {

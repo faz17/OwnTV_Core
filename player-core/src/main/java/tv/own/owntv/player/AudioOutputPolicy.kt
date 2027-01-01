@@ -459,6 +459,12 @@ class AudioWatchdog : AnalyticsListener {
     @Volatile private var lastTickMs = 0L
 
     private val underrunTimes = ArrayDeque<Long>()
+    @Volatile private var playingFromMs: Long? = null
+
+    override fun onIsPlayingChanged(eventTime: AnalyticsListener.EventTime, isPlaying: Boolean) {
+        // Ready and playing excludes startup, pauses and buffering. Let the sink refill after each gap.
+        playingFromMs = eventTime.realtimeMs.takeIf { isPlaying }
+    }
 
     /** The audio format currently feeding the sink, for the stream-info readout. */
     @Volatile var audioFormat: Format? = null
@@ -489,6 +495,7 @@ class AudioWatchdog : AnalyticsListener {
 
     /** Call when a new load starts. */
     fun reset() {
+        playingFromMs = null
         pendingReason = null; fired = false
         armed = false; advancing = false
         playingSinceArmMs = 0L; lastTickMs = 0L
@@ -571,7 +578,7 @@ class AudioWatchdog : AnalyticsListener {
         bufferSizeMs: Long,
         elapsedSinceLastFeedMs: Long,
     ) {
-        val now = android.os.SystemClock.elapsedRealtime()
+        val now = eventTime.realtimeMs
         // Individual underruns were silent until the limit tripped, which made "sound keeps cutting
         // out" impossible to confirm from a log: below the limit there was no evidence at all, and at
         // the limit only a verdict. One line each is cheap — healthy playback produces none.
@@ -579,6 +586,7 @@ class AudioWatchdog : AnalyticsListener {
             "AudioOutputPolicy",
             "audio underrun: buffer=${bufferSize}B/${bufferSizeMs}ms, ${elapsedSinceLastFeedMs}ms since last feed",
         )
+        if (now - (playingFromMs ?: return) < 1_000L) return
         val hit = synchronized(underrunTimes) {
             underrunTimes.addLast(now)
             while (underrunTimes.isNotEmpty() && now - underrunTimes.first() > AudioOutputPolicy.UNDERRUN_WINDOW_MS) {
@@ -635,16 +643,6 @@ class AudioWatchdog : AnalyticsListener {
 
     /** Formats an Android audio sink can send to the TV undecoded; everything else is always decoded here. */
     private fun canBitstream(mimeType: String?): Boolean = mimeType in BITSTREAM_MIME_TYPES
-
-    /** Human-readable audio line for the stream-info overlay, or null when nothing is known yet. */
-    fun describe(): String? {
-        val f = audioFormat ?: return null
-        val codec = f.sampleMimeType?.substringAfterLast('/')?.uppercase() ?: "?"
-        val channels = if (f.channelCount != Format.NO_VALUE) "${f.channelCount}ch" else null
-        val rate = if (f.sampleRate != Format.NO_VALUE) "${f.sampleRate / 1000}kHz" else null
-        val path = if (passthrough) "passthrough" else "decoded"
-        return listOfNotNull(codec, channels, rate, path).joinToString(" · ")
-    }
 
     private companion object {
         /** What a sink can bitstream (Media3's passthrough encodings); see [canBitstream]. */

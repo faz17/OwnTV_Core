@@ -43,7 +43,7 @@ class LauncherLaunchResolverTest {
         db.seriesDao().upsertEpisodes(listOf(episode(1, 0, 1), episode(2, 1, 1), episode(3, 1, 2), episode(4, 2, 1)))
         val resolver = LauncherLaunchResolver(
             db.sourceDao(), db.channelDao(), db.movieDao(), db.seriesDao(), db.progressDao(), db.categoryDao(), db.profileDao(),
-            CustomizationStore(context, CategoryLockView(settings, CategoryUnlockSession(), db.categoryDao())),
+            CustomizationStore(context, CategoryLockView(settings, CategoryUnlockSession(), db.categoryDao(), db.profileDao())),
         )
 
         val launch = resolver.resolveLaunch(1, LauncherDeepLink.Episode(seriesItemId = 5, episodeItemId = 3)) as LauncherLaunch.Episode

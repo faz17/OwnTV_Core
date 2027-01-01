@@ -66,6 +66,7 @@
     <string name="player_subtitle_folder_auto_description">沒有自帶字幕的電影或劇集會載入此處與其名稱相符的唯一檔案。若有多個檔案相符，則不會載入任何檔案。</string>
     <string name="player_no_tracks">沒有可用的軌道。</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · 圖像型</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · 電傳視訊</string>
     <string name="player_av_sync">音訊／視訊同步</string>
     <string name="player_av_sync_remember">記住此延遲</string>
     <string name="player_av_sync_tunneled">啟用通道播放時，音訊延遲 <xliff:g id="delay">%1$s</xliff:g> 不會生效。</string>

@@ -3,6 +3,7 @@ package tv.own.owntv.player
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -78,6 +79,10 @@ class LiveTuneControllerTest {
         override fun setWaitingTune(tune: WaitingTune?) { waiting = tune }
         override fun pausedByUser(onExo: Boolean) = pausedByUser
         override fun exoPause() { log += "exo-pause" }
+        var behindMs: Long? = null
+        var behindAsked = 0
+        override fun behindLiveMs(onExo: Boolean): Long? { behindAsked++; return behindMs }
+        override fun goToLiveEdge(onExo: Boolean) { log += if (onExo) "exo-live-edge" else "mpv-live-edge" }
 
         override fun mpvPlay(url: String, request: LiveRequest) {
             startedPaused = request.startPaused
@@ -118,6 +123,8 @@ class LiveTuneControllerTest {
         var stalker = false
         val links = ArrayDeque<String?>()
         var resolveCalls = 0
+        var busySource: Long? = null
+        override fun recordingBlocksPreview(channel: ChannelEntity) = channel.sourceId == busySource
         var downloadHolds = false
 
         override suspend fun sourceOf(sourceId: Long): SourceEntity? {
@@ -139,6 +146,68 @@ class LiveTuneControllerTest {
             events += reason
         }
         override fun nowMs(): Long = scope.testScheduler.currentTime
+    }
+
+    @Test
+    fun `a recording takes the pane connection and blocks refocus only on its playlist`() = runTest {
+        val engines = FakeEngines()
+        val host = FakeHost(this)
+        val c = controller(engines, host)
+        c.preview(channel(9), muted = true)
+        runCurrent()
+        assertTrue(engines.exoUrl != null)
+        host.busySource = 2
+        c.yieldPreview(2)
+        assertTrue(engines.exoUrl != null)
+        host.busySource = 1
+        c.yieldPreview(1)
+        assertTrue(engines.exoUrl == null)
+        c.preview(channel(10), muted = true)
+        runCurrent()
+        assertTrue(engines.exoUrl == null)
+        host.busySource = null
+        c.preview(channel(10), muted = true)
+        runCurrent()
+        assertTrue(engines.exoUrl != null)
+    }
+
+    @Test
+    fun `a recording cancels a preview still looking up its playlist`() = runTest {
+        val engines = FakeEngines()
+        val host = FakeHost(this).apply { sourceDelayMs = 100 }
+        val c = controller(engines, host)
+        c.preview(channel(9), muted = true)
+        runCurrent()
+        host.busySource = 1
+        c.yieldPreview(1)
+        advanceTimeBy(200)
+        assertTrue(engines.exoUrl == null)
+        assertTrue(c.previewBlockedSingleSession.value)
+    }
+
+    @Test
+    fun `a recording leaves a promoted preview playing until fullscreen closes`() = runTest {
+        val engines = FakeEngines()
+        val host = FakeHost(this)
+        val c = controller(engines, host)
+        c.preview(channel(9), muted = true)
+        runCurrent()
+        c.expectPromotion(channel(9))
+        host.busySource = 1
+        c.yieldPreview(1)
+        assertTrue(engines.exoUrl != null)
+        c.detach()
+        assertTrue(engines.exoUrl == null)
+    }
+
+    @Test
+    fun `only provider refusals suggest stopping a recording`() {
+        assertTrue(PlaybackFailure.AccountInUse.mayConflictWithRecording())
+        assertTrue(PlaybackFailure.StreamUnavailable(false).mayConflictWithRecording())
+        assertTrue(PlaybackFailure.Raw("HTTP 458").mayConflictWithRecording())
+        assertFalse(PlaybackFailure.Raw("HTTP 404").mayConflictWithRecording())
+        assertFalse(PlaybackFailure.LostConnection.mayConflictWithRecording())
+        assertFalse(PlaybackFailure.ExoDecode("codec").mayConflictWithRecording())
     }
 
     private fun channel(id: Long) = ChannelEntity(
@@ -202,6 +271,23 @@ class LiveTuneControllerTest {
             listOf(PlayerFailureReason.LIVE_FALLBACK, PlayerFailureReason.LIVE_NO_FALLBACK),
             host.events,
         )
+    }
+
+    @Test
+    fun `a saved copy that resumes at sixty seconds wakes the player`() = runTest {
+        val grew = LiveTuneController.awaitCopyGrowth(46_000) {
+            if (testScheduler.currentTime < 14_000) 46_000 + testScheduler.currentTime else 0L
+        }
+        assertTrue(grew)
+        assertEquals(14_000L, testScheduler.currentTime)
+    }
+
+    @Test
+    fun `a stopped downloader ends the wait and a dead one has a fixed limit`() = runTest {
+        assertFalse(LiveTuneController.awaitCopyGrowth(46_000) { null })
+        assertEquals(0L, testScheduler.currentTime)
+        assertFalse(LiveTuneController.awaitCopyGrowth(46_000) { 46_000 + testScheduler.currentTime })
+        assertEquals(44_000L, testScheduler.currentTime)
     }
 
     @Test
@@ -998,5 +1084,44 @@ class LiveTuneControllerTest {
         runCurrent()
         assertEquals(2, engines.log.count { it.startsWith("exo:") })
         assertFalse(engines.startedPaused)
+    }
+
+    @Test
+    fun `behind live is asked for once a second, while shown and only for a full-screen channel`() = runTest {
+        val engines = FakeEngines()
+        val c = controller(engines, FakeHost(this))
+        engines.behindMs = 12_345
+        val seen = mutableListOf<Long?>()
+        val hud = backgroundScope.launch { c.behindLiveMs.collect { seen += it } }
+        runCurrent()
+        assertEquals("a preview or a film", listOf<Long?>(null), seen)
+        assertEquals(0, engines.behindAsked)
+        c.tune(channel(91))
+        advanceTimeBy(3_001)
+        assertEquals(listOf(null, 12_000L), seen)
+        assertEquals(3, engines.behindAsked)
+        hud.cancel()
+        advanceTimeBy(10_000)
+        assertEquals("the controls are hidden", 3, engines.behindAsked)
+    }
+
+    @Test
+    fun `go to live moves the engine on screen and leaves the tune alone`() = runTest {
+        val engines = FakeEngines()
+        val c = controller(engines, FakeHost(this))
+        c.goToLive()
+        assertEquals(emptyList<String>(), engines.log)
+        c.tune(channel(92))
+        runCurrent()
+        val watch = engines.exoWatch
+        c.goToLive()
+        runCurrent()
+        assertEquals("exo-live-edge", engines.log.last())
+        assertTrue(c.liveOnExo.value)
+        assertTrue("the same watcher", watch === engines.exoWatch)
+        engines.exoWatch!!.complete("boom")
+        advanceTimeBy(OwnTVPlayer.SURFACE_HANDOFF_MS + 1)
+        c.goToLive()
+        assertEquals("mpv-live-edge", engines.log.last())
     }
 }

@@ -66,6 +66,7 @@
     <string name="player_subtitle_folder_auto_description">Una película o un episodio sin subtítulos propios recibe el único archivo de aquí que coincide con su nombre. Si coinciden varios, no se carga ninguno.</string>
     <string name="player_no_tracks">No hay pistas disponibles.</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · imagen</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · teletexto</string>
     <string name="player_av_sync">Sincronización A/V</string>
     <string name="player_av_sync_remember">Recordar este desfase</string>
     <string name="player_av_sync_tunneled">El retraso de audio de <xliff:g id="delay">%1$s</xliff:g> no se aplica en modo túnel.</string>

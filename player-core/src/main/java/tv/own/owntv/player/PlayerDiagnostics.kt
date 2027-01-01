@@ -36,7 +36,8 @@ class PlayerDiagnostics {
                 val ranAt = SystemClock.elapsedRealtime()
                 readLoop()
                 attempt = if (SystemClock.elapsedRealtime() - ranAt >= STABLE_RUN_MS) 1 else attempt + 1
-                SystemClock.sleep(TAIL_RESTART_DELAY_MS)
+                // Not SystemClock.sleep: under Robolectric that moves the clock of the whole test on by 5 s.
+                Thread.sleep(TAIL_RESTART_DELAY_MS)
             }
         }, "owntv-logcat").apply { isDaemon = true; start() }
     }
@@ -106,6 +107,7 @@ data class MediaSpec(
 sealed interface PlaybackFailure {
     data object Channel : PlaybackFailure
     data object LostConnection : PlaybackFailure
+    data object Network : PlaybackFailure
     data object StreamLink : PlaybackFailure
     data object NotStreaming : PlaybackFailure
     data object AudioNoVideo : PlaybackFailure
@@ -172,6 +174,7 @@ fun PlaybackFailure.describe(resolve: (Int, List<Any>) -> String): String {
     return when (this) {
         PlaybackFailure.Channel -> str(R.string.player_error_channel)
         PlaybackFailure.LostConnection -> str(R.string.player_error_lost_connection)
+        PlaybackFailure.Network -> str(R.string.player_reason_network)
         PlaybackFailure.StreamLink -> str(R.string.player_error_stream_link)
         PlaybackFailure.NotStreaming -> str(R.string.player_error_not_streaming)
         PlaybackFailure.AudioNoVideo -> str(R.string.player_error_audio_no_video)

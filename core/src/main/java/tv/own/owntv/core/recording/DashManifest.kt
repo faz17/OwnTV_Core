@@ -55,9 +55,6 @@ data class DashManifest(
     /** `<UTCTiming>`: where the provider's own clock can be read, in the order the manifest prefers. */
     val timings: List<DashTiming> = emptyList(),
 ) {
-    /** True when the stream has a fixed end — nothing more will be published, so stop at the last segment. */
-    val endList: Boolean get() = !dynamic
-
     companion object {
         /**
          * Does this look like a manifest rather than a body of video?

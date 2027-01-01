@@ -66,6 +66,7 @@
     <string name="player_subtitle_folder_auto_description">Film lub odcinek bez własnych napisów otrzymuje jedyny plik z tego folderu pasujący do jego nazwy. Jeśli pasuje kilka, żaden nie jest wczytywany.</string>
     <string name="player_no_tracks">Brak dostępnych ścieżek.</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · graficzne</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · telegazeta</string>
     <string name="player_av_sync">Synchronizacja A/V</string>
     <string name="player_av_sync_remember">Zapamiętaj to opóźnienie</string>
     <string name="player_av_sync_tunneled">Opóźnienie dźwięku <xliff:g id="delay">%1$s</xliff:g> nie działa przy włączonym tunelowaniu.</string>

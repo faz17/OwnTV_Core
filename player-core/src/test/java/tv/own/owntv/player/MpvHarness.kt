@@ -77,9 +77,7 @@ internal class FakeMpvCore : MpvCore {
     fun taggedStart(id: Long) = onEventThread {
         observers.forEach { it.fileEvent(this, MPVLib.MpvEvent.MPV_EVENT_START_FILE, id, 0, 0) }
     }
-    var rejectLoad = false
     override fun command(cmd: Array<String>): Long {
-        if (rejectLoad && cmd.firstOrNull() == "loadfile") return -4
         if (cmd.firstOrNull() == "stop") { enteredStop.countDown(); holdStop?.await() }
         commands += cmd.toList()
         return if (cmd.firstOrNull() == "loadfile") ++entry else 0L
@@ -91,7 +89,18 @@ internal class FakeMpvCore : MpvCore {
     override fun setPropertyDouble(property: String, value: Double) { props[property] = value }
     override fun getPropertyBoolean(property: String): Boolean? = props[property] as? Boolean
     override fun setPropertyBoolean(property: String, value: Boolean) { props[property] = value }
-    override fun getPropertyString(property: String): String? = props[property]?.toString()
+    /** Set to keep a read of this property inside mpv, answering what it held when asked. */
+    @Volatile var holdRead: String? = null
+    val enteredRead = java.util.concurrent.CountDownLatch(1)
+    val releaseRead = java.util.concurrent.CountDownLatch(1)
+    override fun getPropertyString(property: String): String? {
+        val value = props[property]?.toString()
+        if (property == holdRead) {
+            enteredRead.countDown()
+            releaseRead.await(5, java.util.concurrent.TimeUnit.SECONDS)
+        }
+        return value
+    }
     override fun setPropertyString(property: String, value: String) { props[property] = value }
     override fun observeProperty(property: String, format: Int) {}
     override fun addObserver(o: MPVLib.EventObserver) { observers += o }
@@ -153,11 +162,6 @@ internal class MpvHarness(attachInitially: Boolean = true) {
         // What the player learns about a panel lasts the session, which in a JVM is every test after it:
         // a software rescue in one test would start the next test's catch-up in software.
         LiveStreamQuirks.clearForTest()
-        // The diagnostics tail runs `logcat`, which a JVM has not got. Its restarts sleep through
-        // SystemClock, and Robolectric's sleep moves the clock every watchdog reads — so let it give up
-        // before the player starts.
-        diagnostics.start()
-        Thread.getAllStackTraces().keys.filter { it.name == "owntv-logcat" }.forEach { it.join(30_000) }
 
         val localeStore = LocaleStore.from(app)
         settings = SettingsRepository(app, localeStore)
@@ -228,9 +232,9 @@ internal class MpvHarness(attachInitially: Boolean = true) {
     }
 
     /** mpv opened the file and is showing its first picture at [positionSecs]. */
-    fun opened(positionSecs: Long = 1, durationSecs: Long = 0) {
-        // One video and one audio track, as a normal channel lists them.
-        core.props["track-list/count"] = 2
+    fun opened(positionSecs: Long = 1, durationSecs: Long = 0, subtitles: Int = 0) {
+        // One video and one audio track, as a normal channel lists them; subtitles are the test's own.
+        core.props["track-list/count"] = 2 + subtitles
         core.props["track-list/0/type"] = "video"; core.props["track-list/0/id"] = 1
         core.props["track-list/1/type"] = "audio"; core.props["track-list/1/id"] = 1
         core.props["track-list/1/codec"] = "aac"; core.props["track-list/1/selected"] = true

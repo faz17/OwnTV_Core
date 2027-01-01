@@ -150,19 +150,21 @@
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g> متبقٍ</item>
     </plurals>
     <string name="settings_metadata_active_source">المصدر النشط</string>
-    <string name="settings_metadata_shared_worker_description">OwnTV Worker · بدون إعداد</string>
+    <string name="settings_metadata_direct_description">مباشرةً من TMDB · بلا إعداد</string>
+    <string name="settings_metadata_worker_description">يتعذر الاتصال مباشرةً بـ TMDB · يُستخدم خادم OwnTV</string>
+    <string name="settings_metadata_built_in">مدمجة</string>
     <string name="settings_metadata_connection">الاتصال</string>
     <string name="settings_metadata_remote_advanced">الحصول على بيانات TMDB المتقدمة</string>
-    <string name="settings_metadata_remote_advanced_description">استخدم مفتاح TMDB API الخاص بك أو Worker مستضافًا بنفسك بدلًا من الافتراضي المشترك.</string>
+    <string name="settings_metadata_remote_advanced_description">استخدم مفتاح TMDB API الخاص بك أو خادمك الخاص بدلًا من الخدمة المدمجة.</string>
     <string name="settings_metadata_key_label">المفتاح</string>
     <string name="settings_metadata_server_label">الخادم</string>
     <string name="settings_metadata_clear_advanced_title">هل تريد التوقف عن استخدام مفتاحك؟</string>
-    <string name="settings_metadata_clear_advanced_message">سيتم حذف مفتاح TMDB API وعنوان خادمك من هذا الجهاز، وسيعود OwnTV إلى الخدمة المشتركة المدمجة بحصتها اليومية.</string>
-    <string name="settings_metadata_fair_share">خدمة البيانات الوصفية المدمجة يشترك فيها جميع مستخدمي OwnTV، لذا يحصل كل جهاز على حصته الخاصة كل يوم. إذا استنفدت حصتك، تتوقف الملصقات والأوصاف مؤقتًا حتى تتجدد — وتظل معلومات قائمة التشغيل الخاصة بك تعمل كالمعتاد. إضافة مفتاح TMDB API الخاص بك أو خادمك تلغي هذا الحد: فهو مجاني، والمفتاح الشخصي لا حد له عمليًا.</string>
-    <string name="settings_metadata_limit_reached">نفدت حصتك اليومية من البيانات الوصفية — أضف مفتاح TMDB الخاص بك من الإعدادات → البيانات الوصفية لإلغاء هذا الحد.</string>
+    <string name="settings_metadata_clear_advanced_message">سيُحذف مفتاح TMDB API وعنوان خادمك الخاص من هذا الجهاز، وسيعود OwnTV إلى استخدام الخدمة المدمجة.</string>
+    <string name="settings_metadata_fair_share">يتعذر الاتصال مباشرةً بـ TMDB على هذه الشبكة، لذا يتولى خادم OwnTV تمرير الطلبات. ولأن الجميع يستخدمون هذا الخادم، فلكل جهاز حصة لكل دقيقة وساعة ويوم. عند نفاد أي حصة، يتوقف جلب تفاصيل TMDB مؤقتًا حتى تتجدد الحصة. تظل معلومات قوائم التشغيل متاحة. يُستأنف تحديث صفوف «الأكثر رواجًا» و«الأعلى تقييمًا» و«جديد السينما والتلفزيون» على الشاشة الرئيسية بمجرد عودة الاتصال المباشر بـ TMDB.</string>
+    <string name="settings_metadata_limit_reached">توقف جلب تفاصيل TMDB مؤقتًا لنفاد حصة هذا الجهاز على خادم OwnTV. تظل معلومات قوائم التشغيل متاحة.</string>
     <string name="settings_metadata_language">لغة البيانات الوصفية</string>
     <string name="settings_metadata_language_description">لغة الملخصات والأنواع والعناوين من TMDB. الحقول التي لم يترجمها TMDB تبقى بالإنجليزية. يتم تخزين التفاصيل مؤقتًا لكل لغة، لذا فإن التبديل مرة أخرى فوري.</string>
-    <string name="settings_metadata_server_description">اترك الحقلين فارغين لاستخدام الخادم المشترك المضمّن (بلا إعداد). أدخل مفتاح TMDB API الخاص بك للاتصال بـ TMDB مباشرةً، أو عنوان URL لخادم مستضاف ذاتيًا لاستخدام الوكيل/النسخة المتطابقة الخاصة بك. تكون الأولوية لعنوان URL على المفتاح.</string>
+    <string name="settings_metadata_server_description">اترك الحقلين فارغين لاستخدام الخدمة المدمجة (بلا إعداد). أدخل مفتاح TMDB API الخاص بك للاتصال بـ TMDB مباشرةً، أو عنوان URL لخادم مستضاف ذاتيًا لاستخدام الوكيل/النسخة المتطابقة الخاصة بك. تكون الأولوية لعنوان URL على المفتاح.</string>
     <string name="settings_metadata_key_from_phone">احصل على المفتاح من جهاز آخر</string>
     <string name="settings_metadata_key_from_phone_desc">افتح العنوان في متصفح أي جهاز — هاتف أو حاسوب أو تلفاز آخر — وسجّل الدخول إلى TMDB هناك ثم أرسل المفتاح. لا شيء لتكتبه بجهاز التحكم.</string>
     <string name="settings_metadata_key_received">تم استلام مفتاح TMDB</string>
@@ -180,7 +182,7 @@
     <string name="settings_metadata_provider_only">المزوّد فقط</string>
     <string name="settings_metadata_provider_plus_tmdb">المزوّد + TMDB</string>
     <string name="settings_metadata_tmdb_only">TMDB فقط</string>
-    <string name="settings_tier_default">الافتراضي (مشترك)</string>
+    <string name="settings_tier_default">الخدمة المدمجة</string>
     <string name="settings_tier_key">مفتاح TMDB الخاص بك</string>
     <string name="settings_tier_self_host">مستضاف ذاتيًا</string>
     <string name="settings_title">الإعدادات</string>
@@ -620,7 +622,7 @@
     <string name="settings_preparing_backup">جارٍ إعداد النسخة الاحتياطية…</string>
     <string name="settings_ui_zoom_range">تغيير حجم الواجهة بالكامل (<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%).</string>
     <string name="settings_low_zoom_warning_title">⚠️ تحذير بشأن التكبير المنخفض</string>
-    <string name="settings_low_zoom_warning">يعرض التكبير بنسبة <xliff:g id="zoom">%1$d</xliff:g>%% عددًا أكبر بكثير من العناصر على الشاشة في وقت واحد. وقد يؤدي ذلك إلى عدم استقرار التطبيق أو تعطّله على الأجهزة ذات الذاكرة المحدودة (مثل أجهزة بث التلفزيون المزودة بذاكرة 2 غيغابايت)، خاصةً مع قوائم التشغيل الكبيرة وبيانات دليل البرامج الإلكتروني.\n\nاضغط على «موافق» للمتابعة، أو «رجوع» للبقاء عند <xliff:g id="safe_zoom">%2$d</xliff:g>%%.</string>
+    <string name="settings_low_zoom_warning">يعرض التكبير بنسبة <xliff:g id="zoom">%1$d</xliff:g>%% عددًا أكبر بكثير من العناصر على الشاشة في وقت واحد. وقد يؤدي ذلك إلى عدم استقرار التطبيق أو تعطّله على الأجهزة ذات الذاكرة المحدودة (مثل أجهزة بث التلفزيون المزودة بذاكرة 2 غيغابايت)، خاصةً مع قوائم التشغيل الكبيرة وبيانات دليل البرامج الإلكتروني.</string>
     <string name="settings_low_zoom_warning_mobile">يعرض التكبير بنسبة <xliff:g id="zoom">%1$d</xliff:g>%% عددًا أكبر بكثير من العناصر على الشاشة في وقت واحد. وقد يؤدي ذلك إلى عدم استقرار التطبيق أو تعطّله على الأجهزة ذات الذاكرة المحدودة، خاصةً مع قوائم التشغيل الكبيرة وبيانات دليل البرامج الإلكتروني.\n\nاختر «إلغاء» للبقاء عند <xliff:g id="safe_zoom">%2$d</xliff:g>%%.</string>
     <string name="settings_low_zoom_accept">أفهم المخاطر وأقبلها</string>
     <string name="settings_surface_transparency"><xliff:g id="percent">%1$d</xliff:g>%%</string>
@@ -750,6 +752,7 @@
     <string name="settings_sources_deleting">جارٍ الحذف…</string>
     <string name="settings_sources_resync">إعادة المزامنة</string>
     <string name="settings_sources_delete_title">هل تريد حذف «<xliff:g id="name">%1$s</xliff:g>»؟</string>
+    <string name="settings_sources_place">قائمة التشغيل <xliff:g id="position">%1$d</xliff:g> من أصل <xliff:g id="total">%2$d</xliff:g>. عند عرض عدة قوائم تشغيل معًا، تظهر بهذا الترتيب.</string>
     <string name="settings_sources_delete_message">يؤدي ذلك إلى إزالة المصدر وجميع قنواته وأفلامه ومسلسلاته من كل ملف شخصي. وتُحذف معها المفضّلة وسجل المشاهدة ومواضع الاستئناف الخاصة بها. تبقى التنزيلات والتسجيلات.</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
@@ -953,6 +956,7 @@
         <item quantity="many">تم تخطي <xliff:g id="count">%1$d</xliff:g> مصدرًا لأن أنواع قوائم التشغيل الخاصة بها غير مدعومة.</item>
         <item quantity="other">تم تخطي <xliff:g id="count">%1$d</xliff:g> مصدر لأن نوع قائمة التشغيل الخاص به غير مدعوم.</item>
     </plurals>
+    <string name="settings_backup_skipped_profiles">تم ترك بعض الملفات الشخصية لعدم وجود ملف شخصي مطابق على هذا الجهاز.</string>
     <string name="settings_backup_export_error">فشل التصدير.</string>
     <string name="settings_backup_no_file_app">لا يوجد تطبيق على هذا الهاتف يمكنه حفظ الملف. استخدم «مشاركة» بدلًا من ذلك.</string>
     <string name="settings_backup_read_error">تعذرت قراءة ملف النسخة الاحتياطية.</string>
@@ -1079,6 +1083,10 @@
     <string name="settings_move_category_new">＋ فئة جديدة…</string>
     <string name="settings_move_category_keep">أبقِه أيضًا ضمن «<xliff:g id="name">%1$s</xliff:g>»</string>
     <string name="settings_move_category_action">نقل</string>
+    <string name="settings_linked_folders">المجلدات المرتبطة</string>
+    <string name="settings_linked_folders_description">تظهر كل محتويات المجلدات المحددة أيضًا في «<xliff:g id="name">%1$s</xliff:g>»، بما في ذلك ما يضيفه مزوّدك لاحقًا. تظل المجلدات المقفلة مقفلة.</string>
+    <string name="settings_link_folder">إضافة إلى إحدى فئاتي</string>
+    <string name="settings_link_folder_description">يبقى المجلد «<xliff:g id="name">%1$s</xliff:g>» في مكانه. وتظهر كل محتوياته أيضًا في الفئة التي تختارها، بما في ذلك ما يضيفه مزوّدك لاحقًا.</string>
     <string name="settings_dns_description">استخدام خادم DNS مخصص لاستعلامات النطاقات</string>
     <string name="settings_dns_toggle_description">استخدم DNS مخصصًا لـ OwnTV وExoPlayer. يستخدم mpv خادم DNS الخاص بالنظام.</string>
     <string name="settings_dns_use_custom">استخدام DNS مخصص</string>
@@ -1550,11 +1558,11 @@
     <string name="settings_live_layout">تخطيط البث التلفزيوني المباشر</string>
     <string name="settings_live_layout_description">الفئات كلوحة منبثقة أو ظاهرة دائمًا</string>
     <string name="settings_live_layout_stage">المسرح</string>
-    <string name="settings_live_layout_stage_description">اضغط يسارًا لفتح الفئات. تحصل قائمة القنوات والمعاينة على العرض الكامل.</string>
+    <string name="settings_live_layout_stage_description">اضغط يمينًا لفتح الفئات. تحصل قائمة القنوات والمعاينة على العرض الكامل.</string>
     <string name="settings_live_layout_separate_description">الفئات وقائمة القنوات والمعاينة جنبًا إلى جنب.</string>
     <string name="settings_search_keywords_live_layout">تخطيط بث مباشر قنوات فئات لوحة لوحات مسرح</string>
     <string name="settings_panel_width_live_sheet">لوحة الفئات</string>
-    <string name="settings_panel_width_live_sheet_hint">مدى اتساع الفئات عند فتحها فوق القائمة بالضغط يسارًا. لا يدخل ضمن نسبة ‎100%%‎.</string>
+    <string name="settings_panel_width_live_sheet_hint">مدى اتساع الفئات عند فتحها فوق القائمة بالضغط يمينًا. لا يدخل ضمن نسبة ‎100%%‎.</string>
     <string name="settings_panel_width_summary_stage">لوحة الفئات <xliff:g id="sheet">%1$d</xliff:g>%% · القائمة <xliff:g id="list">%2$d</xliff:g>%% · المعاينة <xliff:g id="preview">%3$d</xliff:g>%%</string>
     <string name="settings_live_opens_in">يفتح البث التلفزيوني المباشر على</string>
     <string name="settings_live_opens_in_description">افتح البث التلفزيوني المباشر على قائمة القنوات أو على شبكة الدليل. يغيّر زر عرض الدليل ذلك أيضًا.</string>
@@ -1569,7 +1577,7 @@
     <string name="settings_search_keywords_reminders">تذكير تنبيه إشعار برنامج بدء تبديل</string>
     <string name="settings_search_keywords_live_opens_in">بث مباشر فتح بدء قائمة دليل شبكة عرض</string>
     <string name="settings_panel_width_summary_cinematic">لوحة الفئات <xliff:g id="sheet">%1$d</xliff:g>%% · ارتفاع التفاصيل <xliff:g id="height">%2$d</xliff:g>%%</string>
-    <string name="settings_panel_width_cinematic_sheet_hint">مدى اتساع الفئات عند فتحها فوق العناوين بزر اليسار.</string>
+    <string name="settings_panel_width_cinematic_sheet_hint">مدى اتساع الفئات عند فتحها فوق العناوين بزر اليمين.</string>
     <string name="settings_key_change">تغيير</string>
     <string name="settings_key_switch">تبديل</string>
     <string name="settings_key_open">فتح</string>
@@ -1591,7 +1599,7 @@
     <string name="settings_line_fonts">خط واحد للواجهة الرئيسية والنوافذ المنبثقة</string>
     <string name="settings_line_popup_size">تغيير حجم النوافذ والقوائم دون تغيير نصها</string>
     <string name="settings_line_animations">الإيقاف يجعل أجهزة التلفاز الضعيفة أسرع استجابة</string>
-    <string name="settings_line_weather">الطقس أعلى اليمين: الموقع و°م / °ف</string>
+    <string name="settings_line_weather">الطقس أعلى اليسار: الموقع و°م / °ف</string>
     <string name="settings_line_live_opens_in">قائمة القنوات أو شبكة الدليل</string>
     <string name="settings_line_vod_layout">لوحات منفصلة أو عرض سينمائي واحد</string>
     <string name="settings_line_panel_width">عرض الفئات والقائمة والمعاينة</string>
@@ -1685,7 +1693,7 @@
     <string name="settings_help_zoom">يغيّر حجم كل شيء على الشاشة. الأكبر أسهل للقراءة من بعيد، والأصغر يعرض محتوى أكثر. تحت ‎85%%‎ قد تنفد ذاكرة أجهزة التلفاز ذات الذاكرة القليلة.</string>
     <string name="settings_help_animations">عند التشغيل تتحرك الألواح والقوائم والتركيز بسلاسة. عند الإيقاف يصبح كل تغيير فوريًا.</string>
     <string name="settings_help_weather">يعرض درجة الحرارة ومدينتك بجانب الساعة. حدّد الموقع يدويًا إذا كان الموقع التلقائي خاطئًا — عند استخدام VPN مثلًا — واختر مئوية أو فهرنهايت.</string>
-    <string name="settings_help_navigation">عائم: تستقر القائمة ككبسولة صغيرة فوق المحتوى وتنفتح عند التحرك يسارًا. مثبَّت: تأخذ دائمًا مساحتها الخاصة. يحدد الحجم ما تعرضه، من الأيقونات فقط إلى الأعداد والتفاصيل.</string>
+    <string name="settings_help_navigation">عائم: تستقر القائمة ككبسولة صغيرة فوق المحتوى وتنفتح عند التحرك يمينًا. مثبَّت: تأخذ دائمًا مساحتها الخاصة. يحدد الحجم ما تعرضه، من الأيقونات فقط إلى الأعداد والتفاصيل.</string>
     <string name="settings_help_live_layout">يعرض Stage الفئات كلوح ينزلق بالضغط على ◀، لتحصل قائمة القنوات والمعاينة على المساحة. أما المنفصل فيُبقي الفئات ظاهرة بجانب القائمة.</string>
     <string name="settings_help_vod_layout">يعرض السينمائي صورة العنوان المحدد خلف شبكة من الملصقات. أما المنفصل فيعرض الفئات والعناوين والتفاصيل جنبًا إلى جنب.</string>
     <string name="settings_help_home">اختر الصفوف التي تعرضها الصفحة الرئيسية وترتيبها، وشكل صف الأكثر رواجًا الآن.</string>

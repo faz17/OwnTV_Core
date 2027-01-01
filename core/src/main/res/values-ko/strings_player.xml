@@ -66,6 +66,7 @@
     <string name="player_subtitle_folder_auto_description">자체 자막이 없는 영화나 에피소드에는 이름이 일치하는 이 폴더의 파일 하나를 불러옵니다. 여러 파일이 일치하면 아무것도 불러오지 않습니다.</string>
     <string name="player_no_tracks">사용 가능한 트랙이 없습니다.</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · 이미지</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · 텔레텍스트</string>
     <string name="player_av_sync">A/V 동기화</string>
     <string name="player_av_sync_remember">이 지연 시간 기억</string>
     <string name="player_av_sync_tunneled">터널링 중에는 오디오 지연 <xliff:g id="delay">%1$s</xliff:g>이 적용되지 않습니다.</string>

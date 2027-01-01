@@ -105,6 +105,8 @@ class BackupManager(
          * download switch never travel this way.
          */
         profileSettings: Boolean = false,
+        /** The download folder and its server travel too; a local sync leaves them to each device. */
+        storage: Boolean = recordAsBackup,
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             // Profile scoping: only the ticked profiles' rows and per-profile data enter the file.
@@ -121,7 +123,7 @@ class BackupManager(
             val seal: ((String) -> JSONObject)? = key?.let { k -> { plain -> BackupCrypto.encrypt(k, plain) } }
 
             val root = JSONObject().apply {
-                put("version", 31) // v31: sources carry "sortOrder", their place in the list (absent = by "createdAt", as before); without a passphrase the account inside an address (sources "url"/"epgUrl"/"httpReferer", "epgSources", the server addresses in "settings") is written as "***". v30: "filePlaces" — each profile's folders added to Files. v29: Jellyfin activity and download server profile. v28: "profileDisplay" — each profile's own zoom, text size, popup text size and recent searches ({ "<profileId>": { "z", "f", "p", "r" } }); the shared ui_zoom_percent / font_size_percent / popup_font_size_percent in "settings" stay as the fallback for a profile with no entry, recent_searches is no longer read for a profile. v27: sources carry "catchupPreferHls" (absent = off). v26: "settingsPins" — each profile's Settings lock PIN hash, sealed like "customizePins" (encrypted backups only); "settingsLockMenus" — each profile's "also lock long-press changes" switch ({ "<profileId>": true }). "downloadsAllowed" — each profile's Allow downloads switch ({ "<profileId>": false }); a profile with no entry may download. "lastCategories" — each profile's remembered Live TV / Movies / Series category in portable form ({ "<profileId>": { "last_live_category": "FAV", … } }); the device-wide last_*_category values in "settings" are no longer written and, from older files, restore as the fallback for profiles with none of their own. Sources carry "ignoreConnectionLimit" (absent = off). A Move keeps only the moved items' positions (customizations "catPos" for categories, userData "order" rows for items); older files saved every item of a list, so their folder item orders and category orders ("catOrder") are dropped on import, Favorites kept. v25: "sportsConfigs" — each profile's Settings → Sports blob ({ "<profileId>": { ... } }: followed leagues and teams, filters, alerts, remembered channels by portable name); a file without it restores with the defaults. v24: "preferredLanguages" — each profile's preferred audio/subtitle language ({ "<profileId>": { "a", "s" } }); the shared pref_audio_lang/pref_sub_lang settings stay as the fallback for a profile with no entry. v23: "playbackQuirks" — what a stream needs, shared by every profile (sound-only marks and audio delays; the engine pins stay in compatMode so older readers still get them), and playbackPrefs carry the remembered track languages ("al"/"sl"). A playbackPrefs "d" from an older file restores into the shared delay. v22: sources carry the measured stream limit (maxConnections + maxConnectionsProbedAt), because measuring it costs minutes and interrupts playback and the answer belongs to the account, not the device. v21: "tombstones" — the user data the user DELETED, so a merge (restore or local sync) does not reinstate it. Older readers ignore the block and behave exactly as they do today. v20: playbackPrefs carry the per-item A/V-sync offset. v19: sources carry the per-playlist Live TV engine and Live latency overrides. v18: per-profile specific-channel startup targets. v17: startupModes/customizePins moved SOURCES→SETTINGS (readers accept both); PIN hashes and legacy URL-shaped player keys are encrypted-only; sources carry preferHls/livePrerollSecs/hlsSupported; source-keyed blocks scoped to the ticked profiles' sources. v16: optional Stalker serial/device IDs/signature. v15: custom category membership rides userData as kind "member"; customCategories blobs pass through unremapped. v14: .own container (wallpaper rides along). v13: sources.syncLive/Movies/Series. v12: per-profile OpenSubtitles login (encrypted-only). v11: profile-scoped export. v10: sources.mac. v9: custom TMDB names, encrypted TMDB key
+                put("version", 31) // v31: sources carry "sortOrder", their place in the list (absent = by "createdAt", as before); a custom category in "customizations" carries "folders", the provider folders linked to it (absent = says nothing about them); without a passphrase the account inside an address (sources "url"/"epgUrl"/"httpReferer", "epgSources", the server addresses in "settings") is written as "***". v30: "filePlaces" — each profile's folders added to Files. v29: Jellyfin activity and download server profile. v28: "profileDisplay" — each profile's own zoom, text size, popup text size and recent searches ({ "<profileId>": { "z", "f", "p", "r" } }); the shared ui_zoom_percent / font_size_percent / popup_font_size_percent in "settings" stay as the fallback for a profile with no entry, recent_searches is no longer read for a profile. v27: sources carry "catchupPreferHls" (absent = off). v26: "settingsPins" — each profile's Settings lock PIN hash, sealed like "customizePins" (encrypted backups only); "settingsLockMenus" — each profile's "also lock long-press changes" switch ({ "<profileId>": true }). "downloadsAllowed" — each profile's Allow downloads switch ({ "<profileId>": false }); a profile with no entry may download. "lastCategories" — each profile's remembered Live TV / Movies / Series category in portable form ({ "<profileId>": { "last_live_category": "FAV", … } }); the device-wide last_*_category values in "settings" are no longer written and, from older files, restore as the fallback for profiles with none of their own. Sources carry "ignoreConnectionLimit" (absent = off). A Move keeps only the moved items' positions (customizations "catPos" for categories, userData "order" rows for items); older files saved every item of a list, so their folder item orders and category orders ("catOrder") are dropped on import, Favorites kept. v25: "sportsConfigs" — each profile's Settings → Sports blob ({ "<profileId>": { ... } }: followed leagues and teams, filters, alerts, remembered channels by portable name); a file without it restores with the defaults. v24: "preferredLanguages" — each profile's preferred audio/subtitle language ({ "<profileId>": { "a", "s" } }); the shared pref_audio_lang/pref_sub_lang settings stay as the fallback for a profile with no entry. v23: "playbackQuirks" — what a stream needs, shared by every profile (sound-only marks and audio delays; the engine pins stay in compatMode so older readers still get them), and playbackPrefs carry the remembered track languages ("al"/"sl"). A playbackPrefs "d" from an older file restores into the shared delay. v22: sources carry the measured stream limit (maxConnections + maxConnectionsProbedAt), because measuring it costs minutes and interrupts playback and the answer belongs to the account, not the device. v21: "tombstones" — the user data the user DELETED, so a merge (restore or local sync) does not reinstate it. Older readers ignore the block and behave exactly as they do today. v20: playbackPrefs carry the per-item A/V-sync offset. v19: sources carry the per-playlist Live TV engine and Live latency overrides. v18: per-profile specific-channel startup targets. v17: startupModes/customizePins moved SOURCES→SETTINGS (readers accept both); PIN hashes and legacy URL-shaped player keys are encrypted-only; sources carry preferHls/livePrerollSecs/hlsSupported; source-keyed blocks scoped to the ticked profiles' sources. v16: optional Stalker serial/device IDs/signature. v15: custom category membership rides userData as kind "member"; customCategories blobs pass through unremapped. v14: .own container (wallpaper rides along). v13: sources.syncLive/Movies/Series. v12: per-profile OpenSubtitles login (encrypted-only). v11: profile-scoped export. v10: sources.mac. v9: custom TMDB names, encrypted TMDB key
                 put("sections", JSONArray().apply { sections.forEach { put(it.name) } })
                 if (salt != null) put("crypto", BackupCrypto.cryptoBlock(salt))
                 // Ticked profiles always ride (backup is profile-based); restore needs SOURCES to apply them.
@@ -132,10 +134,10 @@ class BackupManager(
                 settings.activeProfileId.first().takeIf { it in pids }?.let { put("activeProfileId", it) }
                 // Include shared storage with password-protected playlist backups, too.
                 // Keep local sync scoped to the sections explicitly selected for sync.
-                val withStorage = recordAsBackup && seal != null && Section.SOURCES in sections
-                val storage = if (withStorage || Section.SETTINGS in sections) downloadServerProfile?.export(seal) else null
+                val withStorage = storage && seal != null && Section.SOURCES in sections
+                val server = if (withStorage || Section.SETTINGS in sections) downloadServerProfile?.export(seal) else null
                 if (withStorage) {
-                    if (Section.SETTINGS !in sections) put("download_server", storage)
+                    if (Section.SETTINGS !in sections) put("download_server", server)
                     put("download_root", settings.downloadRoot.first())
                 }
                 // Every address below leaves through this: as it is in a sealed file, without the account in a
@@ -212,7 +214,7 @@ class BackupManager(
                     if (seal != null && openSubtitlesKey.isNotEmpty()) s.put("opensub_api_key_enc", seal(openSubtitlesKey))
                     val theIntroDbKey = settings.currentTheIntroDbApiKey()
                     if (seal != null && theIntroDbKey.isNotEmpty()) s.put("theintrodb_key_enc", seal(theIntroDbKey))
-                    storage?.let { s.put("download_server", it) }
+                    server?.let { s.put("download_server", it) }
                     put("settings", s)
                     // Which device wrote this, so a restore can hold back the hardware settings when
                     // it lands somewhere else (see DeviceIdentity).
@@ -642,6 +644,8 @@ class BackupManager(
         val skippedSources: Int = 0,
         /** Optional locale field was present but not in the SupportedLocales catalogue. */
         val invalidLocale: Boolean = false,
+        /** Profiles with selected records that had no matching profile here. */
+        val skippedProfiles: Int = 0,
     )
 
     /** Thrown when a backup is encrypted and the supplied passphrase is wrong (or missing where required). */
@@ -958,6 +962,7 @@ class BackupManager(
             // The file's ids of the profiles [holdBack] keeps as they are: left unmapped, and never
             // allowed through the unmapped-id fallback below either.
             val heldBackFileIds = HashSet<Long>()
+            val skippedProfiles = HashSet<Long>()
             // Each restored profile paired with its entry in the file, so the pictures the container
             // carries can be written once the database work is done.
             val restoredAvatars = ArrayList<Pair<Long, JSONObject>>()
@@ -1197,9 +1202,10 @@ class BackupManager(
                 // Auto-refresh maps + default source, remapped to device ids; entries whose ids didn't
                 // survive the merge are dropped; the device's other choices are kept (merge).
                 val sourceIds = sourceDao.getAllOnce().map { it.id }.toSet()
-                root.optJSONObject("playlistAutoRefresh")?.let { settings.importPlaylistAutoRefresh(remapKeys(it, sourceIdMap), sourceIds) }
-                root.optJSONObject("epgAutoRefresh")?.let { settings.importEpgAutoRefresh(remapKeys(it, epgIdMap), epgSources.getAll().map { s -> s.id }.toSet()) }
-                root.optJSONObject("epgUseLogos")?.let { settings.importEpgUseLogos(remapKeys(it, epgIdMap), epgSources.getAll().map { s -> s.id }.toSet()) }
+                root.optJSONObject("playlistAutoRefresh")?.let { settings.importPlaylistAutoRefresh(remapProfileKeys(it, sourceIdMap), sourceIds) }
+                // A guide the file does not carry is dropped: its number may be another guide here.
+                root.optJSONObject("epgAutoRefresh")?.let { settings.importEpgAutoRefresh(remapProfileKeys(it, epgIdMap), epgSources.getAll().map { s -> s.id }.toSet()) }
+                root.optJSONObject("epgUseLogos")?.let { settings.importEpgUseLogos(remapProfileKeys(it, epgIdMap), epgSources.getAll().map { s -> s.id }.toSet()) }
                 if (root.has("defaultSourceId")) {
                     // Only a source that actually took part in this restore may become the default.
                     // Falling back to the file's raw id was an id-collision bug: an unmapped id still
@@ -1272,7 +1278,12 @@ class BackupManager(
                         if (e.optString("kind") !in kinds) continue
                         val fileP = e.optLong("p", -1)
                         if (fileP in heldBackFileIds) continue
-                        val p = profileIdMap[fileP] ?: if (applySources) continue else fileP
+                        // Unmapped = not on this device; its number may be someone else here. Only a file that
+                        // lists no profiles at all has nothing better than its own numbers.
+                        val p = profileIdMap[fileP] ?: if (root.has("profiles")) {
+                            if (intoProfile == null && fileP >= 0) skippedProfiles += fileP
+                            continue
+                        } else fileP
                         if (p in holdBack) continue
                         e.put("p", p)
                         val src = e.optLong("src", -1)
@@ -1476,7 +1487,7 @@ class BackupManager(
                 pendingLocaleTag?.let { tag -> settings.applyImportedLocale(tag) }
             }
             Log.i(TAG, "Restore done items=$count skippedSources=$skippedSources invalidLocale=$invalidLocale")
-            ImportSummary(items = count, skippedSources = skippedSources, invalidLocale = invalidLocale)
+            ImportSummary(items = count, skippedSources = skippedSources, invalidLocale = invalidLocale, skippedProfiles = skippedProfiles.size)
         }
     }
 
@@ -1512,21 +1523,30 @@ class BackupManager(
             val fileId = e.optLong("id", -1).takeIf { it > 0 } ?: continue
             val openSubFileId = if (e.has("openSubFileId")) e.optLong("openSubFileId") else null
             val fileName = e.optString("fileName").takeIf { it.isNotBlank() } ?: continue
+            val bytes = e.optString("file").takeIf { it.isNotBlank() }?.let { files[it] }
             // Already here? Reuse it — the file cache is device-level and shared across profiles, so a
-            // second copy of the same download would only waste space and split the dedupe.
+            // second copy of the same download would only waste space and split the dedupe. A local file
+            // is the same one only with the same content: every film can have its own "English.srt".
             val existing = runCatching {
-                if (openSubFileId != null) dao.findByOpenSubFileId(openSubFileId) else dao.findLocalByFileName(fileName)
+                if (openSubFileId != null) {
+                    dao.findByOpenSubFileId(openSubFileId)
+                } else {
+                    dao.localsByFileName(fileName).firstOrNull { row ->
+                        val copy = File(row.cachedPath)
+                        bytes != null && copy.length() == bytes.size.toLong() && copy.readBytes().contentEquals(bytes)
+                    }
+                }
             }.getOrNull()
             if (existing != null) {
                 cacheIdMap[fileId] = existing.id
                 continue
             }
-            val bytes = e.optString("file").takeIf { it.isNotBlank() }?.let { files[it] } ?: continue
+            if (bytes == null) continue
             val written = runCatching {
                 if (!subtitlesDir.exists()) subtitlesDir.mkdirs()
                 // Never reuse the backup's own file name verbatim: it came from another device and may
                 // collide with a file already here for a different subtitle.
-                File(subtitlesDir, "restored_${System.currentTimeMillis()}_${File(fileName).name}")
+                File(subtitlesDir, "restored_${System.currentTimeMillis()}_${fileId}_${File(fileName).name}")
                     .also { it.writeBytes(bytes) }
             }.getOrNull() ?: continue
             val newId = runCatching {
@@ -2083,28 +2103,14 @@ internal fun restoredSourceOrder(device: List<SourceEntity>, file: List<PlacedSo
 }
 
 /**
- * [remapKeys] for maps keyed by **profile** id (startup modes, Customize PINs, home layouts, "hide new
- * categories"). An id with no entry in [profileIdMap] belongs to someone who is not on this device —
- * profiles are matched by name, so every person who is here is mapped — and is dropped. Passing it
- * through, as [remapKeys] does for sources, handed that person's layout or PIN to whoever holds the
- * same number here. Non-numeric keys pass through.
+ * Profile, playlist and guide numbers are local to a device. An unmapped number
+ * could apply a setting to an unrelated entry here. Non-numeric keys pass through.
  */
 internal fun remapProfileKeys(o: JSONObject, profileIdMap: Map<Long, Long>): JSONObject {
     val out = JSONObject()
     o.keys().forEach { k ->
         val id = k.toLongOrNull()
         if (id == null) out.put(k, o.get(k)) else profileIdMap[id]?.let { out.put(it.toString(), o.get(k)) }
-    }
-    return out
-}
-
-/** Rewrites an id-keyed JSON map ({"<fileId>": …}) to device ids; unmapped keys pass through. */
-internal fun remapKeys(o: JSONObject, idMap: Map<Long, Long>): JSONObject {
-    if (idMap.isEmpty()) return o
-    val out = JSONObject()
-    o.keys().forEach { k ->
-        val mapped = k.toLongOrNull()?.let { idMap[it] }?.toString() ?: k
-        out.put(mapped, o.get(k))
     }
     return out
 }
@@ -2120,7 +2126,7 @@ internal fun remapContentContextKey(contextKey: String, sourceIdMap: Map<Long, L
  * Rewrites the "<sourceId>:<rest>" content keys inside one SectionCustomizations JSON blob.
  *
  * Custom category ids ("custom:<uuid>", the `customCats` array and any custom keys in the maps)
- * contain no source id — "custom" never parses as a Long, so [remapContentKey] passes them through
+ * contain no source id of their own — "custom" never parses as a Long, so [remapContentKey] passes them through
  * verbatim. The `customCats` array holds OBJECTS (id/name/icon) rather than strings, so the array
  * branch handles both element kinds; without this the whole blob fell back unremapped.
  */
@@ -2159,8 +2165,13 @@ internal fun remapCustomizationValue(raw: String, sourceIdMap: Map<Long, Long>):
                         when (e) {
                             // Keyed list (hiddenCats, catOrder, lockedCats): remap content keys; custom keys pass through.
                             is String -> put(remapContentKey(e))
-                            // customCats objects: ids are "custom:<uuid>" (never remapped); copy verbatim.
-                            is JSONObject -> put(e)
+                            // customCats objects: ids are "custom:<uuid>" (never remapped); only the
+                            // linked folders of one name a playlist.
+                            is JSONObject -> put(
+                                e.optJSONArray("folders")?.let { links ->
+                                    JSONObject(e.toString()).put("folders", JSONArray((0 until links.length()).map { remapContentKey(links.getString(it)) }))
+                                } ?: e,
+                            )
                             else -> put(e)
                         }
                     }

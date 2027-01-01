@@ -10,12 +10,25 @@
 
 ## core-1.0.74 — unreleased
 
-**Database v59 · Backup v31**
+**Database v60 · Backup v31**
 
 ### ✨ New features
 
 - **A sideways swipe in movies, episodes and catch-up can be switched off** `7eee1cf9`
 - **Saved audio and subtitle choices can be counted and reset** `f91ce3d9`
+- **Sports: a match offers the channel you used last time first** `719f4d47`
+- **Recordings keep their programme's description, year, category, rating and episode** `71253840`
+- **Film and series details come straight from TMDB, no longer through OwnTV's server** `96a90155`
+- **Home can show TMDB's popular, top rated and new titles from your own playlists** `0d2596f1`
+- **Teletext subtitles are listed by language when mpv plays the channel** `51142653`
+- **A live channel knows how far it is behind live and can jump back** `07daad19`
+- **Playlists can be put in your own order, and a category of your own can follow whole folders** `31f86fe9`
+- **Go back to the previous version without losing data** `b743a4d8`
+- **Popular, top rated and new titles are on Home by default** `27d23f8e`
+- **Add league, and choose how early Find channels works** `ad839e74`
+- **Hebrew is a shipped language** `e1af7725`
+- **The exported error log says why the app was closed** `a341ba2b`
+- **Now Trending and the other TMDB rows load fresh when TMDB is asked directly** `378ae190`
 
 ### 🐛 Fixes
 
@@ -58,10 +71,41 @@
 - **A radio channel opened from the muted preview plays at once** `64b7554c`
 - **Sound only stays on when a channel moves to the other engine by itself** `f671e42d`
 - **mpv, films and engine switches: surface, speed, pause and place stay right; playlist links, RTSP and Dolby Vision 7 play** `fba2f47d`
+- **A rewind after a break in the stream shows how far behind live it really is** `09f657b5`
+- **A recording to a Windows share survives a short loss of the network** `da282dd9`
+- **Two recordings of one name keep their files in order on every system** `4c65155d`
+- **A guide that never writes its closing tag is loaded once, not twice** `44792322`
+- **A recording or downloaded episode opens in the player chosen for its section** `f31b19c6`
+- **A restore never gives data to the wrong profile, guide or subtitle** `5063ded9`
+- **Leaving a screen stops its download at once** `fa2b46dc`
+- **A manual recording keeps its times when the clocks change** `9303c560`
+- **Pausing a download that has just finished no longer marks it as paused** `5a736c62`
+- **Downloaded subtitles and skip times stay with their own film** `257b930f`
+- **"New in cinemas and on TV" no longer repeats the titles of Popular** `d2980079`
+- **Auto-match asks first when two channel names differ by a word** `e4cbee41`
+- **A Stalker portal whose redirect lacks its last slash connects** `c9fbeb7c`
+- **Recordings: late DASH pieces, archives cut short, later joins, a file clock that starts at zero** `003a3287`
+- **Series timers follow their episode, and the preview gives its connection to a recording** `0db078df`
+- **A recording gets the only connection, and waiting for a channel shows the loading ring** `8709fbe0`
+- **A channel blocked by a recording says so instead of "Couldn't play this channel"** `e7f845ea`
+- **A lost connection is named as one, and a channel that stands still comes back by itself** `863988c1`
+- **A 4K channel that keeps stuttering after full screen gets a new decoder** `f0cce935`
+- **A recording whose channel set its clock back shows how long it ran** `77ef6346`
+- **Rewind goes on smoothly across a piece the provider left out** `6c1769e9`
+- **New in cinemas and on TV refreshes again when many titles match** `8016d72c`
+- **Sport on your channels now leaves out talk shows and entries without a title** `595ba324`
+- **A guide row keeps its next programmes when the provider does not answer** `8a0ec3a9`
+- **Retrying a recording keeps the picture and sound it already has** `af2bb833`
+- **A series timer takes over a changed title and description** `224a50cc`
+- **Restoring a part of a backup says when a profile was left out** `af900a18`
+- **Going back survives a power cut between its two file renames** `ff5f2618`
+- **Multiview gives a tile's connection back before it asks for a new one** `aed0fb2e`
+- **The Kurdish translation is complete** `44646de6`
+- **The low zoom warning no longer names a key, and Arabic texts name the right side** `d077e489`
 
-**Closed:** PRs #109
+**Closed:** issues #121, #122, #123 · PRs #109, #111, #114, #115, #117
 
-**Thanks:** @Quad-Plex
+**Thanks:** @Quad-Plex, @Claniel, @Zigoman, @AuthenticSm1les
 
 ## core-1.0.73 — 2026-12-18
 

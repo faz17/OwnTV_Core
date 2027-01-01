@@ -33,6 +33,10 @@ class SettingChangeWhilePlayingTest {
         server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
             executor = threads
             createContext("/") { Thread.sleep(60_000) } // never answers: the film buffers at its place
+            createContext("/broken/") { ex -> // bytes that are no film at all
+                ex.sendResponseHeaders(200, 4096)
+                ex.responseBody.use { it.write(ByteArray(4096)) }
+            }
             start()
         }
         h = MpvHarness()
@@ -100,6 +104,19 @@ class SettingChangeWhilePlayingTest {
         change { h.settings.setHwDecoding(true) }
         h.advance(OwnTVPlayer.DECODER_RELEASE_MS + 100)
         assertEquals(before + 1, h.player.surfaceResetToken.value)
+    }
+
+    @Test
+    fun aFilmExoPlayerCannotOpenGoesToMpvOnceAtItsPlace() {
+        val film = "http://127.0.0.1:${server.address.port}/broken/film.mkv"
+        h.player.play(film, isLive = false, startPositionMs = 60_000, vodEngineOverride = EnginePreference.EXO_FIRST)
+        var waited = 0
+        while (h.cores.all { it.loads.isEmpty() } && waited++ < 100) h.advance(100)
+        h.recreateSurface()
+        h.advance(1_000)
+        assertEquals(listOf(film), h.cores.flatMap { it.loads })
+        assertEquals("MPV", h.player.engineChip.value)
+        assertEquals(60_000, h.player.position.value)
     }
 
     private fun exoFilm(startMs: Long) {

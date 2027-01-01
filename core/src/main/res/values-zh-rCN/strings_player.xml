@@ -66,6 +66,7 @@
     <string name="player_subtitle_folder_auto_description">没有自带字幕的电影或剧集会加载此处与其名称匹配的唯一文件。若有多个文件匹配，则不加载任何文件。</string>
     <string name="player_no_tracks">没有可用轨道。</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · 图像</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · 图文电视</string>
     <string name="player_av_sync">音视频同步</string>
     <string name="player_av_sync_remember">记住此延迟</string>
     <string name="player_av_sync_tunneled">启用隧道播放时，音频延迟 <xliff:g id="delay">%1$s</xliff:g> 不生效。</string>

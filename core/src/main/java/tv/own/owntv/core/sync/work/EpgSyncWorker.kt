@@ -9,6 +9,7 @@ import androidx.work.workDataOf
 import androidx.work.ForegroundInfo
 import kotlinx.coroutines.CancellationException
 import tv.own.owntv.core.epg.EpgSourceStore
+import tv.own.owntv.core.epg.downloadGuide
 import tv.own.owntv.core.i18n.LocaleStore
 import tv.own.owntv.core.network.ConnectivityObserver
 import tv.own.owntv.core.repository.EpgRepository
@@ -74,8 +75,10 @@ class EpgSyncWorker(
 
         try {
             val programmes = try {
-                epgRepository.refreshUrl(source.id, source.url, source.userAgent) { channels, count ->
-                    progress.publish(channels, count)
+                downloadGuide(source.url, store, retryCutFeed = false) {
+                    epgRepository.refreshUrl(source.id, source.url, source.userAgent) { channels, count ->
+                        progress.publish(channels, count)
+                    }
                 }
             } catch (e: EpgRepository.IncompleteGuideException) {
                 if (!acceptIncompleteGuide(e, runAttemptCount)) throw e

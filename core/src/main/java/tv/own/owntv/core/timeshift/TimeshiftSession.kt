@@ -44,6 +44,8 @@ class TimeshiftSession(
     ) {
         @Volatile var bytes: Long = 0
         @Volatile var durationMs: Long = 0
+        /** When its newest bytes came. */
+        @Volatile var lastBytesAtMs: Long = arrivedAtMs
         @Volatile var complete: Boolean = false
     }
 
@@ -54,6 +56,18 @@ class TimeshiftSession(
     private var out: OutputStream? = null
     private var pendingGap = false
     @Volatile private var closed = false
+    private var lastGrowthMs: Long? = null
+    @Volatile internal var downloading = false
+    @Volatile internal var reconnecting = false
+
+    /** Milliseconds without media during a stall, zero while healthy, null without a running copy.
+     * The live edge of an open piece keeps moving even when the provider stops sending bytes. */
+    fun stalledForMs(): Long? = synchronized(lock) {
+        if (closed || !downloading) return@synchronized null
+        val age = lastGrowthMs?.let { (clock() - it).coerceAtLeast(0) } ?: return@synchronized null
+        // A playlist can be silent for several target durations before its first retry.
+        if (reconnecting || age >= 12_000L) age.coerceAtLeast(1L) else 0L
+    }
 
     @Volatile var container: Container = Container.TS
         private set
@@ -158,12 +172,20 @@ class TimeshiftSession(
         synchronized(lock) {
             val stream = out ?: return
             stream.flush()
-            pieces.lastOrNull()?.let { it.bytes = it.file.length() }
+            pieces.lastOrNull()?.let {
+                val size = it.file.length()
+                it.lastBytesAtMs = clock()
+                if (size > it.bytes) {
+                    lastGrowthMs = it.lastBytesAtMs
+                    reconnecting = false
+                }
+                it.bytes = size
+            }
             lock.notifyAll()
         }
     }
 
-    /** Close the running piece at [durationMs] of television; null measures it on the wall clock. */
+    /** Close the running piece at [durationMs] of television; null measures how long its bytes took to come. */
     fun endPiece(durationMs: Long?) = synchronized(lock) {
         finishOpenPieceLocked(durationMs)
         lock.notifyAll()
@@ -175,8 +197,9 @@ class TimeshiftSession(
         out = null
         pieces.lastOrNull()?.let { piece ->
             piece.bytes = piece.file.length()
-            // Closed without a measured length (a broken connection): the wall clock is all there is.
-            piece.durationMs = durationMs ?: (clock() - piece.arrivedAtMs).coerceAtLeast(0)
+            // Closed without a measured length (a broken connection): the wall clock is all there is, up to
+            // the last bytes. The silence before the connection was given up belongs to the hole behind it.
+            piece.durationMs = durationMs ?: (piece.lastBytesAtMs - piece.arrivedAtMs).coerceAtLeast(0)
             piece.complete = true
         }
     }
@@ -201,9 +224,6 @@ class TimeshiftSession(
 
     val isEmpty: Boolean get() = synchronized(lock) { pieces.isEmpty() }
 
-    /** The piece a player at the live edge starts from — the one being written. */
-    fun livePieceIndex(): Long? = synchronized(lock) { pieces.lastOrNull()?.index }
-
     /** The wall-clock instant the oldest saved picture belongs to. */
     fun oldestWallMs(): Long? = synchronized(lock) { pieces.firstOrNull()?.wallStartMs }
 
@@ -219,12 +239,20 @@ class TimeshiftSession(
      */
     fun playableEdgeWallMs(): Long? = liveEdgeWallMs()?.coerceAtMost(clock())
 
-    /** Where piece [index] starts on the wall clock, or null once it has been dropped. */
-    fun wallStartOf(index: Long): Long? = synchronized(lock) { pieces.firstOrNull { it.index == index }?.wallStartMs }
-
-    /** The piece holding wall-clock instant [wallMs]; the oldest when that has already been dropped. */
-    fun pieceAt(wallMs: Long): Long? = synchronized(lock) {
-        pieces.lastOrNull { it.wallStartMs <= wallMs }?.index ?: pieces.firstOrNull()?.index
+    /**
+     * The piece holding wall-clock instant [wallMs]; the oldest when that has already been dropped.
+     *
+     * Inside a hole it is the piece behind it: the one before starts earlier by the whole outage, so a
+     * rewind of a minute would land two minutes back. Only a step back from the pictures right behind the
+     * hole ([watchingWallMs] is what is on screen) goes to the piece before, or it could never get across.
+     */
+    fun pieceAt(wallMs: Long, watchingWallMs: Long? = null): Long? = synchronized(lock) {
+        val at = pieces.indexOfLast { it.wallStartMs <= wallMs }
+        val piece = pieces.getOrNull(at) ?: return pieces.firstOrNull()?.index
+        val next = pieces.getOrNull(at + 1)?.takeIf { it.gapBefore } ?: return piece.index
+        if (wallMs < piece.wallStartMs + durationOfLocked(piece)) return piece.index
+        val stuck = watchingWallMs != null && wallMs < watchingWallMs && watchingWallMs - next.wallStartMs < MIN_STEP_MS
+        if (stuck) piece.index else next.index
     }
 
     /** Wall-clock spans that hold nothing (the connection was down), oldest first. */
@@ -262,10 +290,29 @@ class TimeshiftSession(
      * there, whichever way it (re)opened the buffer — which makes "what is on screen" exact even after an
      * engine reconnects on its own.
      */
-    @Volatile var readingFromWallMs: Long? = null
-        private set
+    val readingFromWallMs: Long? get() = timeline?.fromWallMs
+
+    /**
+     * The wall-clock instant the newest reader's player shows at [positionMs]. Its clock runs on across a hole
+     * ([HoleClock]), so what is missing there is added back.
+     */
+    fun wallAt(positionMs: Long): Long? = timeline?.let { t ->
+        val hole = t.holes.lastOrNull { it.positionMs <= positionMs } ?: return t.fromWallMs + positionMs
+        hole.wallMs + (positionMs - hole.positionMs)
+    }
+
+    @Volatile private var timeline: Timeline? = null
+
+    /** A reader's stream on the wall clock: where it starts, and the holes it has left out. */
+    private class Timeline(val fromWallMs: Long) {
+        @Volatile var holes: List<Hole> = emptyList()
+    }
+
+    /** From [positionMs] of the stream on, the pictures belong to [wallMs] and later. */
+    private class Hole(val positionMs: Long, val wallMs: Long)
 
     private inner class Reader(fromIndex: Long?) : InputStream() {
+        private val line: Timeline
         private var index = synchronized(lock) {
             val first = pieces.firstOrNull()?.index ?: 0L
             // After a hole (a parked buffer, a dropped connection) the live edge is the piece still to
@@ -276,7 +323,8 @@ class TimeshiftSession(
                 pieces.lastOrNull { it.wallStartMs <= edge }?.index ?: newest.index
             }
             val start = (fromIndex ?: live ?: 0L).coerceAtLeast(first)
-            readingFromWallMs = pieces.firstOrNull { it.index == start }?.wallStartMs ?: clock()
+            line = Timeline(pieces.firstOrNull { it.index == start }?.wallStartMs ?: clock())
+            timeline = line
             start
         }
         private var input: FileInputStream? = null
@@ -284,6 +332,17 @@ class TimeshiftSession(
         private var init: ByteArray? = synchronized(lock) { if (container == Container.FMP4) initBytes else null }
         private var initPos = 0
         private var done = false
+
+        /** The length of what has been read, up to the piece being read now. */
+        private var readMs = 0L
+        /** The piece read before this one, and the same while the hole between the two is still to be looked at. */
+        private var lastRead: Piece? = null
+        private var beforeHole: Piece? = null
+        /** Set from the first hole on; [ready] holds what it has given back and the player has not taken yet. */
+        private var holeClock: HoleClock? = null
+        private var ready = NOTHING
+        private var readyPos = 0
+        private val chunk by lazy(LazyThreadSafetyMode.NONE) { ByteArray(WRITE_BUFFER) }
 
         init {
             readers.incrementAndGet()
@@ -305,11 +364,24 @@ class TimeshiftSession(
                 return n
             }
             while (!done) {
-                val stream = input ?: openPiece() ?: return -1
-                val n = stream.read(b, off, len)
+                if (readyPos < ready.size) {
+                    val n = minOf(len, ready.size - readyPos)
+                    System.arraycopy(ready, readyPos, b, off, n)
+                    readyPos += n
+                    return n
+                }
+                val stream = input ?: openPiece() ?: if (readyPos < ready.size) continue else return -1
+                if (!pastHole()) {
+                    if (closed) return -1
+                    continue
+                }
+                val moving = holeClock
+                val n = if (moving == null) stream.read(b, off, len) else stream.read(chunk, 0, chunk.size)
                 if (n > 0) {
                     readInPiece += n
-                    return n
+                    if (moving == null) return n
+                    give(moving.feed(chunk, n))
+                    continue
                 }
                 // At the end of what is on disk: the next piece, or wait for this one to grow.
                 synchronized(lock) {
@@ -317,7 +389,11 @@ class TimeshiftSession(
                     when {
                         closed -> return -1
                         piece == null -> advance() // dropped under us while we were reading it
-                        piece.complete && readInPiece >= piece.bytes -> advance()
+                        piece.complete && readInPiece >= piece.bytes -> {
+                            readMs += piece.durationMs
+                            lastRead = piece
+                            advance()
+                        }
                         piece.bytes > readInPiece -> Unit // grew since our read — read again
                         else -> lock.wait(WAIT_SLICE_MS)
                     }
@@ -326,8 +402,13 @@ class TimeshiftSession(
             return -1
         }
 
-        /** Open piece [index], or the oldest if it is gone; waits while it does not exist yet. */
+        /**
+         * Open piece [index], or the oldest if it is gone; waits while it does not exist yet. mpv takes ten silent
+         * seconds for a lost connection and starts again at the live edge, without saying where it was. So a
+         * longer wait, as in front of a hole, ends now and then with null and a filler that players skip in [ready].
+         */
         private fun openPiece(): FileInputStream? = synchronized(lock) {
+            val since = System.nanoTime()
             while (!closed && !done) {
                 val first = pieces.firstOrNull()
                 if (first != null && index < first.index) index = first.index
@@ -337,10 +418,16 @@ class TimeshiftSession(
                     val stream = runCatching { FileInputStream(piece.file) }.getOrNull()
                     if (stream != null) {
                         input = stream
+                        if (piece.gapBefore) beforeHole = lastRead
                         return stream
                     }
                     index++ // dropped between the lookup and the open
                     continue
+                }
+                // Between two pieces, so never inside a packet or box. Before the first piece a player still probes.
+                if (lastRead != null && System.nanoTime() - since >= FILLER_AFTER_MS * 1_000_000) {
+                    give(if (container == Container.FMP4) FREE_BOX else NULL_PACKET)
+                    return null
                 }
                 lock.wait(WAIT_SLICE_MS)
             }
@@ -351,6 +438,38 @@ class TimeshiftSession(
             runCatching { input?.close() }
             input = null
             index++
+            holeClock?.let { give(it.startPiece()) }
+        }
+
+        private fun give(bytes: ByteArray) {
+            ready = bytes
+            readyPos = 0
+        }
+
+        /**
+         * At the first piece behind a hole: let the clock run on over it. False while that piece has not
+         * brought its own clock yet; when it never does, it is read as it is.
+         */
+        private fun pastHole(): Boolean {
+            val before = beforeHole ?: return true
+            val piece = synchronized(lock) { pieces.firstOrNull { it.index == index } }
+            if (piece == null) { // dropped under us
+                beforeHole = null
+                return true
+            }
+            val enough = piece.complete || piece.bytes >= HoleClock.SCAN_BYTES
+            val step = HoleClock.across(before.file, piece.file, initBytes, holeClock?.shift ?: 0)
+            if (step == null && !enough) {
+                synchronized(lock) { if (!closed && !done) lock.wait(WAIT_SLICE_MS) }
+                return false
+            }
+            beforeHole = null
+            if (step == null) readMs += (piece.wallStartMs - before.wallStartMs - before.durationMs).coerceAtLeast(0)
+            step?.clock?.let {
+                holeClock = it
+                line.holes += Hole(readMs, piece.wallStartMs)
+            }
+            return true
         }
 
         override fun close() {
@@ -391,7 +510,22 @@ class TimeshiftSession(
     }
 
     private companion object {
+        val NOTHING = ByteArray(0)
         const val WRITE_BUFFER = 64 * 1024
         const val WAIT_SLICE_MS = 250L
+        const val FILLER_AFTER_MS = 2_000L
+
+        /** An MPEG-TS packet of the null PID: stuffing, dropped by every demuxer. */
+        val NULL_PACKET = ByteArray(TsCutter.PACKET) { 0xFF.toByte() }.also {
+            it[0] = 0x47
+            it[1] = 0x1F
+            it[3] = 0x10
+        }
+
+        /** An empty `free` box, the same for fragmented MP4. */
+        val FREE_BOX = byteArrayOf(0, 0, 0, 8) + "free".toByteArray(Charsets.US_ASCII)
+
+        /** A step back that would move the picture by less than this does nothing the viewer can see. */
+        const val MIN_STEP_MS = 3_000L
     }
 }

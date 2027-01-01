@@ -137,6 +137,8 @@
     <string name="player_no_tracks">No tracks available.</string>
     <!-- Translators: Track label for image-based subtitle tracks (PGS/VOBSUB/DVB). "label" is the track name or language. -->
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> \u00b7 image</string>
+    <!-- Translators: Track label for a subtitle that a TV channel sends as a teletext page. "label" is the language. Use the usual name of teletext in your country. -->
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> \u00b7 teletext</string>
     <!-- Translators: Section header in the audio dialog for the A/V sync adjustment controls. -->
     <string name="player_av_sync">A/V sync</string>
     <!-- Translators: Player audio menu action that stores the current A/V-sync offset for this item. -->

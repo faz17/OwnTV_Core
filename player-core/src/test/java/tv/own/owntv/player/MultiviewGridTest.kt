@@ -22,6 +22,7 @@ import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.i18n.LocaleStore
 import tv.own.owntv.core.live.OpenStreamRegistry
 import tv.own.owntv.core.model.SourceType
+import tv.own.owntv.core.live.StreamPurpose
 import tv.own.owntv.core.network.ConnectivityObserver
 import tv.own.owntv.core.network.StreamingHttpClient
 import tv.own.owntv.core.player.PlaybackPrefsStore
@@ -115,7 +116,26 @@ class MultiviewGridTest {
     }
 
     @Test
+    fun hiddenTilesHoldNoConnectionAndOneTakenMeanwhileIsRefusedOnReturn() {
+        maxConnections = 2
+        grid.fill(0, channel(1))
+        grid.fill(1, channel(2))
+        pool.onAppBackgrounded()
+        idle()
+        assertEquals("nothing streams, so nothing is claimed", 0, open)
+        val recording = registry.claim(1, StreamPurpose.RECORDING)
+        started.clear()
+        pool.onAppForegrounded()
+        idle()
+        assertEquals(listOf(1L), started.map { it.first })
+        assertEquals(1, open)
+        assertTrue("the tile without a connection says so", grid.tiles[1].refusal != null)
+        registry.release(recording)
+    }
+
+    @Test
     fun leavingTheAppStopsTheTilesAndComingBackTunesThemAgain() {
+        maxConnections = 2 // exactly the tiles that are filled
         grid.fill(0, channel(1))
         grid.fill(1, channel(2))
         started.clear()
@@ -128,6 +148,8 @@ class MultiviewGridTest {
         pool.onAppForegrounded()
         idle()
         assertEquals(listOf(1L to false, 2L to true), started)
+        assertEquals("no tile is refused on the way back", listOf(null, null), grid.tiles.take(2).map { it.refusal })
+        assertEquals(2, open)
     }
 
     @Test

@@ -66,6 +66,7 @@
     <string name="player_subtitle_folder_auto_description">الفيلم أو الحلقة التي ليس لها ترجمة خاصة بها تحصل على الملف الوحيد هنا الذي يطابق اسمها. إذا تطابق أكثر من ملف، فلن يُحمَّل أي منها.</string>
     <string name="player_no_tracks">لا توجد مسارات متاحة.</string>
     <string name="player_image_track"><xliff:g id="label">%1$s</xliff:g> · صورية</string>
+    <string name="player_teletext_track"><xliff:g id="label">%1$s</xliff:g> · تلتكست</string>
     <string name="player_av_sync">مزامنة الصوت/الفيديو</string>
     <string name="player_av_sync_remember">تذكّر هذا التأخير</string>
     <string name="player_av_sync_tunneled">لا يُطبَّق تأخير الصوت <xliff:g id="delay">%1$s</xliff:g> أثناء تشغيل النفق.</string>

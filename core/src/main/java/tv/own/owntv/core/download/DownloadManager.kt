@@ -290,7 +290,7 @@ class DownloadManager(
         engine.suspendTransfer(id)
         try {
             val d = downloadDao.getById(id) ?: return
-            downloadDao.updateProgress(d.id, DownloadStatus.PAUSED, bytesOf(d), d.totalBytes, System.currentTimeMillis(), reason, null)
+            downloadDao.pause(d.id, bytesOf(d), System.currentTimeMillis(), reason)
         } finally {
             engine.release(id)
         }

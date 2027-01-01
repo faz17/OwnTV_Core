@@ -108,7 +108,7 @@ class EpgSyncStoredGuideTest {
             http = http,
             xtream = XtreamClient(http),
             channelDao = db.channelDao(),
-            customize = CustomizationStore(context, CategoryLockView(settings, CategoryUnlockSession(), db.categoryDao())),
+            customize = CustomizationStore(context, CategoryLockView(settings, CategoryUnlockSession(), db.categoryDao(), db.profileDao())),
             settings = settings,
             context = context,
             db = db,
@@ -312,6 +312,33 @@ class EpgSyncStoredGuideTest {
             assertNotNull(it.lastSyncAt)
             assertNull(it.lastError)
         }
+        store.remove(source.id)
+    }
+
+    @Test
+    fun `a guide known never to close is downloaded once and removes nothing`() = runBlocking {
+        val store = EpgSourceStore(context)
+        val source = store.add("Guide", url)
+        body = feed(programme("plain", 1, 2, "next")).substringBefore("</tv>").toByteArray()
+        refreshEpgSource(source, repository, store)
+        requests.set(0)
+        val before = titles("replay")
+        assertEquals(1, refreshEpgSource(source, repository, store))
+        assertEquals(1, requests.get())
+        assertEquals(before, titles("replay"))
+        assertEquals("the good copy", cache.readText())
+        assertNull(store.getAll().first { it.id == source.id }.lastError)
+        store.remove(source.id)
+    }
+
+    @Test
+    fun `a feed cut off inside a programme is downloaded twice every time`() = runBlocking {
+        val store = EpgSourceStore(context)
+        val source = store.add("Guide", url)
+        body = feed(programme("plain", 1, 2, "next"), programme("plain", 2, 3, "cut title"))
+            .substringBefore("title</title>").toByteArray()
+        repeat(2) { assertEquals(1, refreshEpgSource(source, repository, store)) }
+        assertEquals(4, requests.get())
         store.remove(source.id)
     }
 

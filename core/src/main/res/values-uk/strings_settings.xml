@@ -152,10 +152,12 @@
         <item quantity="other">Залишилося <xliff:g id="remaining">%1$d</xliff:g> / <xliff:g id="limit">%2$d</xliff:g></item>
     </plurals>
     <string name="settings_metadata_active_source">Активне джерело</string>
-    <string name="settings_metadata_shared_worker_description">OwnTV Worker · без налаштування</string>
+    <string name="settings_metadata_direct_description">Напряму з TMDB · без налаштування</string>
+    <string name="settings_metadata_worker_description">Немає прямого доступу до TMDB · підключення через сервер OwnTV</string>
+    <string name="settings_metadata_built_in">Вбудована</string>
     <string name="settings_metadata_connection">З’єднання</string>
     <string name="settings_metadata_remote_advanced">Отримати розширену інформацію TMDB</string>
-    <string name="settings_metadata_remote_advanced_description">Використовуйте власний ключ API TMDB або власний Worker замість спільного типового.</string>
+    <string name="settings_metadata_remote_advanced_description">Замість вбудованої служби використовуйте власний ключ API TMDB або власний сервер.</string>
     <string name="settings_open_subtitles_advanced">Додаткові параметри</string>
     <string name="settings_open_subtitles_advanced_description">Використовуйте власний ключ API застосунку або власний Worker OpenSubtitles.</string>
     <string name="settings_open_subtitles_setup_title">Налаштування OpenSubtitles</string>
@@ -172,12 +174,12 @@
     <string name="settings_metadata_key_label">Ключ</string>
     <string name="settings_metadata_server_label">Сервер</string>
     <string name="settings_metadata_clear_advanced_title">Припинити використовувати власний ключ?</string>
-    <string name="settings_metadata_clear_advanced_message">Ваш ключ API TMDB і адресу власного сервера буде видалено з цього пристрою, а OwnTV повернеться до вбудованої спільної служби з її добовою часткою.</string>
-    <string name="settings_metadata_fair_share">Вбудованою службою користуються всі, хто використовує OwnTV. Якщо вичерпано будь-яку хвилинну, годинну чи добову квоту, подробиці TMDB призупиняються до скидання цього вікна; інформація плейлиста продовжує працювати. Власний ключ або Worker знімає цю квоту.</string>
-    <string name="settings_metadata_limit_reached">Добову частку метаданих вичерпано — додайте власний ключ TMDB у «Налаштування → Метадані», щоб зняти це обмеження.</string>
+    <string name="settings_metadata_clear_advanced_message">З цього пристрою буде видалено ваш ключ API TMDB та адресу власного сервера. OwnTV повернеться до вбудованої служби.</string>
+    <string name="settings_metadata_fair_share">У цій мережі немає прямого доступу до TMDB, тому запити передає сервер OwnTV. Сервер спільний, тож для кожного пристрою діють ліміти на хвилину, годину й добу. Коли один із лімітів вичерпано, завантаження відомостей із TMDB призупиняється до його поновлення. Дані з плейлистів залишаються доступними. Рядки «Популярне», «З найвищим рейтингом» і «Новинки кіно й ТБ» на головному екрані знову оновлюватимуться, щойно відновиться прямий доступ до TMDB.</string>
+    <string name="settings_metadata_limit_reached">Завантаження відомостей із TMDB призупинено. Цей пристрій вичерпав свій ліміт на сервері OwnTV. Дані з плейлистів і далі доступні.</string>
     <string name="settings_metadata_language">Мова метаданих</string>
     <string name="settings_metadata_language_description">Мова сюжетів, жанрів і назв із TMDB. Поля, які TMDB не переклав, залишаються англійською. Подробиці кешуються для кожної мови, тож повернення назад миттєве.</string>
-    <string name="settings_metadata_server_description">Залиште обидва порожніми, щоб використовувати вбудований спільний сервер (без налаштування). Введіть власний ключ API TMDB, щоб звертатися до TMDB напряму, або URL власного сервера, щоб користуватися власним проксі чи дзеркалом. URL має пріоритет над ключем.</string>
+    <string name="settings_metadata_server_description">Залиште обидва порожніми, щоб використовувати вбудовану службу (без налаштування). Введіть власний ключ API TMDB, щоб звертатися до TMDB напряму, або URL власного сервера, щоб користуватися власним проксі чи дзеркалом. URL має пріоритет над ключем.</string>
     <string name="settings_metadata_key_from_phone">Отримати ключ з іншого пристрою</string>
     <string name="settings_metadata_key_from_phone_desc">Відкрийте адресу в браузері на будь-якому пристрої — телефоні, комп’ютері чи іншому телевізорі, — увійдіть там у TMDB і надішліть ключ сюди. Нічого вводити пультом не потрібно.</string>
     <string name="settings_metadata_key_received">Ключ TMDB отримано</string>
@@ -195,7 +197,7 @@
     <string name="settings_metadata_provider_only">Лише провайдер</string>
     <string name="settings_metadata_provider_plus_tmdb">Провайдер + TMDB</string>
     <string name="settings_metadata_tmdb_only">Лише TMDB</string>
-    <string name="settings_tier_default">Типова спільна служба</string>
+    <string name="settings_tier_default">Вбудована служба</string>
     <string name="settings_tier_key">Ваш ключ TMDB</string>
     <string name="settings_tier_self_host">Власний сервер</string>
     <string name="settings_title">Налаштування</string>
@@ -660,7 +662,7 @@
     <string name="settings_preparing_backup">Підготовка резервної копії…</string>
     <string name="settings_ui_zoom_range">Масштабувати весь інтерфейс (<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%).</string>
     <string name="settings_low_zoom_warning_title">⚠️ Попередження про малий масштаб</string>
-    <string name="settings_low_zoom_warning">Масштаб <xliff:g id="zoom">%1$d</xliff:g>%% показує на екрані значно більше елементів одночасно. На пристроях з обмеженою пам’яттю (наприклад, 2-гігабайтних ТВ-стіках) це може зробити застосунок нестабільним або призвести до збоїв, особливо з великими плейлистами й даними EPG.\n\nНатисніть OK, щоб продовжити, або «Назад», щоб залишитися на <xliff:g id="safe_zoom">%2$d</xliff:g>%%.</string>
+    <string name="settings_low_zoom_warning">Масштаб <xliff:g id="zoom">%1$d</xliff:g>%% показує на екрані значно більше елементів одночасно. На пристроях з обмеженою пам’яттю (наприклад, 2-гігабайтних ТВ-стіках) це може зробити застосунок нестабільним або призвести до збоїв, особливо з великими плейлистами й даними EPG.</string>
     <string name="settings_low_zoom_warning_mobile">Масштаб <xliff:g id="zoom">%1$d</xliff:g>%% показує на екрані значно більше елементів одночасно. На пристроях з обмеженою пам’яттю це може зробити застосунок нестабільним або призвести до збоїв, особливо з великими плейлистами й даними EPG.\n\nВиберіть «Скасувати», щоб залишитися на <xliff:g id="safe_zoom">%2$d</xliff:g>%%.</string>
     <string name="settings_low_zoom_accept">Я розумію й приймаю ризик</string>
     <string name="settings_surface_transparency"><xliff:g id="percent">%1$d</xliff:g>%%</string>
@@ -786,6 +788,7 @@
     <string name="settings_sources_deleting">ВИДАЛЕННЯ…</string>
     <string name="settings_sources_resync">Синхронізувати знову</string>
     <string name="settings_sources_delete_title">Видалити «<xliff:g id="name">%1$s</xliff:g>»?</string>
+    <string name="settings_sources_place">Плейлист <xliff:g id="position">%1$d</xliff:g> із <xliff:g id="total">%2$d</xliff:g>. Якщо кілька плейлистів показано разом, вони йдуть у цьому порядку.</string>
     <string name="settings_sources_delete_message">Це видаляє джерело та всі його канали, фільми й серіали з кожного профілю. Їхні записи в обраному, історію перегляду та збережені позиції теж буде видалено. Завантаження й записи залишаться.</string>
     <string name="settings_sources_type_m3u">M3U · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
@@ -973,6 +976,7 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> джерел пропущено, бо типи їхніх плейлистів не підтримуються.</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> джерел пропущено, бо типи їхніх плейлистів не підтримуються.</item>
     </plurals>
+    <string name="settings_backup_skipped_profiles">Деякі профілі пропущено, бо на цьому пристрої немає відповідного профілю.</string>
     <string name="settings_backup_export_error">Не вдалося експортувати.</string>
     <string name="settings_backup_no_file_app">На цьому телефоні немає застосунку, який може зберегти файл. Скористайтеся «Поділитися».</string>
     <string name="settings_backup_read_error">Не вдалося прочитати файл резервної копії.</string>
@@ -1087,6 +1091,10 @@
     <string name="settings_move_category_new">＋ Нова категорія…</string>
     <string name="settings_move_category_keep">Залишити також у «<xliff:g id="name">%1$s</xliff:g>»</string>
     <string name="settings_move_category_action">Перемістити</string>
+    <string name="settings_linked_folders">Пов’язані папки</string>
+    <string name="settings_linked_folders_description">У категорії «<xliff:g id="name">%1$s</xliff:g>» також з’явиться весь вміст позначених папок, зокрема й те, що провайдер додасть пізніше. Заблоковані папки залишаться заблокованими.</string>
+    <string name="settings_link_folder">Додати до своєї категорії</string>
+    <string name="settings_link_folder_description">Папка «<xliff:g id="name">%1$s</xliff:g>» залишиться на місці. Увесь її вміст також з’явиться у вибраній категорії, зокрема й те, що провайдер додасть пізніше.</string>
     <string name="settings_dns_description">Використовувати власний DNS-сервер для пошуку доменів</string>
     <string name="settings_dns_toggle_description">Використовувати власний DNS для OwnTV і ExoPlayer. mpv використовує системний DNS.</string>
     <string name="settings_dns_use_custom">Використовувати власний DNS</string>
@@ -1642,7 +1650,7 @@
     <string name="settings_help_auto_start_boot">Відкриває OwnTV самостійно, коли телевізор завантажився, на екрані, вибраному в «Запуску застосунку». Android дозволяє застосунку відкриватися самостійно лише коли йому дозволено показуватися поверх інших застосунків, тож ввімкнення відкриває екран цього дозволу. Деякі телевізори його не пропонують, і тоді автозапуск там не працює.</string>
     <string name="settings_help_auto_start_wake">Відкриває OwnTV щоразу, коли телевізор прокидається зі сну, також коли ви розбудили його для іншого застосунку. Якщо «Запуск застосунку» відкриває канал, кожне пробудження запускає цей потік. Поки це ввімкнено, OwnTV тримає невелику фонову службу з беззвучним сповіщенням. Як і автозапуск під час завантаження, потребує дозволу показуватися поверх інших застосунків.</string>
     <string name="settings_help_dns">Розв’язує адреси вашого провайдера за допомогою вибраного вами DNS-сервера замість власного сервера вашої мережі — корисно, коли ваша мережа блокує чи перенаправляє їх.</string>
-    <string name="settings_help_live_engine">ExoPlayer відкриває канали значно швидше. mpv відтворює канали, які ExoPlayer не може, зокрема з незвичним звуком. Обидва показують субтитри наживо; приховані субтитри (CC) mpv зазвичай показує лише до 1080p. Комбіновані варіанти пробують інший плеєр, коли перший не спрацював. Застосовується до наступного каналу, який ви відкриєте.</string>
+    <string name="settings_help_live_engine">ExoPlayer відкриває канали значно швидше. mpv відтворює канали, які ExoPlayer не може, зокрема з незвичним звуком. Обидва показують субтитри наживо; приховані субтитри mpv зазвичай показує лише до 1080p. Комбіновані варіанти пробують інший плеєр, коли перший не спрацював. Застосовується до наступного каналу, який ви відкриєте.</string>
     <string name="settings_help_hw">Використовує апаратний декодер телевізора: плавне 4K і менше нагрівання. Вимикайте, лише якщо деякі потоки гальмують або показують блоки; тоді працює програмний декодер.</string>
     <string name="settings_help_volume">Гучність, з якої починає кожен канал, фільм і епізод. Понад 100%% тихі потоки підсилюються. Гучність, змінена в плеєрі, зберігається для цієї назви, доки ви її не скинете.</string>
     <string name="settings_help_channel_numbers">Показує номер каналу від провайдера поряд з назвою в списку ТБ наживо, накладці списку каналів і плеєрі. Введення номера на пульті має окремий перемикач: Швидкі команди пульта, «Цифрові кнопки перемикають канали».</string>

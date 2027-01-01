@@ -6,6 +6,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import tv.own.owntv.core.model.RecordingFailure
 import tv.own.owntv.core.model.RecordingStatus
+import tv.own.owntv.core.parser.EpgDetails
 
 /**
  * One live recording: scheduled, running, finished, or the reason it never happened.
@@ -36,7 +37,6 @@ import tv.own.owntv.core.model.RecordingStatus
         ForeignKey(entity = ProfileEntity::class, parentColumns = ["id"], childColumns = ["profileId"], onDelete = ForeignKey.CASCADE),
     ],
     indices = [
-        Index("profileId"),
         Index("status"),
         // The scheduler asks "what is due?" and the clash check asks "what overlaps?"; both walk the
         // recorded window, not the programme's.
@@ -92,7 +92,12 @@ data class RecordingEntity(
     val rating: String? = null,
     val lengthMin: Int? = null,
     val episode: String? = null,
-)
+) {
+    val details: EpgDetails get() = EpgDetails(categories, year, rating, lengthMin, episode)
+
+    /** How long the recorder ran, waits for the network included. */
+    val ranMs: Long get() = (endedAt ?: stopMs) - (startedAt ?: startMs)
+}
 
 /**
  * "Record every showing of this title on this channel" — the standing instruction, not the
@@ -114,7 +119,6 @@ data class RecordingEntity(
         ForeignKey(entity = ProfileEntity::class, parentColumns = ["id"], childColumns = ["profileId"], onDelete = ForeignKey.CASCADE),
     ],
     indices = [
-        Index("profileId"),
         Index(value = ["profileId", "channelId", "titleKey"], unique = true),
     ],
 )

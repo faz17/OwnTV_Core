@@ -69,6 +69,8 @@ class TsCutter(
     var firstPcrMs = -1L
         private set
     private var packetsAwaitingStart = 0L
+    /** A hole was passed on this connection (see [afterHole]). */
+    private var passedHole = false
 
     /** The stream clock of the newest packet written to [Sink]; -1 before any. */
     var writtenPcrMs = -1L
@@ -84,6 +86,21 @@ class TsCutter(
     /** Bytes thrown away while hunting for sync. A caller gives up on a stream that is all garbage. */
     var discardedBytes = 0L
         private set
+
+    /**
+     * What is fed next comes after a hole. The running piece has been closed by the caller; the next one
+     * starts at a place a player can start from, tables first, and its length counts from there. Without
+     * this the piece the hole fell into was credited with the whole outage.
+     */
+    fun afterHole() {
+        if (skippingReplay || pieceStartWallMs < 0) return // nothing of this connection is saved yet
+        passedHole = true
+        awaitingStart = true
+        packetsAwaitingStart = 0
+        pieceStartPcrMs = -1L
+        pieceStartWallMs = -1L
+        lastPcrMs = -1L
+    }
 
     fun feed(bytes: ByteArray, offset: Int, length: Int, sink: Sink) {
         var pos = offset
@@ -213,7 +230,7 @@ class TsCutter(
         // stricter rule; one that starts flagging them now does too once a flag has been seen.
         if (videoPid >= 0) {
             return pid == videoPid &&
-                (randomAccess || (pusi && !savedStreamFlaggedRandomAccess && !sawRandomAccess))
+                (randomAccess || (pusi && !sawRandomAccess && (passedHole || !savedStreamFlaggedRandomAccess)))
         }
         return pid == firstPesPid && pusi
     }
